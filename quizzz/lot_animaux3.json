@@ -1,0 +1,2456 @@
+[
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "chauve-souris",
+  "alias": [
+   "chauve souris",
+   "roussette"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Big-eared-townsend-fledermaus.jpg?width=500",
+  "sujet_image": "chauve-souris"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "capybara",
+  "alias": [
+   "cabiai"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Capybaracropped.jpg?width=500",
+  "sujet_image": "capybara"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "tapir",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Schabrackentapir_Tapirus_indicus_Tiergarten-Nuernberg-1.jpg?width=500",
+  "sujet_image": "tapir"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "porc-épic",
+  "alias": [
+   "porc epic"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hystrix_cristata_qtl1.jpg?width=500",
+  "sujet_image": "porc-épic"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "marmotte",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/071_Wild_marmot_at_Grand_Muveran_Nature_Reserve_Photo_by_Giles_Laurent.jpg?width=500",
+  "sujet_image": "marmotte"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "hamster",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Golden_hamster_front_1.jpg?width=500",
+  "sujet_image": "hamster"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "cochon d'Inde",
+  "alias": [
+   "cobaye",
+   "cochon d inde"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/George_the_amazing_guinea_pig.jpg?width=500",
+  "sujet_image": "cochon d'Inde"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "chinchilla",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chinchilla_lanigera_%28Wroclaw_zoo%29-2.JPG?width=500",
+  "sujet_image": "chinchilla"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "taupe",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Talpa_europaea_I.jpg?width=500",
+  "sujet_image": "taupe"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "opossum",
+  "alias": [
+   "sarigue"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Opossum_2.jpg?width=500",
+  "sujet_image": "opossum"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "maki catta",
+  "alias": [
+   "lemurien",
+   "maki",
+   "lemur"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ring-tailed_lemur_%28Lemur_catta%29.jpg?width=500",
+  "sujet_image": "maki catta"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "orang-outan",
+  "alias": [
+   "orang outan",
+   "orang-outang"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tanjung_Puting30477.jpg?width=500",
+  "sujet_image": "orang-outan"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "bonobo",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Apeldoorn_Apenheul_zoo_Bonobo.jpg?width=500",
+  "sujet_image": "bonobo"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "gibbon",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hylobates_lar_pair_of_white_and_black_01.jpg?width=500",
+  "sujet_image": "gibbon"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "babouin",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Olive_baboon_Ngorongoro.jpg?width=500",
+  "sujet_image": "babouin"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "ouistiti",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wei%C3%9Fb%C3%BCschelaffe_%28Callithrix_jacchus%29.jpg?width=500",
+  "sujet_image": "ouistiti"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "nasique",
+  "alias": [
+   "singe nasique",
+   "proboscis"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Proboscis_Monkey_in_Borneo.jpg?width=500",
+  "sujet_image": "nasique"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "tarsier",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Philippine_tarsier_%28Carlito_syrichta_fraterculus%29_Bohol.jpg?width=500",
+  "sujet_image": "tarsier"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "panthère des neiges",
+  "alias": [
+   "once",
+   "leopard des neiges",
+   "panthere des neiges"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Irbis4.JPG?width=500",
+  "sujet_image": "panthère des neiges"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "caracal",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Caracal_on_the_road%2C_early_morning_in_Kgalagadi_%2836173878220%29_%28cropped%29.jpg?width=500",
+  "sujet_image": "caracal"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "serval",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Servalcropped.png?width=500",
+  "sujet_image": "serval"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "chat des sables",
+  "alias": [
+   "chat du desert"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Persian_sand_CAT.jpg?width=500",
+  "sujet_image": "chat des sables"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "hyène rayée",
+  "alias": [
+   "hyene rayee",
+   "hyene"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Striped_hyena_in_Bhigwan_August_2025_by_Tisha_Mukherjee_07_%28cropped%29.jpg?width=500",
+  "sujet_image": "hyène rayée"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "mangouste",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Banded_Mongoose_Nose_Detail%2C_crop.jpg?width=500",
+  "sujet_image": "mangouste"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "blaireau",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/European_badger_%28Meles_meles_taxus%29_Drenthe.jpg?width=500",
+  "sujet_image": "blaireau"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "glouton",
+  "alias": [
+   "carcajou",
+   "wolverine"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/J%C3%A4rv1.jpg?width=500",
+  "sujet_image": "glouton"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "hermine",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/R%C3%B8yskatt_%28Mustela_erminea_erminea%29%2C_Lista%2C_Norway.jpg?width=500",
+  "sujet_image": "hermine"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "phacochère",
+  "alias": [
+   "phacochere"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Southern_warthog_%28Phacochoerus_africanus_sundevallii%29_male.jpg?width=500",
+  "sujet_image": "phacochère"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "oryx",
+  "alias": [
+   "oryx gazelle",
+   "gemsbok"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gemsbok_%28Oryx_gazella%29_male.jpg?width=500",
+  "sujet_image": "oryx"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "springbok",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/174_Male_Springbok_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg?width=500",
+  "sujet_image": "springbok"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "bouquetin",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg?width=500",
+  "sujet_image": "bouquetin"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "mouflon à manchettes",
+  "alias": [
+   "mouflon",
+   "aoudad",
+   "mouflon a manchettes"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/BarbarySheep4.jpg?width=500",
+  "sujet_image": "mouflon à manchettes"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "chevreuil",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Roe_deer_%28Capreolus_capreolus%29_young_male_Cumnor.jpg?width=500",
+  "sujet_image": "chevreuil"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "bœuf musqué",
+  "alias": [
+   "boeuf musque",
+   "ovibos"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Muskox_%28Ovibos_moschatus%29_male_Dovrefjell_4.jpg?width=500",
+  "sujet_image": "bœuf musqué"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "koudou",
+  "alias": [
+   "grand koudou",
+   "kudu"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Male_greater_kudu.jpg?width=500",
+  "sujet_image": "koudou"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "cheval de Przewalski",
+  "alias": [
+   "przewalski",
+   "cheval de przewalski"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Przewalskis_horse_02.jpg?width=500",
+  "sujet_image": "cheval de Przewalski"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "gerboise",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jaculus_jaculus.jpg?width=500",
+  "sujet_image": "gerboise"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "échidné",
+  "alias": [
+   "echidne"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_shortbeak_echidna.jpg?width=500",
+  "sujet_image": "échidné"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "pangolin",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Manis_pentadactyla_%2829054818144%29.jpg?width=500",
+  "sujet_image": "pangolin"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "quokka",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Setonix_brachyurus_on_Rottnest_Island_1.jpg?width=500",
+  "sujet_image": "quokka"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "narval",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9D%D0%B0%D1%80%D0%B2%D0%B0%D0%BB_%D0%B2_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%90%D1%80%D0%BA%D1%82%D0%B8%D0%BA%D0%B5.jpg?width=500",
+  "sujet_image": "narval"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "baleine à bosse",
+  "alias": [
+   "baleine a bosse",
+   "megaptere",
+   "baleine"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Humpback_whale_breaching_off_Cabo_San_Lucas.jpg?width=500",
+  "sujet_image": "baleine à bosse"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "éléphant de mer",
+  "alias": [
+   "elephant de mer"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/2020-11_Kerguelen_Islands_-_Southern_elephant_seal_30.jpg?width=500",
+  "sujet_image": "éléphant de mer"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "loutre de mer",
+  "alias": [
+   "loutre"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sea_Otter_%28Enhydra_lutris%29_%2825169790524%29_crop.jpg?width=500",
+  "sujet_image": "loutre de mer"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "dik-dik",
+  "alias": [
+   "dik dik"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Madoqua_kirkii_-_male_%28Namutoni%29.jpg?width=500",
+  "sujet_image": "dik-dik"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "chèvre des montagnes Rocheuses",
+  "alias": [
+   "chevre des montagnes",
+   "chevre des rocheuses"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mountain_Goat%2C_Enchantments_Basin.jpg?width=500",
+  "sujet_image": "chèvre des montagnes Rocheuses"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "casoar",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Southern_Cassowary_7071.jpg?width=500",
+  "sujet_image": "casoar"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "nandou",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nandu_Rhea_americana_Tierpark_Hellabrunn-1.jpg?width=500",
+  "sujet_image": "nandou"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "kakapo",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sirocco_full_length_portrait.jpg?width=500",
+  "sujet_image": "kakapo"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "macareux",
+  "alias": [
+   "macareux moine",
+   "puffin"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Puffin_%28Fratercula_arctica%29.jpg?width=500",
+  "sujet_image": "macareux"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "fou à pieds bleus",
+  "alias": [
+   "fou a pieds bleus"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Blue-footed-booby.jpg?width=500",
+  "sujet_image": "fou à pieds bleus"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "ibis rouge",
+  "alias": [
+   "ibis"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Oceanografic_Scarlet_Ibis_02.jpg?width=500",
+  "sujet_image": "ibis rouge"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "spatule",
+  "alias": [
+   "spatule blanche",
+   "spatule rosee"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Roseate_Spoonbill_-_Myakka_River_State_Park.jpg?width=500",
+  "sujet_image": "spatule"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "calao",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Great_hornbill_Photograph_by_Shantanu_Kuveskar.jpg?width=500",
+  "sujet_image": "calao"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "quetzal",
+  "alias": [
+   "quetzal resplendissant"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg?width=500",
+  "sujet_image": "quetzal"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "kookaburra",
+  "alias": [
+   "martin-chasseur geant"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Laughing_Kookaburra_1.jpg?width=500",
+  "sujet_image": "kookaburra"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "gypaète barbu",
+  "alias": [
+   "gypaete",
+   "gypaete barbu"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/010e_Wild_Bearded_Vulture_in_flight_at_Pfyn-Finges_%28Switzerland%29_Photo_by_Giles_Laurent.jpg?width=500",
+  "sujet_image": "gypaète barbu"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "harpie féroce",
+  "alias": [
+   "harpie",
+   "aigle harpie"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Harpia_harpyja_001_800.jpg?width=500",
+  "sujet_image": "harpie féroce"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "chouette effraie",
+  "alias": [
+   "effraie",
+   "effraie des clochers",
+   "chouette"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/American_Barn_Owl_%28Tyto_furcata_guatemalae%29%2C_Orange_Walk.jpg?width=500",
+  "sujet_image": "chouette effraie"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "geai",
+  "alias": [
+   "geai des chenes"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Garrulus_glandarius_1_Luc_Viatour.jpg?width=500",
+  "sujet_image": "geai"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "canari",
+  "alias": [
+   "serin"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/GelbA.JPG?width=500",
+  "sujet_image": "canari"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "cormoran",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/2021-05-05_Phalacrocorax_carbo_carbo%2C_Killingworth_Lake%2C_Northumberland_1-1.jpg?width=500",
+  "sujet_image": "cormoran"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "marabout",
+  "alias": [
+   "marabout d afrique"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marabou_stork_%28Leptoptilos_crumenifer%29.jpg?width=500",
+  "sujet_image": "marabout"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "messager sagittaire",
+  "alias": [
+   "serpentaire",
+   "secretaire",
+   "messager"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Secretary_bird_Mara_for_WC.jpg?width=500",
+  "sujet_image": "messager sagittaire"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "outarde houbara",
+  "alias": [
+   "houbara",
+   "outarde"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Houbara035.JPG?width=500",
+  "sujet_image": "outarde houbara"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "étourneau",
+  "alias": [
+   "etourneau",
+   "sansonnet"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Common_starling_%28Sturnus_vulgaris%29_breeding_male_Marken.jpg?width=500",
+  "sujet_image": "étourneau"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "pinson",
+  "alias": [
+   "pinson des arbres"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Male_Chaffinch_-_Fringilla_coelebs.jpg?width=500",
+  "sujet_image": "pinson"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "tisserin",
+  "alias": [
+   "oiseau tisserin"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Village_weaver_%28Ploceus_cucullatus_cucullatus%29_male_with_leaf.jpg?width=500",
+  "sujet_image": "tisserin"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "oiseau de paradis",
+  "alias": [
+   "paradisier"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paradisaea_apoda_-Bali_Bird_Park-5.jpg?width=500",
+  "sujet_image": "oiseau de paradis"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "pingouin",
+  "alias": [
+   "petit pingouin"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Razorbill_with_a_nice_catch.jpg?width=500",
+  "sujet_image": "pingouin"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "caméléon",
+  "alias": [
+   "cameleon"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Yemen_Chameleon.jpg?width=500",
+  "sujet_image": "caméléon"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "dragon de Komodo",
+  "alias": [
+   "varan de komodo",
+   "komodo"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/202306_Varanus_komodoensis.jpg?width=500",
+  "sujet_image": "dragon de Komodo"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "gecko",
+  "alias": [
+   "gekko"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gekko_gecko_192144834.jpg?width=500",
+  "sujet_image": "gecko"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "python",
+  "alias": [
+   "python royal"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ball_python_lucy.JPG?width=500",
+  "sujet_image": "python"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "anaconda",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sucuri_verde.jpg?width=500",
+  "sujet_image": "anaconda"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "vipère à cornes",
+  "alias": [
+   "vipere a cornes",
+   "ceraste",
+   "vipere"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hornviper_Cerastes_cerastes.jpg?width=500",
+  "sujet_image": "vipère à cornes"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "mamba vert",
+  "alias": [
+   "mamba"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Green_mamba.jpg?width=500",
+  "sujet_image": "mamba vert"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "serpent à sonnette",
+  "alias": [
+   "crotale",
+   "serpent a sonnette"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/%28Westliche_Diamantklapperschlange%29_Crotalus_atrox.jpg?width=500",
+  "sujet_image": "serpent à sonnette"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "axolotl",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Axolotl_ganz.jpg?width=500",
+  "sujet_image": "axolotl"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "dendrobate",
+  "alias": [
+   "grenouille dard",
+   "grenouille venimeuse"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dendrobates_tinctorius_-_Karlsruhe_Zoo_05.jpg?width=500",
+  "sujet_image": "dendrobate"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "tortue serpentine",
+  "alias": [
+   "tortue alligator"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Alligator_snapping_turtle.jpg?width=500",
+  "sujet_image": "tortue serpentine"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "alligator",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/American_Alligator.jpg?width=500",
+  "sujet_image": "alligator"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "poisson-clown",
+  "alias": [
+   "poisson clown",
+   "nemo"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Clown_fish_in_the_Andaman_Coral_Reef.jpg?width=500",
+  "sujet_image": "poisson-clown"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "piranha",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pygocentrus_nattereri_-_Karlsruhe_Zoo_01.jpg?width=500",
+  "sujet_image": "piranha"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "requin-marteau",
+  "alias": [
+   "requin marteau"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Great_hammerhead2.jpg?width=500",
+  "sujet_image": "requin-marteau"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "requin-baleine",
+  "alias": [
+   "requin baleine"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Similan_Dive_Center_-_great_whale_shark.jpg?width=500",
+  "sujet_image": "requin-baleine"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "murène",
+  "alias": [
+   "murene"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/GreenMorayEel.JPG?width=500",
+  "sujet_image": "murène"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "rascasse volante",
+  "alias": [
+   "poisson-lion",
+   "poisson lion",
+   "rascasse"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pterois_volitans_Manado-e_edit.jpg?width=500",
+  "sujet_image": "rascasse volante"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "carpe koï",
+  "alias": [
+   "koi",
+   "carpe koi",
+   "carpe"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ojiya_Nishikigoi_no_Sato_ac_%283%29.jpg?width=500",
+  "sujet_image": "carpe koï"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "esturgeon",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Huge_sturgeon_in_the_Gulf_of_St._Lawrence_ecosystem_-_panoramio.jpg?width=500",
+  "sujet_image": "esturgeon"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "méduse",
+  "alias": [
+   "meduse"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Aurelia_aurita_%28Cnidaria%29_Luc_Viatour.jpg?width=500",
+  "sujet_image": "méduse"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "étoile de mer",
+  "alias": [
+   "etoile de mer"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Starfish_montage.png?width=500",
+  "sujet_image": "étoile de mer"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "oursin",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tripneustes_ventricosus_%28West_Indian_Sea_Egg-top%29_and_Echinometra_viridis_%28Reef_Urchin_-_bottom%29.jpg?width=500",
+  "sujet_image": "oursin"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "seiche",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sepia_com%C3%BAn_%28Sepia_officinalis%29%2C_Parque_natural_de_la_Arr%C3%A1bida%2C_Portugal%2C_2020-07-21%2C_DD_62.jpg?width=500",
+  "sujet_image": "seiche"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "calmar",
+  "alias": [
+   "calamar",
+   "encornet"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sepioteuthis_sepioidea_%28Caribbean_Reef_Squid%29.jpg?width=500",
+  "sujet_image": "calmar"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "crabe",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Childrens_Museum_of_Indianapolis_-_Atlantic_blue_crab.jpg?width=500",
+  "sujet_image": "crabe"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "bernard-l'ermite",
+  "alias": [
+   "bernard l ermite",
+   "pagure"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Calliactis_and_Dardanus_001.JPG?width=500",
+  "sujet_image": "bernard-l'ermite"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "limule",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Limulus_polyphemus_%28aq.%29.jpg?width=500",
+  "sujet_image": "limule"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "nautile",
+  "alias": [
+   "nautilus"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nautilus_pompilius_%28detail%29.jpg?width=500",
+  "sujet_image": "nautile"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "barracuda",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gran_barracuda_%28Sphyraena_barracuda%29%2C_Yeda%2C_Arabia_Saudita%2C_2025-05-20%2C_DD_118.jpg?width=500",
+  "sujet_image": "barracuda"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "poisson-chat",
+  "alias": [
+   "silure",
+   "poisson chat"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Silurus_glanis_02.jpg?width=500",
+  "sujet_image": "poisson-chat"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "mante religieuse",
+  "alias": [
+   "mante"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/European_praying_mantis_%28Mantis_religiosa%29_green_female_Dobruja.jpg?width=500",
+  "sujet_image": "mante religieuse"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "libellule",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Red_grasshawk_%28Neurothemis_fluctuans%29_male_Phuket_2.jpg?width=500",
+  "sujet_image": "libellule"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "criquet",
+  "alias": [
+   "sauterelle",
+   "locuste"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/SGR_laying.jpg?width=500",
+  "sujet_image": "criquet"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "cigale",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Cicada_-_Neotibicen_linnei%2C_Woodbridge%2C_Virginia.jpg?width=500",
+  "sujet_image": "cigale"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "fourmi",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Red_Ant_-_March_2025.jpg?width=500",
+  "sujet_image": "fourmi"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "scarabée rhinocéros",
+  "alias": [
+   "scarabee",
+   "scarabee rhinoceros",
+   "dynaste"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dynastes_hercules_ecuatorianus_MHNT.jpg?width=500",
+  "sujet_image": "scarabée rhinocéros"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "luciole",
+  "alias": [
+   "ver luisant"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Photuris_lucicrescens.jpg?width=500",
+  "sujet_image": "luciole"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "bourdon",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bombus_lapidarius_-_Melilotus_officinalis_-_Tallinn.jpg?width=500",
+  "sujet_image": "bourdon"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "scorpion",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Androctonus_australis_02.JPG?width=500",
+  "sujet_image": "scorpion"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "tarentule",
+  "alias": [
+   "mygale"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Brachypelma_vagans_p1.jpg?width=500",
+  "sujet_image": "tarentule"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "mille-pattes",
+  "alias": [
+   "mille pattes",
+   "scolopendre"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Scolopendra_cingulata_-_D7-08-2291.JPG?width=500",
+  "sujet_image": "mille-pattes"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "escargot",
+  "alias": [],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Helix_pomatia_89a.jpg?width=500",
+  "sujet_image": "escargot"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est cet animal ?",
+  "reponse": "ver de terre",
+  "alias": [
+   "lombric"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Eisenia_foetida_R.H._%288%29.JPG?width=500",
+  "sujet_image": "ver de terre"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est cet animal ?",
+  "reponse": "lucane cerf-volant",
+  "alias": [
+   "lucane",
+   "cerf-volant",
+   "cerf volant"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lucanus_cervus.jpg?width=500",
+  "sujet_image": "lucane cerf-volant"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est cet animal ?",
+  "reponse": "papillon machaon",
+  "alias": [
+   "machaon",
+   "papillon"
+  ],
+  "url_image": "https://commons.wikimedia.org/wiki/Special:FilePath/PapilioMachaon2016_001.JPG?width=500",
+  "sujet_image": "papillon machaon"
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment s'appelle le petit de la vache ?",
+  "reponse": "le veau",
+  "alias": [
+   "veau"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment s'appelle le petit de la jument ?",
+  "reponse": "le poulain",
+  "alias": [
+   "poulain",
+   "pouliche"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit de la chèvre ?",
+  "reponse": "le chevreau",
+  "alias": [
+   "chevreau",
+   "cabri"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment s'appelle le petit de la brebis ?",
+  "reponse": "l'agneau",
+  "alias": [
+   "agneau"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit du lapin ?",
+  "reponse": "le lapereau",
+  "alias": [
+   "lapereau"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit de la biche ?",
+  "reponse": "le faon",
+  "alias": [
+   "faon"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment s'appelle le petit du lion ?",
+  "reponse": "le lionceau",
+  "alias": [
+   "lionceau"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit de la grenouille ?",
+  "reponse": "le têtard",
+  "alias": [
+   "tetard"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Comment s'appelle le petit du kangourou ?",
+  "reponse": "le joey",
+  "alias": [
+   "joey"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit de l'éléphant ?",
+  "reponse": "l'éléphanteau",
+  "alias": [
+   "elephanteau"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit de l'aigle ?",
+  "reponse": "l'aiglon",
+  "alias": [
+   "aiglon"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit du loup ?",
+  "reponse": "le louveteau",
+  "alias": [
+   "louveteau"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit du sanglier ?",
+  "reponse": "le marcassin",
+  "alias": [
+   "marcassin"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Comment s'appelle le petit de l'âne ?",
+  "reponse": "l'ânon",
+  "alias": [
+   "anon"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Comment s'appelle le petit du chameau ?",
+  "reponse": "le chamelon",
+  "alias": [
+   "chamelon"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Comment s'appelle le petit de l'oie ?",
+  "reponse": "l'oison",
+  "alias": [
+   "oison"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit du canard ?",
+  "reponse": "le caneton",
+  "alias": [
+   "caneton"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle le petit de la baleine ?",
+  "reponse": "le baleineau",
+  "alias": [
+   "baleineau"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment s'appelle la femelle du cheval ?",
+  "reponse": "la jument",
+  "alias": [
+   "jument"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment s'appelle la femelle du cerf ?",
+  "reponse": "la biche",
+  "alias": [
+   "biche"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Comment s'appelle la femelle du sanglier ?",
+  "reponse": "la laie",
+  "alias": [
+   "laie"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Comment s'appelle la femelle du lièvre ?",
+  "reponse": "la hase",
+  "alias": [
+   "hase"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment s'appelle la femelle du mouton (bélier) ?",
+  "reponse": "la brebis",
+  "alias": [
+   "brebis"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle la femelle du canard ?",
+  "reponse": "la cane",
+  "alias": [
+   "cane"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Que fait l'éléphant quand il crie ? (le verbe)",
+  "reponse": "il barrit",
+  "alias": [
+   "barrit",
+   "barrir",
+   "barrissement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Que fait le cheval quand il crie ? (le verbe)",
+  "reponse": "il hennit",
+  "alias": [
+   "hennit",
+   "hennir",
+   "hennissement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Que fait le cerf quand il crie ? (le verbe)",
+  "reponse": "il brame",
+  "alias": [
+   "brame",
+   "bramer",
+   "bramement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Que fait le corbeau quand il crie ? (le verbe)",
+  "reponse": "il croasse",
+  "alias": [
+   "croasse",
+   "croasser",
+   "croassement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Que fait la grenouille quand il crie ? (le verbe)",
+  "reponse": "elle coasse",
+  "alias": [
+   "coasse",
+   "coasser",
+   "coassement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Que fait l'âne quand il crie ? (le verbe)",
+  "reponse": "il brait",
+  "alias": [
+   "brait",
+   "braire",
+   "braiment"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Que fait le mouton quand il crie ? (le verbe)",
+  "reponse": "il bêle",
+  "alias": [
+   "bele",
+   "beler",
+   "belement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Que fait la chouette quand il crie ? (le verbe)",
+  "reponse": "elle hulule",
+  "alias": [
+   "hulule",
+   "huler",
+   "hululer",
+   "hululement",
+   "ulule"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Que fait le pigeon quand il crie ? (le verbe)",
+  "reponse": "il roucoule",
+  "alias": [
+   "roucoule",
+   "roucouler",
+   "roucoulement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Que fait le lion quand il crie ? (le verbe)",
+  "reponse": "il rugit",
+  "alias": [
+   "rugit",
+   "rugir",
+   "rugissement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Que fait le serpent quand il crie ? (le verbe)",
+  "reponse": "il siffle",
+  "alias": [
+   "siffle",
+   "siffler",
+   "sifflement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Que fait la vache quand il crie ? (le verbe)",
+  "reponse": "elle meugle",
+  "alias": [
+   "meugle",
+   "meugler",
+   "mugit",
+   "mugir",
+   "beugle",
+   "meuglement"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment appelle-t-on un groupe de loups ?",
+  "reponse": "une meute",
+  "alias": [
+   "meute"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment appelle-t-on un groupe de poissons qui nagent ensemble ?",
+  "reponse": "un banc",
+  "alias": [
+   "banc"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment appelle-t-on un groupe d'abeilles qui quitte la ruche ?",
+  "reponse": "un essaim",
+  "alias": [
+   "essaim"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment appelle-t-on un animal qui mange de tout ?",
+  "reponse": "omnivore",
+  "alias": []
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment appelle-t-on un animal qui se nourrit d'insectes ?",
+  "reponse": "insectivore",
+  "alias": []
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment appelle-t-on un animal sans colonne vertébrale ?",
+  "reponse": "un invertébré",
+  "alias": [
+   "invertebre"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment appelle-t-on les mammifères qui portent leurs petits dans une poche ?",
+  "reponse": "les marsupiaux",
+  "alias": [
+   "marsupial",
+   "marsupiaux"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quelle science étudie les oiseaux ?",
+  "reponse": "l'ornithologie",
+  "alias": [
+   "ornithologie"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quelle science étudie les insectes ?",
+  "reponse": "l'entomologie",
+  "alias": [
+   "entomologie"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Comment s'appelle l'enveloppe où la chenille se transforme en papillon ?",
+  "reponse": "la chrysalide",
+  "alias": [
+   "chrysalide",
+   "cocon"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Comment appelle-t-on un animal actif surtout la nuit ?",
+  "reponse": "nocturne",
+  "alias": []
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est l'animal le plus haut du monde ?",
+  "reponse": "la girafe",
+  "alias": [
+   "girafe"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est le plus grand oiseau du monde ?",
+  "reponse": "l'autruche",
+  "alias": [
+   "autruche"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est le plus petit oiseau du monde ?",
+  "reponse": "le colibri d'Hélène",
+  "alias": [
+   "colibri",
+   "oiseau-mouche",
+   "oiseau mouche",
+   "colibri d helene"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est le plus grand félin du monde ?",
+  "reponse": "le tigre",
+  "alias": [
+   "tigre",
+   "tigre de siberie"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est le plus grand reptile du monde ?",
+  "reponse": "le crocodile marin",
+  "alias": [
+   "crocodile",
+   "crocodile marin"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel est le plus long serpent du monde ?",
+  "reponse": "le python réticulé",
+  "alias": [
+   "python",
+   "python reticule"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est le plus grand poisson du monde ?",
+  "reponse": "le requin-baleine",
+  "alias": [
+   "requin baleine"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est le plus grand primate du monde ?",
+  "reponse": "le gorille",
+  "alias": [
+   "gorille"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel est le seul mammifère capable de voler vraiment ?",
+  "reponse": "la chauve-souris",
+  "alias": [
+   "chauve souris"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Citez un mammifère qui pond des œufs (il n'y en a que deux sortes)",
+  "reponse": "l'ornithorynque",
+  "alias": [
+   "ornithorynque",
+   "echidne",
+   "échidné"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel animal est l'emblème national de l'Algérie ?",
+  "reponse": "le fennec",
+  "alias": [
+   "fennec"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Combien de pattes a un insecte ?",
+  "reponse": "6",
+  "alias": [
+   "six"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Combien de cœurs a une pieuvre ?",
+  "reponse": "3",
+  "alias": [
+   "trois"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Combien de bras a une pieuvre ?",
+  "reponse": "8",
+  "alias": [
+   "huit"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Combien de bosses a un chameau de Bactriane ?",
+  "reponse": "2",
+  "alias": [
+   "deux"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Combien de poches (compartiments) a l'estomac d'une vache ?",
+  "reponse": "4",
+  "alias": [
+   "quatre"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel animal a la plus longue gestation (environ 22 mois) ?",
+  "reponse": "l'éléphant",
+  "alias": [
+   "elephant"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est le seul oiseau capable de voler en arrière ?",
+  "reponse": "le colibri",
+  "alias": [
+   "colibri",
+   "oiseau-mouche"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel reptile est célèbre pour changer de couleur ?",
+  "reponse": "le caméléon",
+  "alias": [
+   "cameleon"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "De quelle couleur est la peau de l'ours polaire, sous sa fourrure ?",
+  "reponse": "noire",
+  "alias": [
+   "noir"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "De quelle couleur est le sang de la pieuvre ?",
+  "reponse": "bleu",
+  "alias": [
+   "bleue"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Pourquoi les flamants sont-ils roses ? À cause de leur…",
+  "reponse": "alimentation",
+  "alias": [
+   "nourriture",
+   "crevettes",
+   "algues"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "De quelle plante le panda géant se nourrit-il presque uniquement ?",
+  "reponse": "le bambou",
+  "alias": [
+   "bambou"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "De quelles feuilles le koala se nourrit-il ?",
+  "reponse": "l'eucalyptus",
+  "alias": [
+   "eucalyptus"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel est le plus gros rongeur du monde ?",
+  "reponse": "le capybara",
+  "alias": [
+   "capybara",
+   "cabiai"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel animal est le logo du WWF ?",
+  "reponse": "le panda géant",
+  "alias": [
+   "panda"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quelle chenille produit la soie ?",
+  "reponse": "le ver à soie",
+  "alias": [
+   "ver a soie",
+   "bombyx"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel mammifère marin porte une longue défense torsadée ?",
+  "reponse": "le narval",
+  "alias": [
+   "narval"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel singe est le plus proche cousin de l'homme ? (un seul suffit)",
+  "reponse": "le chimpanzé",
+  "alias": [
+   "chimpanze",
+   "bonobo"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Sur quelle île vivait le dodo, aujourd'hui disparu ?",
+  "reponse": "l'île Maurice",
+  "alias": [
+   "maurice",
+   "ile maurice"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel félin ne peut pas rentrer complètement ses griffes ?",
+  "reponse": "le guépard",
+  "alias": [
+   "guepard"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "question": "Quel oiseau pond les plus gros œufs ?",
+  "reponse": "l'autruche",
+  "alias": [
+   "autruche"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "De quel pays l'axolotl est-il originaire ?",
+  "reponse": "le Mexique",
+  "alias": [
+   "mexique"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel singe vit dans les forêts de Kabylie et de Chréa ?",
+  "reponse": "le magot",
+  "alias": [
+   "magot",
+   "macaque de barbarie",
+   "macaque"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel grand félin, emblème de l'Atlas, a disparu d'Afrique du Nord au XXe siècle ?",
+  "reponse": "le lion de l'Atlas",
+  "alias": [
+   "lion de l atlas",
+   "lion de barbarie",
+   "lion"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel grand oiseau du désert, très chassé au Sahara, fait l'objet de programmes de protection ?",
+  "reponse": "l'outarde houbara",
+  "alias": [
+   "outarde",
+   "houbara"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel petit rongeur du désert saute sur ses longues pattes arrière ?",
+  "reponse": "la gerboise",
+  "alias": [
+   "gerboise"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel serpent du Sahara a deux petites « cornes » au-dessus des yeux ?",
+  "reponse": "la vipère à cornes",
+  "alias": [
+   "vipere a cornes",
+   "ceraste",
+   "vipere"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "question": "Quel scorpion d'Afrique du Nord, à queue épaisse, est l'un des plus dangereux au monde ?",
+  "reponse": "l'androctone",
+  "alias": [
+   "androctonus",
+   "androctone",
+   "scorpion jaune"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel animal pique et meurt souvent après avoir piqué un humain ?",
+  "reponse": "l'abeille",
+  "alias": [
+   "abeille"
+  ]
+ },
+ {
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "question": "Quel oiseau ne vole pas et est le symbole de la Nouvelle-Zélande ?",
+  "reponse": "le kiwi",
+  "alias": [
+   "kiwi"
+  ]
+ },
+ {
+  "type": "citez",
+  "question": "Citez un félin",
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "reponse": "lion, tigre, léopard, panthère, jaguar, guépard… (16 réponses possibles)",
+  "alias": [],
+  "extra": {
+   "groupes": [
+    [
+     "lion"
+    ],
+    [
+     "tigre"
+    ],
+    [
+     "léopard"
+    ],
+    [
+     "panthère",
+     "panthere"
+    ],
+    [
+     "jaguar"
+    ],
+    [
+     "guépard",
+     "guepard"
+    ],
+    [
+     "puma"
+    ],
+    [
+     "lynx"
+    ],
+    [
+     "ocelot"
+    ],
+    [
+     "caracal"
+    ],
+    [
+     "serval"
+    ],
+    [
+     "chat",
+     "chat domestique"
+    ],
+    [
+     "panthère des neiges",
+     "once"
+    ],
+    [
+     "chat des sables"
+    ],
+    [
+     "chat sauvage"
+    ],
+    [
+     "margay"
+    ]
+   ]
+  }
+ },
+ {
+  "type": "citez",
+  "question": "Citez un oiseau qui ne vole pas",
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "reponse": "autruche, émeu, kiwi, manchot, nandou, casoar… (8 réponses possibles)",
+  "alias": [],
+  "extra": {
+   "groupes": [
+    [
+     "autruche"
+    ],
+    [
+     "émeu",
+     "emeu"
+    ],
+    [
+     "kiwi"
+    ],
+    [
+     "manchot",
+     "pingouin"
+    ],
+    [
+     "nandou"
+    ],
+    [
+     "casoar"
+    ],
+    [
+     "kakapo"
+    ],
+    [
+     "dodo"
+    ]
+   ]
+  }
+ },
+ {
+  "type": "citez",
+  "question": "Citez un marsupial",
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "reponse": "kangourou, koala, wombat, opossum, diable de tasmanie, wallaby… (9 réponses possibles)",
+  "alias": [],
+  "extra": {
+   "groupes": [
+    [
+     "kangourou"
+    ],
+    [
+     "koala"
+    ],
+    [
+     "wombat"
+    ],
+    [
+     "opossum",
+     "sarigue"
+    ],
+    [
+     "diable de tasmanie"
+    ],
+    [
+     "wallaby"
+    ],
+    [
+     "quokka"
+    ],
+    [
+     "phalanger"
+    ],
+    [
+     "bandicoot"
+    ]
+   ]
+  }
+ },
+ {
+  "type": "citez",
+  "question": "Citez un mammifère marin",
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "reponse": "baleine, dauphin, orque, phoque, otarie, morse… (14 réponses possibles)",
+  "alias": [],
+  "extra": {
+   "groupes": [
+    [
+     "baleine"
+    ],
+    [
+     "dauphin"
+    ],
+    [
+     "orque"
+    ],
+    [
+     "phoque"
+    ],
+    [
+     "otarie"
+    ],
+    [
+     "morse"
+    ],
+    [
+     "lamantin"
+    ],
+    [
+     "dugong"
+    ],
+    [
+     "narval"
+    ],
+    [
+     "béluga",
+     "beluga"
+    ],
+    [
+     "cachalot"
+    ],
+    [
+     "marsouin"
+    ],
+    [
+     "loutre de mer"
+    ],
+    [
+     "éléphant de mer",
+     "elephant de mer"
+    ]
+   ]
+  }
+ },
+ {
+  "type": "citez",
+  "question": "Citez un animal de la savane africaine",
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "reponse": "lion, éléphant, girafe, zèbre, gnou, hippopotame… (20 réponses possibles)",
+  "alias": [],
+  "extra": {
+   "groupes": [
+    [
+     "lion"
+    ],
+    [
+     "éléphant",
+     "elephant"
+    ],
+    [
+     "girafe"
+    ],
+    [
+     "zèbre",
+     "zebre"
+    ],
+    [
+     "gnou"
+    ],
+    [
+     "hippopotame"
+    ],
+    [
+     "rhinocéros",
+     "rhinoceros"
+    ],
+    [
+     "guépard",
+     "guepard"
+    ],
+    [
+     "léopard",
+     "leopard"
+    ],
+    [
+     "hyène",
+     "hyene"
+    ],
+    [
+     "gazelle"
+    ],
+    [
+     "impala"
+    ],
+    [
+     "phacochère",
+     "phacochere"
+    ],
+    [
+     "buffle"
+    ],
+    [
+     "autruche"
+    ],
+    [
+     "lycaon"
+    ],
+    [
+     "babouin"
+    ],
+    [
+     "suricate"
+    ],
+    [
+     "chacal"
+    ],
+    [
+     "antilope"
+    ]
+   ]
+  }
+ },
+ {
+  "type": "duel",
+  "question": "Lequel est un mammifère ?",
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "reponse": "le dauphin",
+  "alias": [],
+  "extra": {
+   "options": [
+    [
+     "le dauphin"
+    ],
+    [
+     "le requin"
+    ]
+   ],
+   "bonne": 0
+  }
+ },
+ {
+  "type": "duel",
+  "question": "La chauve-souris est…",
+  "categorie": "animaux",
+  "difficulte": "facile",
+  "reponse": "un mammifère",
+  "alias": [],
+  "extra": {
+   "options": [
+    [
+     "un mammifère"
+    ],
+    [
+     "un oiseau"
+    ]
+   ],
+   "bonne": 0
+  }
+ },
+ {
+  "type": "duel",
+  "question": "Lequel pond des œufs ?",
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "reponse": "l'ornithorynque",
+  "alias": [],
+  "extra": {
+   "options": [
+    [
+     "l'ornithorynque"
+    ],
+    [
+     "le koala"
+    ]
+   ],
+   "bonne": 0
+  }
+ },
+ {
+  "type": "duel",
+  "question": "Lequel est un insecte ?",
+  "categorie": "animaux",
+  "difficulte": "moyen",
+  "reponse": "la fourmi",
+  "alias": [],
+  "extra": {
+   "options": [
+    [
+     "la fourmi"
+    ],
+    [
+     "l'araignée"
+    ]
+   ],
+   "bonne": 0
+  }
+ },
+ {
+  "type": "duel",
+  "question": "Lequel a le plus de cœurs ?",
+  "categorie": "animaux",
+  "difficulte": "difficile",
+  "reponse": "la pieuvre",
+  "alias": [],
+  "extra": {
+   "options": [
+    [
+     "la baleine bleue"
+    ],
+    [
+     "la pieuvre"
+    ]
+   ],
+   "bonne": 1
+  }
+ }
+]
