@@ -13,6 +13,7 @@ import datetime
 import hashlib
 import json
 import random
+import re
 import sqlite3
 import string
 import time
@@ -23,6 +24,7 @@ import os
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, Response, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 
 from matching import verifier_reponse, normaliser, levenshtein, tolerance_fautes
 
@@ -38,7 +40,14 @@ DELAI_RECONNEXION = 30      # secondes avant d'evincer un joueur deconnecte
 
 # --- Modes de jeu ---
 MODES = ["basique", "pouvoirs", "equipes", "survie", "blitz", "coop", "chacun",
-         "tournoi", "bombe", "quittedouble"]
+         "tournoi", "bombe", "quittedouble",
+         "sonore", "chronologie", "proche", "carte", "montre"]
+# Modes "format de question" : toutes les questions sont d'un meme genre.
+MODES_FORMAT = {"sonore": None, "chronologie": "chrono", "proche": "nombre", "carte": "carte"}
+TEMPS_MONTRE = 60          # contre-la-montre : duree totale (s)
+PAUSE_MONTRE = 1.2         # on montre la reponse un court instant
+DUREE_CHRONO = 30          # ordonner 4 evenements prend plus de temps
+DUREE_NOMBRE = 25
 VIES_SURVIE = 3            # vies de depart en mode survie
 DUREE_BLITZ = 8            # chrono court (s) en mode blitz
 FENETRE_BLITZ = 4          # fenetre (s) apres la 1re bonne reponse en blitz
@@ -57,11 +66,14 @@ POUVOIRS = ["indice", "gel", "double", "skip"]
 DUREE_GEL = 3              # secondes de blocage inflige par le gel
 
 # --- Questions speciales ---
-TYPES_SPECIAUX = ("citez", "duel")
+TYPES_SPECIAUX = ("citez", "duel", "chrono", "nombre", "carte")
+# Modes ou les nouveaux formats (chrono/nombre/carte) peuvent se glisser
+MODES_FORMATS_OK = ("basique", "pouvoirs", "equipes", "survie", "blitz", "coop")
 PART_SPECIALES = 0.15      # proportion de questions speciales quand l'option est active
 
 # --- Solo / defi du jour ---
-MODES_SOLO = ["basique", "blitz", "survie", "quittedouble"]
+MODES_SOLO = ["basique", "blitz", "survie", "quittedouble",
+              "sonore", "chronologie", "proche", "carte", "montre"]
 DEFI_N = 10                 # questions du defi du jour
 REVISION_MAX = 10           # "Reviser mes erreurs" : questions par serie
 REVISION_DUREE = 30         # chrono plus long : on revise, on ne court pas
@@ -87,10 +99,13 @@ CATEGORIES = ["algerie", "football", "nba", "sport", "anime",
               "musique", "animaux", "voitures", "jeuxvideo", "logos", "drapeaux",
               "aliments", "langues", "corps", "cuisine", "espace", "races",
               "nature", "jeuxsociete", "monuments", "tableaux", "instruments",
-              "emojis"]
+              "emojis", "sons"]
+# "Toutes les categories" = sans les sons (il faut un casque : on les choisit exprès)
+CATEGORIES_DEFAUT = [c for c in CATEGORIES if c != "sons"]
 DIFFICULTES = ["facile", "moyen", "difficile"]
 
 app = FastAPI()
+app.add_middleware(GZipMiddleware, minimum_size=2000)   # carte du monde, page
 salons = {}
 
 # Sert les images locales : depose tes photos dans un dossier "images"
@@ -165,12 +180,13 @@ def _ligne_vers_question(ligne):
 def piocher(categories, difficultes, deja_posees, types=None):
     conn = sqlite3.connect(BASE)
     conn.row_factory = sqlite3.Row
-    trous_cat = ",".join("?" * len(categories))
     trous_dif = ",".join("?" * len(difficultes))
     requete = (f"SELECT {COLONNES} "
-               f"FROM questions WHERE categorie IN ({trous_cat}) "
-               f"AND difficulte IN ({trous_dif})")
-    params = list(categories) + list(difficultes)
+               f"FROM questions WHERE difficulte IN ({trous_dif})")
+    params = list(difficultes)
+    if categories is not None:
+        requete += f" AND categorie IN ({','.join('?' * len(categories))})"
+        params += list(categories)
     if types:
         requete += f" AND type IN ({','.join('?' * len(types))})"
         params += list(types)
@@ -210,7 +226,7 @@ def choisir_defi(jour):
     conn = sqlite3.connect(BASE)
     lignes = conn.execute(
         "SELECT id, cle, categorie, difficulte FROM questions "
-        "WHERE type = 'normal'").fetchall()
+        "WHERE type = 'normal' AND categorie != 'sons'").fetchall()
     conn.close()
     graine = jour.isoformat()
 
@@ -255,10 +271,35 @@ def groupe_correspondant(saisie, groupes):
     return meilleur
 
 
+def lire_nombre(texte):
+    """'1 889', '8849m', '384 400 km', '384.400', '13,8' -> float (None si illisible)."""
+    t = (texte or "").strip().lower()
+    for c in (" ", "\u202f", "\xa0", "'", "\u2019"):
+        t = t.replace(c, "")
+    m = re.match(r"^-?[\d.,]*\d", t)
+    if not m:
+        return None
+    n = m.group(0)
+    if n.count(".") > 1:
+        n = n.replace(".", "")
+    if n.count(",") > 1:
+        n = n.replace(",", "")
+    if "." in n and "," in n:                       # le dernier separateur = decimale
+        n = n.replace("." if n.rfind(",") > n.rfind(".") else ",", "")
+    if n.count(".") == 1 and len(n.split(".")[1]) == 3:
+        n = n.replace(".", "")                      # 384.400 = milliers
+    try:
+        return float(n.replace(",", "."))
+    except ValueError:
+        return None
+
+
 def indice_question(question, pris=None):
     """Indice a diffuser a mi-temps. None = pas d'indice (duel)."""
     qt = question.get("qtype", "normal")
-    if qt == "duel":
+    if qt in ("duel", "chrono", "nombre"):
+        return None
+    if qt == "carte" and question["extra"].get("mode") == "cliquer":
         return None
     if qt == "citez":
         groupes = question["extra"].get("groupes", [])
@@ -321,7 +362,7 @@ class Salon:
         self.code = code
         self.joueurs = {}          # jeton -> dict
         self.hote = None
-        self.categories = list(CATEGORIES)
+        self.categories = list(CATEGORIES_DEFAUT)
         self.difficultes = list(DIFFICULTES)
         self.duree = DUREE_MANCHE       # chrono par question (reglable par l'hote)
         self.objectif = OBJECTIF        # score qui met fin a la partie
@@ -349,6 +390,8 @@ class Salon:
         self.solo = False               # partie solo (personne ne peut rejoindre)
         self.defi = None                # dict du defi du jour (mode "defi")
         self.revision = []              # ids a revoir (mode "revision")
+        self.ordre_chrono = None        # chrono : ordre d'affichage des evenements
+        self.fin_montre = 0             # contre-la-montre : heure de fin
         self.pris = {}                  # citez : index de groupe -> pseudo
         self.ctx_manche = {}
         self.historique = []            # recap de fin : une entree par question posee
@@ -385,13 +428,23 @@ class Salon:
     # -- modes --
 
     def duree_effective(self):
+        if self.mode == "montre":
+            return max(1, round(self.fin_montre - time.time()))
         if self.mode == "defi":
             return DEFI_DUREE
         if self.mode == "revision":
             return REVISION_DUREE
-        return DUREE_BLITZ if self.mode == "blitz" else self.duree
+        base = DUREE_BLITZ if self.mode == "blitz" else self.duree
+        qt = (self.question or {}).get("qtype")
+        if qt == "chrono":
+            return max(base, DUREE_CHRONO)
+        if qt == "nombre":
+            return max(base, DUREE_NOMBRE)
+        return base
 
     def pause_effective(self):
+        if self.mode == "montre":
+            return PAUSE_MONTRE
         return PAUSE_SOLO if self.solo else PAUSE_ENTRE_MANCHES
 
     def fenetre_effective(self):
@@ -424,6 +477,15 @@ class Salon:
             return self.numero >= len(self.defi["ids"]), {}
         if self.mode == "revision":
             return self.numero >= len(self.revision), {}
+        if self.mode == "montre":
+            if time.time() < self.fin_montre - 0.5:
+                return False, {}
+            bonnes = {}
+            for ent in self.historique:
+                for ps, r in ent["joueurs"].items():
+                    bonnes[ps] = bonnes.get(ps, 0) + (1 if r["trouve"] else 0)
+            return True, {"montre": {"bonnes": bonnes, "questions": self.numero,
+                                     "duree": TEMPS_MONTRE}}
         # basique / equipes
         if self.equipes:
             meilleur = max(self.scores_equipes().values(), default=0)
@@ -479,19 +541,39 @@ class Salon:
         if self.mode == "revision":
             i = self.numero
             return question_par_id(self.revision[i]) if i < len(self.revision) else None
-        if self.speciales and random.random() < PART_SPECIALES:
-            types = [random.choice(TYPES_SPECIAUX)]   # moitie citez, moitie duel
+        if self.mode in MODES_FORMAT:
+            return self._piocher_format()
+        speciaux = (TYPES_SPECIAUX if self.mode in MODES_FORMATS_OK
+                    else tuple(t for t in TYPES_SPECIAUX if t in ("citez", "duel")))
+        if self.speciales and self.mode != "montre" and random.random() < PART_SPECIALES:
+            types = [random.choice(speciaux)]
         else:
             types = ["normal"]
         q = piocher(self.categories, self.difficultes, self.deja_posees, types)
         if q is None and self.speciales:          # rien dans ce type : on elargit
             q = piocher(self.categories, self.difficultes, self.deja_posees,
-                        ["normal"] + list(TYPES_SPECIAUX))
+                        ["normal"] + list(speciaux))
         if q is None:
             self.deja_posees = []
             q = piocher(self.categories, self.difficultes, [],
-                        ["normal"] + (list(TYPES_SPECIAUX) if self.speciales else []))
+                        ["normal"] + (list(speciaux) if self.speciales else []))
         return q
+
+    def _piocher_format(self):
+        """Modes sonore / chronologie / proche / carte : un seul genre de question.
+        On elargit (toutes difficultes, puis questions deja vues) si besoin."""
+        qt = MODES_FORMAT[self.mode]
+        cats = ["sons"] if self.mode == "sonore" else None
+        types = ["normal"] if self.mode == "sonore" else [qt]
+        tous = ["facile", "moyen", "difficile"]
+        for difs, deja in ((self.difficultes, self.deja_posees), (tous, self.deja_posees),
+                           (tous, [])):
+            q = piocher(cats, difs or tous, deja, types)
+            if q is not None:
+                if not deja:
+                    self.deja_posees = []
+                return q
+        return None
 
     def msg_manche(self, duree, ctx=None):
         """Message 'manche' envoye aux joueurs (aussi aux retardataires)."""
@@ -511,6 +593,17 @@ class Salon:
             m["total"] = len(self.revision)
         if m["qtype"] == "duel":
             m["options"] = [o[0] for o in q["extra"].get("options", [])]
+        if q["extra"].get("audio"):
+            m["audio"] = q["extra"]["audio"]
+        if m["qtype"] == "chrono" and self.ordre_chrono:
+            items = q["extra"].get("items", [])
+            m["items"] = [items[k][0] for k in self.ordre_chrono]
+        if m["qtype"] == "nombre":
+            m["unite"] = q["extra"].get("unite", "")
+        if m["qtype"] == "carte":
+            mode = q["extra"].get("mode", "nommer")
+            m["carte"] = {"mode": mode,
+                          "iso": q["extra"].get("iso") if mode == "nommer" else None}
         if m["qtype"] == "citez":
             m["nb_reponses"] = len(q["extra"].get("groupes", []))
             m["pris"] = [[q["extra"]["groupes"][i][0], p]
@@ -522,6 +615,13 @@ class Salon:
         self.numero += 1
         self.question = question
         self.deja_posees.append(question["id"])
+        self.ordre_chrono = None
+        if question.get("qtype") == "chrono":
+            n = len(question["extra"].get("items", []))
+            perm = list(range(n))
+            while n > 1 and perm == list(range(n)):
+                random.shuffle(perm)
+            self.ordre_chrono = perm
         self.premier = None
         self.indice_envoye = False
         self.pris = {}
@@ -529,6 +629,7 @@ class Salon:
             j["trouve"] = False
             j["bloque"] = False
             j["passe"] = False
+            j["estimation"] = None
             j["gel_jusqua"] = 0
             j["double_arme"] = False
             j["t_trouve"] = None
@@ -579,6 +680,10 @@ class Salon:
                     await self.diffuser({"type": "indice", "indice": ind})
             await asyncio.sleep(0.1)
 
+        estimations = None
+        if question.get("qtype") == "nombre":
+            estimations = self._resoudre_nombre(question)
+
         if self.premier is None:
             self.stats["colles"] += 1
 
@@ -611,6 +716,13 @@ class Salon:
         if question.get("qtype") == "citez":
             extra_fin["trouvees"] = [[question["extra"]["groupes"][i][0], p]
                                      for i, p in self.pris.items()]
+        if estimations is not None:
+            extra_fin["estimations"] = estimations
+            extra_fin["valeur"] = question["extra"].get("valeur")
+        if question.get("qtype") == "carte":
+            extra_fin["carte_iso"] = question["extra"].get("iso")
+        if question["extra"].get("audio"):
+            extra_fin["audio"] = question["extra"]["audio"]
         await self.diffuser({
             "type": "fin_manche", "reponse": question["reponse"],
             "qtype": question.get("qtype", "normal"), **extra_fin,
@@ -1006,6 +1118,44 @@ class Salon:
                 await self.diffuser({"type": "essai", "pseudo": joueur["pseudo"],
                                      "bon": False, "bloque": True, "texte": ""})
                 return
+        elif qtype == "chrono":
+            ordre = self.ordre_chrono or []
+            try:
+                idx = [int(x) for x in (texte or "").split(",")]
+            except ValueError:
+                return
+            if sorted(idx) != list(range(len(ordre))):
+                return
+            # les evenements sont ranges du plus ancien au plus recent en base
+            bon = [ordre[i] for i in idx] == list(range(len(ordre)))
+            if not bon:
+                await self._un_seul_essai_rate(joueur, {"type": "chrono_rate"})
+                return
+        elif qtype == "nombre":
+            v = lire_nombre(texte)
+            # "42.195" : milliers ou decimales ? On garde la lecture la plus proche.
+            brut = (texte or "").strip().replace(" ", "")
+            if v is not None and re.match(r"^-?\d+\.\d{3}(?!\d)", brut):
+                alt = float(re.match(r"^-?\d+\.\d{3}", brut).group(0))
+                cible = float(q["extra"].get("valeur", 0))
+                if abs(alt - cible) < abs(v - cible):
+                    v = alt
+            if v is None:
+                await self.envoyer(joueur, {"type": "rate"})
+                return
+            joueur["estimation"] = v
+            joueur["t_estim"] = time.time() - self.debut
+            joueur["bloque"] = True              # une seule estimation par question
+            await self.envoyer(joueur, {"type": "estimation_ok", "valeur": v})
+            await self.diffuser({"type": "essai", "pseudo": joueur["pseudo"],
+                                 "bon": False, "texte": "🔒 a donné son estimation"})
+            return
+        elif qtype == "carte" and q["extra"].get("mode") == "cliquer":
+            bon = (texte or "").strip() == str(q["extra"].get("iso"))
+            if not bon:
+                await self._un_seul_essai_rate(
+                    joueur, {"type": "carte_rate", "clic": (texte or "")[:4]})
+                return
         else:
             bon = verifier_reponse(texte, q["reponse"], q["alias"])
 
@@ -1112,6 +1262,51 @@ class Salon:
             "joueurs": self.liste_joueurs(),
         })
 
+    async def _un_seul_essai_rate(self, joueur, message):
+        """Formats a un seul essai (chrono, carte a toucher) : rate = bloque."""
+        joueur["bloque"] = True
+        joueur["serie"] = 0
+        await self.envoyer(joueur, message)
+        await self.diffuser({"type": "essai", "pseudo": joueur["pseudo"],
+                             "bon": False, "bloque": True, "texte": ""})
+
+    def _resoudre_nombre(self, question):
+        """Plus proche gagne : points selon la precision de chaque estimation,
+        bonus pour le plus proche. Renvoie [[pseudo, estimation, points, meilleur]]."""
+        ex = question["extra"]
+        v = float(ex.get("valeur", 0))
+        annee = ex.get("mode") == "annee"
+        res = []
+        for jeton, j in self.joueurs.items():
+            e = j.get("estimation")
+            if e is None:
+                continue
+            err = abs(e - v)
+            if annee:
+                pts = (10 if err < 0.5 else 8 if err <= 2 else 6 if err <= 5
+                       else 4 if err <= 10 else 2 if err <= 25 else 0)
+            else:
+                r = err / abs(v) if v else (0 if err == 0 else 1)
+                pts = (10 if r <= 0.02 else 8 if r <= 0.05 else 6 if r <= 0.10
+                       else 4 if r <= 0.25 else 2 if r <= 0.5 else 0)
+            res.append([jeton, j, e, err, pts])
+        if not res:
+            return []
+        meilleur = min(r[3] for r in res)
+        sortie = []
+        for jeton, j, e, err, pts in res:
+            top = (err == meilleur and pts > 0)
+            if top:
+                pts += BONUS_PREMIER
+                if self.premier is None:
+                    self.premier = jeton
+            j["score"] += pts
+            j["trouve"] = pts >= 4               # assez proche pour compter "trouve"
+            j["t_trouve"] = j.get("t_estim")
+            sortie.append([j["pseudo"], e, pts, top])
+        sortie.sort(key=lambda x: -x[2])
+        return sortie
+
     def _noter_historique(self, question, elimines_ce_tour=()):
         """Garde la question, la bonne reponse et le resultat de chacun (recap)."""
         ent = {
@@ -1162,6 +1357,8 @@ class Salon:
         self.numero = 0
         self.repondeurs = None
         self.historique = []
+        if self.mode == "montre":
+            self.fin_montre = time.time() + TEMPS_MONTRE
         if self.mode == "defi":
             self.defi["grille"] = []
         self.etat = "manche"   # verrou synchrone anti double-lancement
@@ -1279,6 +1476,13 @@ async def fichier_pwa(nom: str):
 async def manifeste():
     return FileResponse("pwa-manifest.webmanifest",
                         media_type="application/manifest+json")
+
+
+@app.get("/carte.json")
+async def carte_monde():
+    # Carte du monde pre-projetee (Natural Earth, domaine public) : chemins SVG par pays.
+    return FileResponse("pwa-carte.json", media_type="application/json",
+                        headers={"Cache-Control": "public, max-age=604800"})
 
 
 @app.get("/sw.js")
@@ -1405,7 +1609,7 @@ async def websocket(ws: WebSocket):
                         if c in CATEGORIES]
                 difs = [d for d in message.get("difficultes", [])
                         if d in DIFFICULTES]
-                salon.categories = cats or list(CATEGORIES)
+                salon.categories = cats or list(CATEGORIES_DEFAUT)
                 salon.difficultes = difs or list(DIFFICULTES)
                 if "duree" in message:
                     try:

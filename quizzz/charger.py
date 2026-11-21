@@ -17,7 +17,7 @@ CATEGORIES = ["algerie", "football", "nba", "sport", "anime",
               "musique", "animaux", "voitures", "jeuxvideo", "logos", "drapeaux",
               "aliments", "langues", "corps", "cuisine", "espace", "races",
               "nature", "jeuxsociete", "monuments", "tableaux", "instruments",
-              "emojis"]
+              "emojis", "sons"]
 
 
 def ouvrir_base():
@@ -100,11 +100,13 @@ def charger(chemin):
             cle = cle + "|" + question
 
         qtype = q.get("type") or "normal"
-        if qtype not in ("normal", "citez", "duel"):
+        if qtype not in ("normal", "citez", "duel", "chrono", "nombre", "carte"):
             qtype = "normal"
-        extra = json.dumps(q.get("extra") or {}, ensure_ascii=False) if qtype != "normal" else ""
-        if qtype == "duel":
-            # meme texte possible pour 2 duels differents : on distingue par les options
+        # extra : options (duel), groupes (citez), evenements (chrono), valeur
+        # (nombre), pays (carte) ou fichier audio (question normale sonore).
+        extra = json.dumps(q.get("extra") or {}, ensure_ascii=False) if q.get("extra") else ""
+        if extra and qtype != "citez":
+            # meme texte pour plusieurs questions : on distingue par l'extra
             cle = cle + "|" + extra
 
         try:

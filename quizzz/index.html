@@ -366,6 +366,42 @@ button.passer{margin-top:10px; padding:11px; font-size:14px; color:var(--doux)}
 .duel-opts button.choisi{border-color:var(--signal)}
 .duel-opts .ou{display:none}
 .citez-info{font-size:13px; color:var(--doux); margin:-8px 0 12px}
+/* quiz sonore */
+.audio-zone{display:flex; flex-direction:column; align-items:center; gap:8px; margin:4px 0 16px}
+button.audio-btn{width:auto; padding:16px 26px; font-size:18px; border-radius:40px}
+.audio-onde{font-size:30px; letter-spacing:4px; opacity:.35}
+.audio-onde.joue{opacity:1; animation:onde 1s ease-in-out infinite}
+@keyframes onde{50%{transform:scaleY(1.25)}}
+/* chronologie */
+.chrono-liste{display:flex; flex-direction:column; gap:8px; margin:0 0 12px}
+.chrono-liste button{margin:0; display:flex; align-items:center; gap:12px; text-align:left;
+  padding:13px 14px; font-size:15px; line-height:1.3; background:var(--surface-haut); color:var(--clair);
+  border:2px solid transparent}
+.chrono-liste button .rg{flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  background:var(--surface); color:var(--doux); font-weight:800; font-size:14px}
+.chrono-liste button.pris{border-color:var(--signal)}
+.chrono-liste button.pris .rg{background:var(--signal); color:#140A00}
+.chrono-actions{display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-bottom:14px}
+.chrono-actions button{margin:0}
+.chrono-indic{font-size:12px; color:var(--doux); margin:-4px 0 8px}
+/* carte du monde */
+.carte-box{background:#0f1a24; border-radius:14px; overflow:hidden; margin:0 0 14px; position:relative}
+.carte-svg{display:block; width:100%; height:auto; aspect-ratio:3/2}
+.carte-svg path{fill:#3a3832; stroke:#0f1a24; stroke-width:.7; vector-effect:non-scaling-stroke}
+.carte-svg path.hl{fill:var(--signal)}
+.carte-svg path.clic{fill:#4C8DFF}
+.carte-svg path.faux{fill:var(--rate)}
+.carte-svg.cliquable path{cursor:pointer}
+.carte-svg.cliquable path:hover{fill:#5a564c}
+.carte-svg circle.repere{fill:none; stroke:var(--signal); stroke-width:2; vector-effect:non-scaling-stroke}
+.carte-aide{font-size:12px; color:var(--doux); text-align:center; padding:6px 0 8px}
+/* plus proche */
+.estimations{display:flex; flex-direction:column; gap:6px; margin-top:12px; text-align:left}
+.estimations div{display:flex; justify-content:space-between; gap:10px; background:var(--surface);
+  border-radius:10px; padding:8px 12px; font-size:14px}
+.estimations b{color:var(--juste)}
+.montre-ban{font-size:14px; color:var(--doux); text-align:center; margin-bottom:6px}
+.montre-ban b{color:var(--signal); font-size:18px}
 .pris-liste{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
 .pris{background:rgba(70,214,166,.14); color:var(--juste); border-radius:9px; padding:6px 10px;
   font-size:13px}
@@ -554,6 +590,9 @@ button.rev-btn{background:#8B7CF6; color:#fff}
     <div class="cadre-img"><img id="v-image" alt="" style="display:none"></div>
     <div id="v-citez"></div>
     <div id="v-duel"></div>
+    <div id="v-audio"></div>
+    <div id="v-chrono"></div>
+    <div id="v-carte"></div>
     <input type="text" id="saisie" placeholder="Ta reponse" autocomplete="off"
            autocorrect="off" autocapitalize="off" spellcheck="false">
     <button class="discret passer" id="b-passer" style="display:none">⏭ Passer cette question</button>
@@ -614,7 +653,7 @@ const CATS = {algerie:"Algerie", football:"Football", nba:"NBA", sport:"Sport",
   cuisine:"Cuisine du monde", espace:"Espace", races:"Chiens & chats",
   nature:"Nature", jeuxsociete:"Jeux de société",
   monuments:"Monuments", tableaux:"Tableaux", instruments:"Instruments",
-  emojis:"Rébus émojis"};
+  emojis:"Rébus émojis", sons:"Sons 🔊"};
 const DIFS = {facile:"Facile", moyen:"Moyen", difficile:"Difficile"};
 
 const MODES = {
@@ -628,6 +667,11 @@ const MODES = {
   tournoi: {t:"Tournoi", e:"🏆", d:"Duels 1v1 à élimination directe jusqu'au champion."},
   bombe:   {t:"Bombe", e:"💣", d:"Patate chaude : réponds vite et refile la bombe. Celui qui l'a quand elle explose perd une vie."},
   quittedouble:{t:"Quitte ou double", e:"🎲", d:"Mise tes points avant chaque question. Bonne réponse : tu gagnes ta mise. Ratée : tu la perds."},
+  sonore:  {t:"Quiz sonore", e:"🔊", d:"Écoute et devine : cris d'animaux, hymnes nationaux, instruments. Monte le son !"},
+  chronologie:{t:"Chronologie", e:"📅", d:"Remets 4 événements dans l'ordre, du plus ancien au plus récent. Un seul essai."},
+  proche:  {t:"Plus proche gagne", e:"📏", d:"Une année, une hauteur, une distance… Donne ton estimation : le plus proche marque le plus."},
+  carte:   {t:"Carte du monde", e:"🗺️", d:"Nomme le pays en orange, ou touche le bon pays sur la carte."},
+  montre:  {t:"Contre-la-montre", e:"⏱️", d:"60 secondes pour trouver un maximum de réponses. Bats ton record !"},
 };
 // Quels reglages sont pertinents selon le mode
 const PARAMS_MODE = {
@@ -641,8 +685,13 @@ const PARAMS_MODE = {
   tournoi:["duree"],
   bombe:  [],
   quittedouble:["duree","manches_max"],
+  sonore:["duree","objectif","manches_max"],
+  chronologie:["objectif","manches_max"],
+  proche:["objectif","manches_max"],
+  carte:["duree","objectif","manches_max"],
+  montre:[],
 };
-const MODES_SOLO = ["basique","blitz","survie","quittedouble"];
+const MODES_SOLO = ["basique","blitz","survie","quittedouble","sonore","chronologie","proche","carte","montre"];
 const AVATARS = ["🦊","🐼","🐯","🦁","🐸","🐵","🐙","🦄","🐺","🐲","🦉","🐧",
   "👽","🤖","🥷","🧙","🧛","🤠","😎","🤡","👻","💀","🎃","🍉"];
 const REACTIONS = ["😂","🔥","😱","👏","🤯","😭"];
@@ -652,7 +701,7 @@ const POUVOIRS = {
 };
 
 let ws, jeton, jeSuisHote = false, monPseudo = "";
-let cats = Object.keys(CATS), difs = Object.keys(DIFS);
+let cats = Object.keys(CATS).filter(k => k !== "sons"), difs = Object.keys(DIFS);
 let tickeur = null, finManche = 0, dureeManche = 20, figee = false;
 let regl = {duree:20, objectif:100, manches_max:0};
 let equipesOn = false, scoresEqCourant = null;
@@ -805,8 +854,11 @@ function recevoir(m){
     else { img.style.display = "none"; img.removeAttribute("src"); }
     img.parentElement.style.display = m.image ? "block" : "none";
     // Questions speciales
-    $("#v-badge").innerHTML = qtypeCourant === "citez" ? '<span class="badge-type">Citez-en un</span>'
-      : (qtypeCourant === "duel" ? '<span class="badge-type">Duel · un seul essai</span>' : "");
+    const BADGES = {citez:"Citez-en un", duel:"Duel · un seul essai", chrono:"Chronologie · un seul essai",
+      nombre:"Plus proche gagne · une seule réponse",
+      carte:(m.carte && m.carte.mode === "cliquer") ? "Carte · un seul essai" : "Carte du monde"};
+    $("#v-badge").innerHTML = BADGES[qtypeCourant] ? `<span class="badge-type">${BADGES[qtypeCourant]}</span>`
+      : (m.audio ? '<span class="badge-type">Quiz sonore 🔊</span>' : "");
     $("#v-citez").innerHTML = qtypeCourant === "citez"
       ? `<div class="citez-info">${m.nb_reponses} réponses possibles. Chaque réponse ne peut être prise qu'une fois : sois plus rapide que les autres !</div>
          <div class="pris-liste" id="v-pris"></div>` : "";
@@ -814,6 +866,10 @@ function recevoir(m){
     $("#v-duel").innerHTML = (qtypeCourant === "duel" && m.options)
       ? `<div class="duel-opts">${m.options.map(o =>
           `<button class="duel-btn" data-opt="${echap(o)}">${echap(o)}</button>`).join("")}</div>` : "";
+    renderAudio(m.audio);
+    renderChrono(qtypeCourant === "chrono" ? m.items : null);
+    renderCarte(qtypeCourant === "carte" ? m.carte : null);
+    if (m.numero === 1) bonnesMontre = 0;
     $("#v-signal-menu").style.display = "none";
     $("#b-signaler").style.display = "";
     $("#v-flash").innerHTML = "";
@@ -821,7 +877,8 @@ function recevoir(m){
     $("#saisie").value = "";
     $("#v-pts").classList.remove("fige");
     $("#v-barre").classList.remove("fige","urgent");
-    $("#v-pts-txt").textContent = "points en jeu";
+    $("#v-pts-txt").textContent = qtypeCourant === "nombre" ? "jusqu'à 12 pts selon ta précision"
+      : (modeCourant === "montre" ? "secondes restantes" : "points en jeu");
     $("#v-eq-jeu").innerHTML = equipesOn
       ? banniereEquipes(scoresEqCourant || {A:0,B:0}) : "";
     // Tour (chacun) / duel (tournoi) : qui peut repondre ?
@@ -842,14 +899,21 @@ function recevoir(m){
       banner = `🏆 <b>${m.match[0]}</b> vs <b>${m.match[1]}</b>${sc}`
              + (inMatch ? " — à toi !" : " — spectateur");
     }
-    $("#v-tour").innerHTML = banner ? `<div class="tourban">${banner}</div>` : "";
+    if (modeCourant === "montre")
+      banner = `<div class="montre-ban">⏱️ Contre-la-montre · <b id="v-montre-n">${bonnesMontre}</b> bonne${bonnesMontre>1?"s":""} réponse${bonnesMontre>1?"s":""}</div>`;
+    $("#v-tour").innerHTML = banner ? (modeCourant === "montre" ? banner : `<div class="tourban">${banner}</div>`) : "";
     ecran("jeu");
     majEcranMode();
     $("#saisie").placeholder = !monTour ? $("#saisie").placeholder
       : (qtypeCourant === "duel" ? "Touche un bouton ou tape ta réponse"
-      : (qtypeCourant === "citez" ? "Une réponse que personne n'a prise" : "Ta reponse"));
+      : (qtypeCourant === "citez" ? "Une réponse que personne n'a prise"
+      : (qtypeCourant === "nombre" ? "Ton estimation" + (m.unite ? " (en " + m.unite + ")" : "") + " puis Entrée"
+      : (qtypeCourant === "carte" ? "Nom du pays" : "Ta reponse"))));
+    const sansSaisie = qtypeCourant === "chrono" || (qtypeCourant === "carte" && m.carte && m.carte.mode === "cliquer");
+    $("#saisie").style.display = sansSaisie ? "none" : "";
+    $("#saisie").inputMode = qtypeCourant === "nombre" ? "decimal" : "text";
     document.querySelectorAll(".duel-btn").forEach(b => b.disabled = !monTour);
-    if (monTour && qtypeCourant !== "duel") $("#saisie").focus();
+    if (monTour && qtypeCourant !== "duel" && !sansSaisie) $("#saisie").focus();
     lancerTick();
   }
 
@@ -866,6 +930,25 @@ function recevoir(m){
     toast(`« ${m.texte} » est déjà pris par ${m.par} !`);
   }
 
+  if (m.type === "chrono_rate" || m.type === "carte_rate"){
+    figee = true;
+    document.querySelectorAll(".chrono-liste button, .chrono-actions button").forEach(b => b.disabled = true);
+    const c = document.querySelector(".carte-svg path.clic");
+    if (c){ c.classList.remove("clic"); c.classList.add("faux"); }
+    $("#v-pts").textContent = "✗";
+    $("#v-pts").classList.remove("fige");
+    $("#v-pts-txt").textContent = m.type === "chrono_rate" ? "mauvais ordre — un seul essai" : "raté — un seul essai";
+  }
+
+  if (m.type === "estimation_ok"){
+    figee = true;
+    $("#saisie").disabled = true;
+    $("#v-pts").textContent = "🔒";
+    $("#v-pts").classList.add("fige");
+    $("#v-pts-txt").textContent = "estimation envoyée : " + fmtNb(m.valeur);
+    $("#v-barre").classList.add("fige");
+  }
+
   if (m.type === "duel_rate"){
     figee = true;
     $("#saisie").disabled = true;
@@ -878,6 +961,12 @@ function recevoir(m){
 
   if (m.type === "trouve"){
     figee = true; doubleArme = false;
+    const c = document.querySelector(".carte-svg path.clic");
+    if (c){ c.classList.remove("clic"); c.classList.add("hl"); }
+    if (modeCourant === "montre"){
+      bonnesMontre++;
+      const n = $("#v-montre-n"); if (n) n.textContent = bonnesMontre;
+    }
     $("#saisie").disabled = true;
     document.querySelectorAll(".duel-btn").forEach(b => b.disabled = true);
     if (flouManche) $("#v-image").style.filter = "none";
@@ -971,11 +1060,30 @@ function recevoir(m){
     majMoi(m.joueurs);
     $("#v-reponse-bloc").style.display = "block";
     $("#v-reponse").textContent = m.reponse;
-    $("#v-reponse").style.fontSize = m.qtype === "citez" ? "18px" : "";
-    $("#v-reponse-bloc .quoi").textContent = m.qtype === "citez" ? "Il y avait par exemple" : "La reponse etait";
-    $("#v-trouvees").innerHTML = (m.trouvees && m.trouvees.length)
+    $("#v-reponse").style.fontSize = m.qtype === "citez" ? "18px" : (m.qtype === "chrono" ? "15px" : "");
+    $("#v-reponse").style.lineHeight = m.qtype === "chrono" ? "1.5" : "";
+    $("#v-reponse-bloc .quoi").textContent = m.qtype === "citez" ? "Il y avait par exemple"
+      : (m.qtype === "chrono" ? "Le bon ordre" : "La reponse etait");
+    if (m.qtype === "chrono") $("#v-reponse").innerHTML = echap(m.reponse).split(" → ").join("<br>↓<br>");
+    let tr = (m.trouvees && m.trouvees.length)
       ? `<div class="pris-liste" style="justify-content:center">${m.trouvees.map(([r,p]) =>
           `<span class="pris"><b>${echap(p)}</b> · ${echap(r)}</span>`).join("")}</div>` : "";
+    if (m.estimations)
+      tr += m.estimations.length ? `<div class="estimations">${m.estimations.map(([p,v,pts,top]) =>
+          `<div><span>${top ? "🥇 " : ""}${echap(p)} : ${fmtNb(v)}
+            <small style="color:var(--doux)">(écart : ${fmtNb(Math.abs(v - (m.valeur ?? v)))})</small></span><b>+${pts}</b></div>`).join("")}</div>`
+        : `<div class="estimations"><div><span>Personne n'a répondu</span></div></div>`;
+    if (m.carte_iso && carteData){
+      const rate = dernierClic && dernierClic !== m.carte_iso;
+      tr += `<div class="carte-box" style="margin-top:12px">${svgCarte({hl: m.carte_iso, faux: rate ? dernierClic : null,
+        zoom: rate ? [m.carte_iso, dernierClic] : m.carte_iso})}</div>`
+        + (rate ? `<p class="recap-note">En rouge : là où tu as touché</p>` : "");
+    }
+    if (m.audio && audioCourant)
+      tr += `<button class="discret audio-btn" style="margin-top:12px" id="b-reecouter">🔁 Réécouter</button>`;
+    $("#v-trouvees").innerHTML = tr;
+    const br = $("#b-reecouter");
+    if (br) br.onclick = () => { if (audioCourant){ audioCourant.currentTime = 0; audioCourant.play().catch(()=>{}); } };
     if (m.scores_equipes) scoresEqCourant = m.scores_equipes;
     $("#v-eq-pause").innerHTML = banniereEquipes(m.scores_equipes);
     let extra = "";
@@ -1074,6 +1182,7 @@ function recevoir(m){
     clearInterval(tickeur); finirGel();
     const j = m.joueurs;
     retenirAvatars(j);
+    arreterAudio();
     const bilanErr = noterErreurs(m.recap);
     if (m.defi){
       const moi = j.find(x => x.pseudo === monPseudo) || j[0];
@@ -1103,6 +1212,14 @@ function recevoir(m){
       tete = `<div class="entete-mode">❤️ Tu as tenu ${m.manches} manche${m.manches>1?"s":""}</div>`;
     else if (m.mode === "survie")
       tete = `<div class="entete-mode">🏆 ${m.survivant ? m.survivant + " survit !" : "Personne ne survit"}</div>`;
+    else if (m.mode === "montre" && m.montre){
+      const n = (m.montre.bonnes || {})[monPseudo] || 0;
+      let rec = 0; try { rec = +localStorage.getItem("record_montre") || 0; } catch(e) {}
+      const nouveau = n > rec;
+      if (nouveau){ try { localStorage.setItem("record_montre", n); } catch(e) {} }
+      tete = `<div class="entete-mode">⏱️ ${n} bonne${n>1?"s":""} réponse${n>1?"s":""} en ${m.montre.duree} s</div>`
+        + `<p class="recap-note">${nouveau ? "🏆 Nouveau record !" : "Ton record : " + rec}</p>`;
+    }
     else if (m.mode === "revision"){
       const ok = (m.recap||[]).filter(q => ((q.joueurs||{})[monPseudo]||{}).trouve).length;
       tete = `<div class="entete-mode">🧠 Révision : ${ok}/${(m.recap||[]).length} retrouvées</div>`
@@ -1185,7 +1302,7 @@ function dessinerParams(){
         <span class="sous-lib">L'image se précise petit à petit</span></span>
       <div class="interr ${flouOn?"on":""}" data-t="flou" role="switch" aria-checked="${flouOn}"></div></div>
     <div class="param ${ro}"><span class="lib">✨ Questions spéciales
-        <span class="sous-lib">« Citez-en un » et duels « Lequel est le plus… »</span></span>
+        <span class="sous-lib">Citez-en un, duels, chronologie, plus proche, carte</span></span>
       <div class="interr ${specialesOn?"on":""}" data-t="speciales" role="switch" aria-checked="${specialesOn}"></div></div>`;
   if (!keys.length){
     $("#v-params").innerHTML = `<div class="param ro"><span class="lib">Réglages automatiques pour ce mode ⚡</span></div>` + toggles;
@@ -1216,6 +1333,8 @@ function dessinerModes(){
 
 function descrFin(){
   if (modeCourant === "survie") return "Dernier joueur en vie gagne (3 vies chacun).";
+  if (modeCourant === "montre") return "60 secondes chrono : un maximum de bonnes réponses. Passe celles que tu ne sais pas !";
+  if (modeCourant === "sonore") return "Monte le son 🔊 " + (regl.manches_max ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);
   if (modeCourant === "blitz")  return "Chrono court, 20 manches. Le plus de points gagne.";
   if (modeCourant === "coop")   return `Objectif commun : ${regl.objectif} points ensemble.`;
   if (modeCourant === "tournoi") return "Duels 1v1 à élimination directe. Il faut au moins 2 joueurs.";
@@ -1313,7 +1432,8 @@ function lancerTick(){
     const part = 1 - Math.min(reste / dureeManche, 1);
     $("#v-barre").style.transform = `scaleX(${Math.min(reste/dureeManche,1)})`;
     if (!figee){
-      $("#v-pts").textContent = Math.max(1, Math.round(10 - 9 * part));
+      $("#v-pts").textContent = qtypeCourant === "nombre" ? "🎯"
+        : (modeCourant === "montre" ? Math.ceil(reste) : Math.max(1, Math.round(10 - 9 * part)));
       $("#v-barre").classList.toggle("urgent", reste <= 5);
       if (flouManche){
         // Flou de 26px -> 0 sur les 80 % du chrono initial.
@@ -1333,7 +1453,7 @@ $("#b-defi").onclick = () => {
   if (r){ afficherDefi(r); ecran("fin"); return; }
   connecter("creer", {defi:true});
 };
-$("#b-fin-accueil").onclick = () => { ecran("accueil"); majCarteDefi();
+$("#b-fin-accueil").onclick = () => { arreterAudio(); ecran("accueil"); majCarteDefi();
   try { if (ws){ ws.onclose = null; ws.close(); } } catch (e) {} };
 $("#b-rejoindre").onclick = () => {
   if ($("#code").value.trim().length !== 4) return erreur("Le code fait 4 lettres.");
@@ -1351,6 +1471,7 @@ $("#b-rejouer").onclick = () => {
 $("#b-revision").onclick = () => lancerRevision();
 $("#b-home").onclick = () => {
   // On repasse sur l'accueil AVANT de fermer : evite la reconnexion auto.
+  arreterAudio();
   ecran("accueil"); majCarteDefi(); soloCourant = false; defiCourant = null;
   revisionCourant = false; majReacts();
   try { if (ws) ws.close(); } catch (e) {}
@@ -1543,6 +1664,121 @@ function afficherDefi(r){
   ecran("fin");
   $("#v-code-mini").textContent = "Défi #" + r.numero;
 }
+// --- Nouveaux formats : son, chronologie, carte, estimation ---
+let bonnesMontre = 0;
+function fmtNb(v){ return Number(v).toLocaleString("fr-FR", {maximumFractionDigits: 3}); }
+
+let audioCourant = null;
+function arreterAudio(){
+  if (audioCourant){ try { audioCourant.pause(); } catch(e) {} audioCourant = null; }
+}
+function renderAudio(url){
+  arreterAudio();
+  const z = $("#v-audio");
+  if (!url){ z.innerHTML = ""; return; }
+  z.innerHTML = `<div class="audio-zone"><div class="audio-onde" id="v-onde">▮▮▮▮▮</div>
+    <button class="audio-btn" id="b-audio">▶ Écouter</button></div>`;
+  const a = new Audio(url);
+  a.preload = "auto";
+  audioCourant = a;
+  const onde = $("#v-onde"), b = $("#b-audio");
+  a.onplay = () => { onde.classList.add("joue"); b.textContent = "⏸ Pause"; };
+  a.onpause = a.onended = () => { onde.classList.remove("joue"); b.textContent = "🔁 Réécouter"; };
+  b.onclick = () => {
+    if (a.paused){ if (a.ended) a.currentTime = 0; a.play().catch(() => {}); }
+    else a.pause();
+  };
+  a.play().catch(() => {});      // lecture auto ; si le navigateur bloque, il reste le bouton
+}
+
+let chronoSel = [];
+function renderChrono(items){
+  const z = $("#v-chrono");
+  chronoSel = [];
+  if (!items){ z.innerHTML = ""; return; }
+  z.innerHTML = `<div class="chrono-indic">Touche les événements dans l'ordre : le plus ancien d'abord.</div>
+    <div class="chrono-liste">${items.map((t, i) =>
+      `<button data-ch="${i}"><span class="rg"></span><span>${echap(t)}</span></button>`).join("")}</div>
+    <div class="chrono-actions"><button class="discret" id="b-ch-reset">Effacer</button>
+      <button id="b-ch-ok" disabled>Valider l'ordre</button></div>`;
+}
+function majChrono(){
+  const btns = document.querySelectorAll(".chrono-liste button");
+  btns.forEach(b => {
+    const k = chronoSel.indexOf(+b.dataset.ch);
+    b.classList.toggle("pris", k >= 0);
+    b.querySelector(".rg").textContent = k >= 0 ? k + 1 : "";
+  });
+  const ok = $("#b-ch-ok");
+  if (ok) ok.disabled = figee || chronoSel.length !== btns.length;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".chrono-liste button");
+  if (b){
+    if (figee || !monTour) return;
+    const i = +b.dataset.ch, k = chronoSel.indexOf(i);
+    if (k >= 0) chronoSel.splice(k, 1); else chronoSel.push(i);
+    majChrono();
+    return;
+  }
+  if (e.target.closest("#b-ch-reset")){ if (!figee){ chronoSel = []; majChrono(); } return; }
+  if (e.target.closest("#b-ch-ok") && !figee){
+    figee = true;
+    document.querySelectorAll(".chrono-liste button, .chrono-actions button").forEach(x => x.disabled = true);
+    envoyer({type:"reponse", texte: chronoSel.join(",")});
+  }
+});
+
+let carteData = null, carteProm = null, carteCourante = null, dernierClic = null;
+function chargerCarte(){
+  if (!carteProm) carteProm = fetch("/carte.json").then(r => r.json())
+    .then(d => { carteData = d; return d; }).catch(() => { carteProm = null; });
+  return carteProm;
+}
+function svgCarte(o){
+  const d = carteData || {};
+  let vb = [-272, -140, 544, 238], repere = "";
+  const zs = [].concat(o.zoom || []).filter(z => d[z]);
+  if (zs.length){
+    const bs = zs.map(z => d[z].b);
+    const b = [Math.min(...bs.map(x => x[0])), Math.min(...bs.map(x => x[1])),
+               Math.max(...bs.map(x => x[2])), Math.max(...bs.map(x => x[3]))];
+    const bw = b[2] - b[0], bh = b[3] - b[1];
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    const k = zs.length > 1 ? 1.5 : 4;
+    const w = Math.min(544, Math.max(bw * k, bh * k * 1.5, 100)), h = w / 1.5;
+    vb = [cx - w / 2, cy - h / 2, w, h];
+    if (Math.max(bw, bh) < w * 0.07)     // petit pays : un cercle pour le reperer
+      repere = `<circle class="repere" cx="${cx}" cy="${cy}" r="${(w * 0.05).toFixed(1)}"/>`;
+  }
+  const paths = Object.entries(d).map(([iso, p]) =>
+    `<path d="${p.d}" data-iso="${iso}"${o.hl === iso ? ' class="hl"' : (o.faux === iso ? ' class="faux"' : "")}/>`).join("");
+  return `<svg class="carte-svg${o.cliquable ? " cliquable" : ""}" viewBox="${vb.map(x => +x.toFixed(1)).join(" ")}"
+    style="aspect-ratio:${vb[2].toFixed(1)}/${vb[3].toFixed(1)}" preserveAspectRatio="xMidYMid meet">${paths}${repere}</svg>`;
+}
+function renderCarte(c){
+  carteCourante = c;
+  dernierClic = null;
+  const z = $("#v-carte");
+  if (!c){ z.innerHTML = ""; return; }
+  z.innerHTML = `<div class="carte-box"><div class="carte-aide">Chargement de la carte…</div></div>`;
+  chargerCarte().then(() => {
+    if (carteCourante !== c || !carteData) return;
+    const cl = c.mode === "cliquer";
+    z.innerHTML = `<div class="carte-box">${svgCarte(cl ? {cliquable: true} : {hl: c.iso, zoom: c.iso})}
+      ${cl ? '<div class="carte-aide">Touche le pays demandé · un seul essai</div>' : ""}</div>`;
+  });
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest(".carte-svg.cliquable path");
+  if (!p || figee || !monTour) return;
+  figee = true;
+  dernierClic = p.dataset.iso;
+  p.classList.add("clic");
+  p.closest("svg").classList.remove("cliquable");
+  envoyer({type:"reponse", texte: p.dataset.iso});
+});
+
 // --- Recap de fin : revoir toutes les questions posees ---
 function questionRecap(q){
   const i = q.question.indexOf(" : ");
