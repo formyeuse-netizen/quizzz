@@ -409,6 +409,14 @@ button.audio-btn{width:auto; padding:16px 26px; font-size:18px; border-radius:40
 #v-image{transition:filter .25s linear}
 .cadre-img{overflow:hidden; border-radius:16px; margin:4px 0 20px}
 .cadre-img #v-image{margin:0}
+.cadre-img{position:relative}
+.cadre-img.charge{min-height:180px; background:#fff}
+.cadre-img.charge::after{content:""; position:absolute; left:50%; top:50%; width:34px; height:34px;
+  margin:-17px 0 0 -17px; border-radius:50%; border:3px solid #ddd; border-top-color:#999;
+  animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#reco{position:fixed; top:0; left:0; right:0; z-index:999; display:none; text-align:center;
+  background:#E8A33D; color:#1a1a1a; font-size:13px; font-weight:600; padding:7px 10px}
 
 /* --- rebus emojis --- */
 .rebus-type{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.14em;
@@ -482,6 +490,7 @@ button.rev-btn{background:#8B7CF6; color:#fff}
 </style>
 </head>
 <body>
+<div id="reco">Connexion perdue… reconnexion en cours</div>
 <div id="app">
 
   <!-- BARRE HAUT (code du salon + retour accueil) -->
@@ -757,7 +766,18 @@ function erreur(txt){
   const e = $("#err"); e.textContent = txt; e.style.display = "block";
   setTimeout(() => e.style.display = "none", 4000);
 }
-function envoyer(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+// --- Connexion au serveur : reconnexion automatique + battement de coeur ---
+// Un telephone perd souvent la connexion sans s'en rendre compte (wifi qui
+// change, ecran en veille, 4G faible). On verifie toutes les 8 s que le serveur
+// repond ; sinon on se reconnecte tout seul et on recupere la manche en cours.
+let derniereReception = 0, tentativesReco = 0, minuteurReco = null, autoReco = false;
+let fileAttente = [];      // reponses tapees pendant une coupure, renvoyees a la reconnexion
+function envoyer(o){
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return; }
+  if (o && o.type === "reponse") fileAttente.push({o, t: Date.now()});
+}
+function enJeuOuSalon(){ return !$("#ec-accueil").classList.contains("actif"); }
+function bandeauReco(on){ $("#reco").style.display = on ? "block" : "none"; }
 
 function connecter(action, opts){
   opts = opts || {};
@@ -767,27 +787,133 @@ function connecter(action, opts){
   soloCourant = !!(opts.solo || opts.defi || opts.revision);
   defiCourant = opts.defi ? {numero: numeroDefi()} : null;
   revisionCourant = !!opts.revision;
-  try { if (ws) { ws.onclose = null; ws.close(); } } catch(e) {}
+  autoReco = false; tentativesReco = 0; fileAttente = [];
+  ouvrirWs(action, opts);
+}
 
-  const ouvrir = () => {
-    const p = location.protocol === "https:" ? "wss" : "ws";
-    ws = new WebSocket(`${p}://${location.host}/ws`);
-    ws.onopen = () => envoyer({type:action, pseudo:monPseudo, jeton, avatar:monAvatar,
-                               code:$("#code").value.trim().toUpperCase(),
-                               solo:!!opts.solo, defi:!!opts.defi,
-                               revision: opts.revision || undefined});
-    ws.onmessage = e => recevoir(JSON.parse(e.data));
-    ws.onclose = () => { if (!$("#ec-accueil").classList.contains("actif"))
-      setTimeout(() => { action = "rejoindre"; opts = {}; ouvrir(); }, 1500); };
+function ouvrirWs(action, opts){
+  clearTimeout(minuteurReco);
+  try { if (ws) { ws.onclose = null; ws.onmessage = null; ws.close(); } } catch(e) {}
+  const p = location.protocol === "https:" ? "wss" : "ws";
+  const sock = new WebSocket(`${p}://${location.host}/ws`);
+  ws = sock;
+  derniereReception = Date.now();
+  sock.onopen = () => {
+    derniereReception = Date.now();
+    sock.send(JSON.stringify({type:action, pseudo:monPseudo, jeton, avatar:monAvatar,
+                              code:$("#code").value.trim().toUpperCase(),
+                              solo:!!opts.solo, defi:!!opts.defi,
+                              revision: opts.revision || undefined}));
   };
-  ouvrir();
+  sock.onmessage = e => {
+    if (ws !== sock) return;
+    derniereReception = Date.now();
+    let m; try { m = JSON.parse(e.data); } catch(err) { return; }
+    recevoir(m);
+  };
+  sock.onclose = () => { if (ws === sock) planifierReco(); };
+}
+
+function planifierReco(delai){
+  if (!enJeuOuSalon()) { bandeauReco(false); return; }
+  bandeauReco(true);
+  clearTimeout(minuteurReco);
+  const d = delai != null ? delai : Math.min(8000, 700 * Math.pow(2, tentativesReco));
+  tentativesReco++;
+  minuteurReco = setTimeout(reconnecter, d);
+}
+function reconnecter(){
+  minuteurReco = null;
+  if (!enJeuOuSalon() || !$("#code").value.trim()) return;
+  autoReco = true;
+  ouvrirWs("rejoindre", {});
+}
+// Battement de coeur : ping toutes les 8 s, et si rien n'arrive pendant 20 s
+// la connexion est consideree morte (meme si le telephone croit qu'elle vit).
+setInterval(() => {
+  if (!ws || !enJeuOuSalon()) return;
+  if (ws.readyState === 1){
+    try { ws.send('{"type":"ping"}'); } catch(e) {}
+    if (Date.now() - derniereReception > 20000){
+      try { ws.onclose = null; ws.close(); } catch(e) {}
+      planifierReco(0);
+    }
+  } else if (ws.readyState === 3 && !minuteurReco) planifierReco();
+}, 8000);
+// Retour sur l'appli (ecran rallume, changement d'appli) ou retour du reseau.
+function verifierConnexion(){
+  if (!ws || !enJeuOuSalon()) return;
+  if (ws.readyState !== 1 || Date.now() - derniereReception > 12000){
+    tentativesReco = 0; planifierReco(0);
+  } else { try { ws.send('{"type":"ping"}'); } catch(e) {} }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) verifierConnexion(); });
+window.addEventListener("online", () => { tentativesReco = 0; planifierReco(0); });
+window.addEventListener("pageshow", verifierConnexion);
+
+// Prechargement des images/sons de la question suivante pendant la pause.
+const prechargees = {};
+function precharger(url, audio){
+  if (url && !prechargees[url]){
+    const im = new Image(); im.decoding = "async"; im.src = url; prechargees[url] = im;
+  }
+  if (audio && !prechargees[audio]){
+    try { const a = new Audio(); a.preload = "auto"; a.src = audio; prechargees[audio] = a; } catch(e) {}
+  }
+}
+// Affiche l'image de la manche : l'ancienne disparait tout de suite (plus
+// jamais "bloque sur l'ancienne photo"), une roue tourne pendant le
+// chargement, et on reessaie automatiquement si le chargement echoue.
+let imageDemandee = "";
+function afficherImage(url){
+  const img = $("#v-image"), cadre = img.parentElement;
+  imageDemandee = url || "";
+  img.onload = img.onerror = null;
+  img.removeAttribute("src");
+  img.style.display = "none";
+  cadre.classList.remove("charge");
+  if (!url){ cadre.style.display = "none"; return; }
+  cadre.style.display = "block";
+  cadre.classList.add("charge");
+  let essais = 0;
+  img.onload = () => {
+    if (imageDemandee !== url) return;
+    cadre.classList.remove("charge"); img.style.display = "block";
+  };
+  img.onerror = () => {
+    if (imageDemandee !== url || essais >= 3) { if (imageDemandee === url) cadre.classList.remove("charge"); return; }
+    essais++;
+    setTimeout(() => {
+      if (imageDemandee !== url) return;
+      img.src = url + (url.includes("?") ? "&" : "?") + "r=" + essais;
+    }, 600 * essais);
+  };
+  img.src = url;
+  if (img.complete && img.naturalWidth) img.onload();
 }
 
 function recevoir(m){
-  if (m.type === "erreur") return erreur(m.message);
+  if (m.type === "pong") return;
+  if (m.type === "erreur"){
+    if (autoReco && /aucun salon/i.test(m.message || "")){
+      // La partie n'existe plus (serveur redemarre) : retour a l'accueil.
+      autoReco = false; bandeauReco(false); clearTimeout(minuteurReco);
+      try { if (ws){ ws.onclose = null; ws.close(); } } catch(e) {}
+      ecran("accueil"); majCarteDefi();
+      return erreur("La partie n'existe plus, désolé ! Crée ou rejoins un nouveau salon.");
+    }
+    return erreur(m.message);
+  }
+  if (m.type === "precharger") return precharger(m.image, m.audio);
   if (m.type === "reaction") return flotter(m);
 
   if (m.type === "entre"){
+    const etaitReco = autoReco;
+    autoReco = false; tentativesReco = 0; bandeauReco(false);
+    // Reponses tapees pendant la coupure (moins de 10 s) : on les renvoie.
+    const maintenant = Date.now();
+    fileAttente.filter(x => maintenant - x.t < 10000).forEach(x => envoyer(x.o));
+    fileAttente = [];
     soloCourant = !!m.solo;
     if (m.defi) defiCourant = m.defi;
     if (m.revision) revisionCourant = true;
@@ -798,7 +924,13 @@ function recevoir(m){
     $("#v-solo-tete").style.display = (soloCourant && !defiCourant && !revisionCourant) ? "block" : "none";
     $("#v-joueurs-bloc").style.display = soloCourant ? "none" : "block";
     majReacts();
-    if (!defiCourant && !revisionCourant) ecran("salon");
+    // Si on revient en pleine partie, on reste sur l'ecran de jeu : le serveur
+    // renvoie juste apres la manche en cours.
+    const surFin = $("#ec-fin").classList.contains("actif");
+    if (!defiCourant && !revisionCourant){
+      if (!m.etat || m.etat === "salon" || !etaitReco && !["manche","pause"].includes(m.etat)
+          || (m.etat === "fini" && !surFin)) ecran("salon");
+    }
   }
 
   if (m.type === "salon"){
@@ -838,7 +970,8 @@ function recevoir(m){
     figee = false; doubleArme = false;
     if (m.mode) modeCourant = m.mode;
     finirGel();
-    dureeManche = m.duree; finManche = Date.now() + m.duree * 1000;
+    dureeManche = m.duree;
+    finManche = Date.now() + Math.max(0, m.duree - (m.ecoule || 0)) * 1000;
     $("#v-cat").textContent = (CATS[m.categorie]||m.categorie) + " / " + m.difficulte;
     $("#v-num").textContent = m.total ? `Question ${m.numero}/${m.total}` : "Manche " + m.numero;
     const bp = $("#b-passer");
@@ -850,9 +983,7 @@ function recevoir(m){
     flouManche = !!m.flou;
     const img = $("#v-image");
     img.style.filter = flouManche ? "blur(26px)" : "none";
-    if (m.image){ img.src = m.image; img.style.display = "block"; }
-    else { img.style.display = "none"; img.removeAttribute("src"); }
-    img.parentElement.style.display = m.image ? "block" : "none";
+    afficherImage(m.image);
     // Questions speciales
     const BADGES = {citez:"Citez-en un", duel:"Duel · un seul essai", chrono:"Chronologie · un seul essai",
       nombre:"Plus proche gagne · une seule réponse",
@@ -915,6 +1046,15 @@ function recevoir(m){
     document.querySelectorAll(".duel-btn").forEach(b => b.disabled = !monTour);
     if (monTour && qtypeCourant !== "duel" && !sansSaisie) $("#saisie").focus();
     lancerTick();
+    if (m.deja_trouve || m.deja_bloque){
+      // Retour apres une coupure : on garde ce qui etait deja joue.
+      figee = true; $("#saisie").disabled = true;
+      document.querySelectorAll(".duel-btn").forEach(b => b.disabled = true);
+      $("#v-pts").textContent = m.deja_trouve ? "✓" : "✗";
+      $("#v-pts").classList.add("fige");
+      $("#v-pts-txt").textContent = m.deja_trouve ? "déjà trouvé" : "déjà répondu";
+      $("#v-barre").classList.add("fige");
+    }
   }
 
   if (m.type === "rate"){
@@ -1454,6 +1594,7 @@ $("#b-defi").onclick = () => {
   connecter("creer", {defi:true});
 };
 $("#b-fin-accueil").onclick = () => { arreterAudio(); ecran("accueil"); majCarteDefi();
+  clearTimeout(minuteurReco); bandeauReco(false); autoReco = false;
   try { if (ws){ ws.onclose = null; ws.close(); } } catch (e) {} };
 $("#b-rejoindre").onclick = () => {
   if ($("#code").value.trim().length !== 4) return erreur("Le code fait 4 lettres.");

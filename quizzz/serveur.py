@@ -26,7 +26,7 @@ from fastapi.responses import FileResponse, Response, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 
-from matching import verifier_reponse, normaliser, levenshtein, tolerance_fautes
+from matching import verifier_reponse, normaliser, levenshtein, tolerance_fautes, meme_mot_au_pluriel
 
 # --- Regles du jeu ---------------------------------------------------------
 
@@ -36,7 +36,9 @@ OBJECTIF = 100              # score qui met fin a la partie
 PAUSE_ENTRE_MANCHES = 5     # secondes d'affichage de la reponse
 BONUS_PREMIER = 2           # points supplementaires pour celui qui trouve en 1er
 JOUEURS_MAX = 10
-DELAI_RECONNEXION = 30      # secondes avant d'evincer un joueur deconnecte
+DELAI_RECONNEXION = 180     # secondes avant de fermer un salon ou tout le monde est deconnecte
+DELAI_ENVOI = 6             # au-dela, un telephone qui ne recoit plus est considere deconnecte
+ATTENTE_IMAGE = 1.5         # premiere image d'une partie : temps laisse pour la charger
 
 # --- Modes de jeu ---
 MODES = ["basique", "pouvoirs", "equipes", "survie", "blitz", "coop", "chacun",
@@ -265,8 +267,8 @@ def groupe_correspondant(saisie, groupes):
                 continue
             if c == s:
                 return i
-            d = levenshtein(s, c)
-            if d <= tolerance_fautes(c) and (best_d is None or d < best_d):
+            d = 0.5 if meme_mot_au_pluriel(s, c) else levenshtein(s, c)
+            if (d == 0.5 or d <= tolerance_fautes(c)) and (best_d is None or d < best_d):
                 meilleur, best_d = i, d
     return meilleur
 
@@ -395,6 +397,9 @@ class Salon:
         self.pris = {}                  # citez : index de groupe -> pseudo
         self.ctx_manche = {}
         self.historique = []            # recap de fin : une entree par question posee
+        self.prochaine = None           # question deja tiree pendant la pause (image prechargee)
+        self.dernier_fin = None         # dernier message fin_manche (pour ceux qui reviennent)
+        self.dernier_precharge = None   # dernier message precharger
 
     # -- joueurs --
 
@@ -499,18 +504,26 @@ class Salon:
 
     # -- envoi --
 
-    async def envoyer(self, joueur, message):
+    async def envoyer(self, joueur, message, texte=None):
         ws = joueur.get("ws")
         if ws is None:
             return
         try:
-            await ws.send_text(json.dumps(message, ensure_ascii=False))
+            await asyncio.wait_for(
+                ws.send_text(texte or json.dumps(message, ensure_ascii=False)),
+                timeout=DELAI_ENVOI)
         except Exception:
-            joueur["ws"] = None
+            # Connexion morte ou bloquee : on la ferme pour que le telephone
+            # se reconnecte tout seul (il recuperera la manche en cours).
+            if joueur.get("ws") is ws:
+                joueur["ws"] = None
+                asyncio.create_task(fermer_ws(ws))
 
     async def diffuser(self, message):
-        for joueur in list(self.joueurs.values()):
-            await self.envoyer(joueur, message)
+        # Envoi en parallele : un telephone lent ne retarde plus les autres.
+        texte = json.dumps(message, ensure_ascii=False)
+        await asyncio.gather(*(self.envoyer(j, message, texte)
+                               for j in list(self.joueurs.values())))
 
     async def diffuser_etat(self):
         await self.diffuser({
@@ -642,7 +655,16 @@ class Salon:
         set de jetons autorises a repondre (None = tous). ctx = champs ajoutes
         aux messages manche/fin_manche. Renvoie False si la banque est vide."""
         ctx = ctx or {}
-        question = self._piocher()
+        question, deja_prechargee = self.prochaine, self.prochaine is not None
+        self.prochaine = None
+        if question is None:
+            question = self._piocher()
+        if (question is not None and question.get("image") and not deja_prechargee
+                and self.mode != "montre"):
+            # Premiere question (ou pas tiree a l'avance) : on laisse les
+            # telephones charger l'image avant de lancer le chrono.
+            await self.diffuser(self.msg_precharger(question))
+            await asyncio.sleep(ATTENTE_IMAGE)
         if question is None:
             await self.diffuser({"type": "erreur",
                                  "message": "Aucune question pour ces categories."})
@@ -723,7 +745,7 @@ class Salon:
             extra_fin["carte_iso"] = question["extra"].get("iso")
         if question["extra"].get("audio"):
             extra_fin["audio"] = question["extra"]["audio"]
-        await self.diffuser({
+        self.dernier_fin = {
             "type": "fin_manche", "reponse": question["reponse"],
             "qtype": question.get("qtype", "normal"), **extra_fin,
             "joueurs": self.liste_joueurs(), "mode": self.mode,
@@ -731,8 +753,41 @@ class Salon:
             "elimines": elimines_ce_tour or None,
             "scores_equipes": (self.scores_equipes() if self.equipes else None),
             **ctx,
-        })
+        }
+        await self.diffuser(self.dernier_fin)
+        # On tire tout de suite la question suivante pour que les telephones
+        # chargent son image pendant la pause : plus de retard sur l'image.
+        self.prochaine = self._piocher()
+        if self.prochaine is not None and (self.prochaine.get("image")
+                                           or self.prochaine["extra"].get("audio")):
+            await self.diffuser(self.msg_precharger(self.prochaine))
         return True
+
+    def msg_precharger(self, question):
+        self.dernier_precharge = {"type": "precharger",
+                                  "image": question.get("image", ""),
+                                  "audio": question["extra"].get("audio", "")}
+        return self.dernier_precharge
+
+    async def resynchroniser(self, jeton):
+        """Remet a niveau un joueur qui (re)arrive en cours de partie."""
+        j = self.joueurs.get(jeton)
+        if not j or not self.question:
+            return
+        if self.etat == "manche":
+            m = self.msg_manche(self.duree_courante, self.ctx_manche)
+            if j.get("trouve"):
+                m["deja_trouve"] = True
+            elif j.get("bloque"):
+                m["deja_bloque"] = True
+            await self.envoyer(j, m)
+        elif self.etat == "pause" and self.dernier_fin:
+            m = self.msg_manche(self.duree_courante, self.ctx_manche)
+            m["ecoule"] = self.duree_courante
+            await self.envoyer(j, m)
+            await self.envoyer(j, dict(self.dernier_fin, joueurs=self.liste_joueurs()))
+            if self.dernier_precharge and self.prochaine is not None:
+                await self.envoyer(j, self.dernier_precharge)
 
     async def jouer(self):
         self.stats = {"rapide_pseudo": None, "rapide_temps": None,
@@ -1357,6 +1412,9 @@ class Salon:
         self.numero = 0
         self.repondeurs = None
         self.historique = []
+        self.prochaine = None
+        self.dernier_fin = None
+        self.dernier_precharge = None
         if self.mode == "montre":
             self.fin_montre = time.time() + TEMPS_MONTRE
         if self.mode == "defi":
@@ -1420,6 +1478,13 @@ class Salon:
         # Petit avis public que quelqu'un a joue un pouvoir (ambiance).
         await self.diffuser({"type": "pouvoir_joue",
                              "pseudo": j["pseudo"], "pouvoir": pouvoir})
+
+
+async def fermer_ws(ws):
+    try:
+        await asyncio.wait_for(ws.close(), timeout=3)
+    except Exception:
+        pass
 
 
 def nouveau_code():
@@ -1500,8 +1565,23 @@ async def websocket(ws: WebSocket):
 
     try:
         while True:
-            message = json.loads(await ws.receive_text())
+            try:
+                message = json.loads(await ws.receive_text())
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(message, dict):
+                continue
             action = message.get("type")
+
+            # --- battement de coeur : le telephone verifie que la connexion vit ---
+            if action == "ping":
+                if salon is not None and jeton in salon.joueurs \
+                        and salon.joueurs[jeton]["ws"] is not ws:
+                    # Le serveur avait lache ce telephone : on le force a se reconnecter.
+                    await fermer_ws(ws)
+                    break
+                await ws.send_text('{"type":"pong"}')
+                continue
 
             # --- entrer dans un salon ---
             if action in ("creer", "rejoindre") and salon is None:
@@ -1567,7 +1647,11 @@ async def websocket(ws: WebSocket):
 
                 avatar = (message.get("avatar") or "").strip()[:8]
                 if jeton in salon.joueurs:
-                    # Reconnexion : on recupere le score.
+                    # Reconnexion : on recupere le score. L'ancienne connexion
+                    # (souvent morte sans le savoir) est fermee proprement.
+                    ancien = salon.joueurs[jeton].get("ws")
+                    if ancien is not None and ancien is not ws:
+                        asyncio.create_task(fermer_ws(ancien))
                     salon.joueurs[jeton]["ws"] = ws
                     salon.joueurs[jeton]["pseudo"] = pseudo
                     salon.joueurs[jeton]["avatar"] = avatar
@@ -1582,7 +1666,7 @@ async def websocket(ws: WebSocket):
 
                 await ws.send_text(json.dumps({
                     "type": "entre", "code": salon.code, "jeton": jeton,
-                    "solo": salon.solo, "mode": salon.mode,
+                    "solo": salon.solo, "mode": salon.mode, "etat": salon.etat,
                     "defi": ({"numero": salon.defi["numero"]}
                              if salon.defi else None),
                     "revision": len(salon.revision) or None}, ensure_ascii=False))
@@ -1593,11 +1677,8 @@ async def websocket(ws: WebSocket):
                     salon.lancer()
                     continue
 
-                # Le retardataire recupere la manche en cours.
-                if salon.etat == "manche" and salon.question:
-                    reste = max(0, round(salon.fin_prevue - time.time()))
-                    m = salon.msg_manche(reste, salon.ctx_manche)
-                    await salon.envoyer(salon.joueurs[jeton], m)
+                # Le retardataire (ou celui qui revient) recupere la manche en cours.
+                await salon.resynchroniser(jeton)
                 continue
 
             if salon is None:
@@ -1708,12 +1789,15 @@ async def websocket(ws: WebSocket):
     except Exception:
         pass
     finally:
+        # Seulement si c'est bien CETTE connexion qui est enregistree : si le
+        # joueur s'est deja reconnecte, on ne coupe pas sa nouvelle connexion.
         if salon and jeton in salon.joueurs:
-            salon.joueurs[jeton]["ws"] = None
-            try:
-                await salon.diffuser_etat()
-            except Exception:
-                pass
+            if salon.joueurs[jeton]["ws"] is ws:
+                salon.joueurs[jeton]["ws"] = None
+                try:
+                    await salon.diffuser_etat()
+                except Exception:
+                    pass
             # Salon vide : on le supprime apres le delai de reconnexion.
             if not salon.actifs():
                 await asyncio.sleep(DELAI_RECONNEXION)

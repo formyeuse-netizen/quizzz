@@ -8,6 +8,7 @@ import json
 import sqlite3
 import sys
 
+from anglais import enrichir
 from matching import normaliser
 
 BASE = "questions.db"
@@ -104,7 +105,9 @@ def charger(chemin):
             qtype = "normal"
         # extra : options (duel), groupes (citez), evenements (chrono), valeur
         # (nombre), pays (carte) ou fichier audio (question normale sonore).
-        extra = json.dumps(q.get("extra") or {}, ensure_ascii=False) if q.get("extra") else ""
+        # reponses acceptees aussi en anglais (voir anglais.py)
+        alias, extra_obj = enrichir(reponse, alias, categorie, qtype, q.get("extra") or {}, question)
+        extra = json.dumps(extra_obj, ensure_ascii=False) if q.get("extra") else ""
         if extra and qtype != "citez":
             # meme texte pour plusieurs questions : on distingue par l'extra
             cle = cle + "|" + extra

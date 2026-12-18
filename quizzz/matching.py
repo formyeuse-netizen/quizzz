@@ -73,6 +73,15 @@ def tolerance_fautes(reponse_normalisee: str) -> int:
     return 3
 
 
+def meme_mot_au_pluriel(a: str, b: str) -> bool:
+    """'ribs' = 'rib', 'chevaux'... non, mais 'cotes' = 'cote', 'foxes' = 'fox'."""
+    if len(a) < len(b):
+        a, b = b, a
+    if len(b) < 3:
+        return False
+    return a in (b + "s", b + "es", b + "x")
+
+
 def verifier_reponse(saisie: str, reponse: str, alias=None) -> bool:
     saisie_norm = normaliser(saisie)
     if not saisie_norm:
@@ -84,7 +93,7 @@ def verifier_reponse(saisie: str, reponse: str, alias=None) -> bool:
         candidat_norm = normaliser(candidat)
         if not candidat_norm:
             continue
-        if saisie_norm == candidat_norm:
+        if saisie_norm == candidat_norm or meme_mot_au_pluriel(saisie_norm, candidat_norm):
             return True
         if levenshtein(saisie_norm, candidat_norm) <= tolerance_fautes(candidat_norm):
             return True
