@@ -552,6 +552,12 @@ button.rev-btn{background:#8B7CF6; color:#fff}
 .fete .rang{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff21;padding:11px 0;gap:10px}
 .fete strong{color:#69e5bc;white-space:nowrap}
 #app:has(.fete.actif){min-width:0}
+.ana-lettres{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px auto;max-width:410px}
+.ana-lettres b{display:grid;place-items:center;width:clamp(29px,8.5vw,39px);height:1.4em;color:#24170c;background:#ffe1af;border-radius:7px;box-shadow:0 3px #cc8243;font:800 clamp(21px,6vw,28px)/1 var(--display)}
+.ana-aide{display:block;text-transform:none;font:500 13px/1.4 var(--corps);color:#d9c9b5;letter-spacing:0}
+.lettres-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+#ec-mission.fete .lettres-duo button{margin:0;font-size:24px;padding:18px}
+#ec-mission.fete header{flex-wrap:wrap}
 </style></head>
 <body>
 <div id="reco">Connexion perdue… reconnexion en cours</div>
@@ -728,7 +734,7 @@ const CATS = {algerie:"Algerie", football:"Football", nba:"NBA", sport:"Sport",
   cuisine:"Cuisine du monde", espace:"Espace", races:"Chiens & chats",
   nature:"Nature", jeuxsociete:"Jeux de société",
   monuments:"Monuments", tableaux:"Tableaux", instruments:"Instruments",
-  emojis:"Rébus émojis", sons:"Sons 🔊"};
+  emojis:"Rébus émojis", anagrammes:"🔀 Anagrammes", sons:"Sons 🔊"};
 const DIFS = {facile:"Facile", moyen:"Moyen", difficile:"Difficile"};
 
 const MODES = {
@@ -741,6 +747,9 @@ const MODES = {
   chacun:  {t:"Chacun son tour", e:"🎤", d:"Un joueur répond à la fois, à tour de rôle."},
   tournoi: {t:"Tournoi", e:"🏆", d:"Duels 1v1 à élimination directe jusqu'au champion."},
   bombe:   {t:"Bombe", e:"💣", d:"Patate chaude : réponds vite et refile la bombe. Celui qui l'a quand elle explose perd une vie."},
+  contrat:{t:"Le Contrat",e:"📜",d:"2–10 joueurs · Trouve la réponse et réussis ta mission secrète pour gagner un bonus. 5 manches."},
+  plafond:{t:"Ni trop, ni trop peu",e:"⚖️",d:"2–10 joueurs · Donne l’estimation la plus proche sans dépasser. 5 manches."},
+  confiance:{t:"Fais-moi confiance",e:"🎧",d:"2–10 joueurs · L’un lit la question, les autres les choix. Parlez-vous ! Équipes tournantes, scores individuels. 5 manches."},
   bluff:{t:"Le Bluff",e:"🤥",d:"3–10 joueurs · Invente une réponse et piège les autres. 5 manches."},
   encheres:{t:"Les Enchères",e:"🔨",d:"2–10 joueurs · Annonce combien de réponses tu peux citer en 30 s. 5 manches."},
   telepathie:{t:"Télépathie",e:"🧠",d:"2–10 joueurs · Écris la même réponse que tes amis. 5 manches."},
@@ -1124,6 +1133,50 @@ function afficherFete(m){
     return;
   }
   add("h2",m.question);
+  if(m.phase==="contrat"){
+    add("small","TON CONTRAT SECRET · +5 PTS");
+    add("article",m.secret);
+    info("Bonne réponse +10 pts · Un seul essai. Les temps sont comptés à la réception par le serveur.");
+    if(m.envoye)info(m.reussi?"Bonne réponse ! Bonus révélé à la fin.":"Réponse incorrecte. Attends le bilan.");
+    else{
+      form("Ta réponse","Valider ma réponse");
+      if(m.aide)add("article","Indice · "+m.aide);
+      else btn("Voir l’indice",()=>send("indice"),true);
+    }
+    info(m.trouves+" bonne(s) réponse(s) · "+m.nb+" / "+m.noms.length+" ont joué");
+    return;
+  }
+  if(m.phase==="plafond"){
+    info("Vise juste sans dépasser ! La meilleure estimation inférieure ou égale à la réponse rapporte 10 points. Les ex æquo gagnent ensemble.");
+    if(m.envoye)add("article","Ton estimation · "+String(m.estimation).replace(".",",")+" "+m.unite);
+    else{
+      form("Estimation"+(m.unite?" en "+m.unite:""),"Valider mon estimation");
+      info("Un seul essai. Sépare les milliers par une espace et les décimales par une virgule.");
+    }
+    info(m.nb+" / "+m.noms.length+" estimations");
+    return;
+  }
+  if(m.phase==="confiance"){
+    const lecteur=m.equipe[0],chef=lecteur===m.moi;
+    add("small",m.equipe.length===3?"TON TRIO":"TON BINÔME");
+    add("article",m.equipe.map(i=>i===m.moi?"Toi":m.noms[i]).join(" + "));
+    if(m.envoye)info("Choix enregistré ! Résultat en fin de manche.");
+    else if(chef){
+      info("Lis ta question à voix haute. Écoute les propositions de ton équipe, puis choisis la bonne lettre. Un seul essai, +10 points chacun.");
+      const grille=add("div","");grille.className="lettres-duo";
+      for(let j=0;j<4;j++){
+        const b=add("button","ABCD"[j],grille);
+        b.onclick=()=>send("lettre",j);
+      }
+    }else{
+      info("Écoute la question de "+m.noms[lecteur]+". Lis chaque lettre et sa proposition à voix haute. Ton partenaire valide pour l’équipe. +10 points chacun si vous trouvez.");
+      for(const [j,t] of m.choix)add("article","ABCD"[j]+" · "+t);
+      if(m.equipe.length===3)info("Le troisième joueur possède les deux autres lettres.");
+    }
+    info(m.nb+" / "+m.groupes+" équipes ont répondu");
+    return;
+  }
+
   if(m.phase==="saisie"){
     info({
       bluff:"Invente une fausse réponse crédible. Chaque joueur que tu pièges te rapporte 5 points. Tu voteras ensuite pour la vérité (+10).",
@@ -1847,7 +1900,7 @@ function dessinerParams(){
   const libs = {duree:"Chrono",
     objectif: modeCourant === "coop" ? "Objectif commun" : "Score cible",
     manches_max:"Nb de manches"};
-  const special = ["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur"].includes(modeCourant);
+  const special = ["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance"].includes(modeCourant);
   for(const id of ["v-cats","v-difs","v-params"]) $("#"+id).closest(".bloc").hidden=special;
   if(special) return;
   const keys = PARAMS_MODE[modeCourant] || Object.keys(libs);
@@ -1887,7 +1940,7 @@ function dessinerModes(){
 }
 
 function descrFin(){
-  if(["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur"].includes(modeCourant)) return MODES[modeCourant].d;
+  if(["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance"].includes(modeCourant)) return MODES[modeCourant].d;
   if (modeCourant === "survie") return "Dernier joueur en vie gagne (3 vies chacun).";
   if (modeCourant === "montre") return "60 secondes chrono : un maximum de bonnes réponses. Passe celles que tu ne sais pas !";
   if (modeCourant === "sonore") return "Monte le son 🔊 " + (regl.manches_max ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);
@@ -2145,7 +2198,12 @@ document.addEventListener("click", e => {
 function afficherQuestion(texte, categorie){
   const q = $("#v-question");
   const i = texte.indexOf(" : ");
-  if (categorie === "emojis" && i > 0){
+  if(categorie==="anagrammes" && i>0){
+    const lettres=texte.slice(i+3).replaceAll(" ","");
+    q.innerHTML='<span class="rebus-type">'+echap(texte.slice(0,i))+'</span>'
+      +'<span class="ana-lettres" lang="fr">'+Array.from(lettres,l=>'<b>'+echap(l)+'</b>').join("")+'</span>'
+      +'<span class="ana-aide">Remets les lettres en ordre · Réponse en français ou en anglais</span>';
+  } else if (categorie === "emojis" && i > 0){
     q.innerHTML = `<span class="rebus-type">${echap(texte.slice(0, i))} — devine !</span>`
       + `<span class="rebus">${echap(texte.slice(i + 3))}</span>`;
   } else {

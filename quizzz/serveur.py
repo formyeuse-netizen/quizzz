@@ -101,7 +101,7 @@ CATEGORIES = ["algerie", "football", "nba", "sport", "anime",
               "musique", "animaux", "voitures", "jeuxvideo", "logos", "drapeaux",
               "aliments", "langues", "corps", "cuisine", "espace", "races",
               "nature", "jeuxsociete", "monuments", "tableaux", "instruments",
-              "emojis", "sons"]
+              "emojis", "anagrammes", "sons"]
 # "Toutes les categories" = sans les sons (il faut un casque : on les choisit exprès)
 CATEGORIES_DEFAUT = [c for c in CATEGORIES if c != "sons"]
 DIFFICULTES = ["facile", "moyen", "difficile"]
@@ -591,6 +591,8 @@ class Mission:
 
 
 FETE = {"bluff":3, "encheres":2, "telepathie":2, "rare":2, "auteur":3}
+TRIO = {"contrat":2, "plafond":2, "confiance":2}
+FETE.update(TRIO)
 MISSIONS.update(FETE)
 MODES.extend(FETE)
 
@@ -619,7 +621,7 @@ SUJETS = {
 def sujets_fete(mode):
     if mode in SUJETS:
         return [dict(question=q) for q in random.sample(SUJETS[mode],5)]
-    filtre = ("type='normal' AND avec_image=0 AND difficulte IN ('moyen','difficile') "
+    filtre = ("type='normal' AND categorie!='anagrammes' AND avec_image=0 AND difficulte IN ('moyen','difficile') "
               "AND length(reponse) BETWEEN 1 AND 60 AND coalesce(extra,'') NOT LIKE '%audio%'"
               if mode=="bluff" else "type='citez'")
     with sqlite3.connect(BASE) as db:
@@ -645,7 +647,7 @@ class Fete(Mission):
         self.groupe=list(range(len(self.ids)))
         self.points=[0]*len(self.ids)
         self.reveil=asyncio.Event()
-        self.sujets=sujets_fete(self.mode)
+        self.sujets=nouvelles_manches(self.mode,len(self.ids)) if self.mode in TRIO else sujets_fete(self.mode)
         self.numero=-1
         self.suivante()
 
@@ -831,6 +833,197 @@ class Fete(Mission):
             return
         self.reveil.set()
 
+
+
+
+# Une question existante et trois alternatives cohérentes, sans indice sur la bonne case.
+DISTRACTEURS = {
+    1:"Alger|Constantine|Annaba", 2:"Jean-Paul Sartre|André Gide|Victor Hugo",
+    3:"Mont Chélia|Lalla Khedidja|Mont Toubkal",4:"Gazelle|Dromadaire|Aigle",
+    5:"1982|1986|1994",6:"JS Kabylie|ES Sétif|USM Alger",
+    8:"81|92|104",9:"Magic Johnson|Steve Nash|Chris Paul",
+    10:"Gazon|Moquette|Dur",11:"Jenson Button|Damon Hill|Nigel Mansell",
+    12:"Australie|Angleterre|France",14:"Madhouse|Toei Animation|Kyoto Animation",
+    16:"Martin Scorsese|Steven Spielberg|David Fincher",17:"Old Boy|Burning|Dernier train pour Busan",
+    19:"Vanille|Curcuma|Cannelle",20:"Plomb|Argent|Étain",21:"Nokia|Ericsson|Siemens",
+    22:"Soudan|Égypte|Libye",23:"Bosphore|Ormuz|Malacca",25:"1954|1960|1965",
+    26:"Néron|Auguste|Trajan",28:"Joule|Watt|Pascal",29:"Proton|Neutron|Photon",
+    30:"Albert Einstein|Ernest Rutherford|Max Planck",31:"Oran|Constantine|Annaba",
+    32:"Mer Noire|Mer Rouge|Mer Caspienne",33:"Dirham|Livre|Franc",34:"Gobi|Kalahari|Namib",
+    35:"Chaâbi|Reggae|Fado",36:"Alpes|Andes|Pyrénées",37:"Tipaza|Djemila|Volubilis",
+    38:"Houari Boumédiène|Chadli Bendjedid|Liamine Zéroual",
+}
+
+
+def nouvelles_manches(mode,n):
+    with sqlite3.connect(BASE) as db:
+        db.row_factory=sqlite3.Row
+        if mode=="confiance":
+            ids=random.sample(list(DISTRACTEURS),5*(n//2))
+            cartes=[]
+            for ident in ids:
+                q=_ligne_vers_question(db.execute(f"SELECT {COLONNES} FROM questions WHERE id=?",(ident,)).fetchone())
+                choix=[q["reponse"]]+DISTRACTEURS[ident].split("|")
+                random.shuffle(choix)
+                cartes.append((q["question"],choix,choix.index(q["reponse"])))
+            return [dict(question="Fais-moi confiance",cartes=cartes[i:i+n//2])
+                    for i in range(0,len(cartes),n//2)]
+        filtre=("type='nombre'" if mode=="plafond" else
+                "type='normal' AND categorie!='anagrammes' AND avec_image=0 "
+                "AND coalesce(extra,'') NOT LIKE '%audio%' AND length(reponse) BETWEEN 3 AND 45 "
+                "AND difficulte IN ('facile','moyen')")
+        return [_ligne_vers_question(r) for r in db.execute(
+            f"SELECT {COLONNES} FROM questions WHERE {filtre} ORDER BY random() LIMIT 5")]
+
+
+def rotations(joueurs):
+    # Alterner les partenaires et répartir les rôles, y compris le troisième poste.
+    from itertools import combinations
+    from collections import Counter
+    rencontres,lectures,trios=Counter(),Counter(),Counter()
+    def paires(g):
+        return combinations(sorted(g),2)
+    def candidat():
+        ordre=random.sample(joueurs,len(joueurs))
+        groupes=[ordre[j:j+2] for j in range(0,len(ordre)-1,2)]
+        if len(ordre)%2:
+            groupes[-1].append(ordre[-1])
+        for g in groupes:
+            g.sort(key=lambda i:lectures[i])
+        return groupes
+    def cout(gs):
+        return (sum(rencontres[p]**2 for g in gs for p in paires(g)),
+                sum(trios[i] for g in gs if len(g)==3 for i in g),
+                sum(lectures[g[0]] for g in gs))
+    tours=[]
+    for _ in range(5):
+        gs=min((candidat() for _ in range(120)),key=cout)
+        for g in gs:
+            rencontres.update(paires(g))
+            lectures[g[0]]+=1
+            if len(g)==3:
+                trios.update(g)
+        tours.append(gs)
+    return tours
+
+
+class Defis(Fete):
+    def suivante(self):
+        self.numero+=1
+        self.q=self.sujets[self.numero]
+        self.rep={}
+        self.bilan=[]
+        self.depart=self.points.copy()
+        if self.mode=="contrat":
+            if not self.numero:
+                self.ordre=random.sample(self.groupe,len(self.ids))
+                self.programme=random.sample(range(5),5)
+            self.aides=set()
+            self.cibles={i:random.choice([j for j in self.groupe if j!=i]) for i in self.groupe}
+            self.objectifs={i:self.programme[(self.ordre.index(i)+self.numero)%5] for i in self.groupe}
+            self.bons=[]
+        elif self.mode=="confiance":
+            if not self.numero:
+                self.rotations=rotations(self.groupe)
+            self.equipes=self.rotations[self.numero]
+        self.phase(self.mode,35 if self.mode=="confiance" else 25)
+
+    def mission_privee(self,i):
+        return ["Sois le deuxième à trouver.","Réponds juste dans les 3 dernières secondes.",
+                "Trouve avant "+self.noms[self.cibles[i]]+".","Trouve sans demander d’indice.",
+                "Trouve dans les 10 premières secondes."][self.objectifs[i]]
+
+    def vue(self,i):
+        m=super().vue(i)
+        if self.nom!=self.mode:
+            return m
+        m.pop("bilan",None)
+        m.pop("gains",None)
+        m.update(envoye=i in self.rep,nb=len(self.rep))
+        if self.mode=="contrat":
+            m.update(secret=self.mission_privee(i),trouves=len(self.bons),
+                     aide=indice_de(self.q["reponse"]) if i in self.aides else "",
+                     reussi=self.rep.get(i))
+        elif self.mode=="plafond":
+            m.update(unite=self.q["extra"].get("unite",""),estimation=self.rep.get(i))
+        else:
+            for g,(q,choix,_) in zip(self.equipes,self.q["cartes"]):
+                if i not in g:
+                    continue
+                chef=g[0]
+                m.update(equipe=g,envoye=chef in self.rep,nb=len(self.rep),groupes=len(self.equipes))
+                if i==chef:
+                    m.update(question=q)
+                else:
+                    m.update(question="Tes propositions",choix=[
+                        [j,t] for j,t in enumerate(choix) if len(g)==2 or j//2+1==g.index(i)])
+                break
+        return m
+
+    def avancer(self):
+        if self.nom!=self.mode:
+            return super().avancer()
+        if self.mode=="contrat":
+            self.bilan.append("Réponse · "+self.q["reponse"])
+            for i in self.groupe:
+                self.bilan.append(self.noms[i]+" · "+self.mission_privee(i)+" "+
+                                  ("Bonus gagné !" if self.points[i]-self.depart[i]==15 else "Bonus manqué."))
+        elif self.mode=="plafond":
+            cible=self.q["extra"]["valeur"]
+            meilleur=max((v for v in self.rep.values() if v<=cible),default=None)
+            self.bilan.append("Réponse · "+self.q["reponse"])
+            if meilleur is None:
+                self.bilan.append("Aucune estimation sous le plafond ou à égalité. Aucun point.")
+            for i,v in sorted(self.rep.items(),key=lambda p:-p[1]):
+                if v==meilleur:
+                    self.points[i]+=10
+                self.bilan.append(self.noms[i]+" · "+str(v).removesuffix(".0").replace(".",",")+
+                                  (" · Trop haut" if v>cible else " · +10" if v==meilleur else ""))
+        else:
+            for g,(q,choix,bonne) in zip(self.equipes,self.q["cartes"]):
+                vote=self.rep.get(g[0])
+                if vote==bonne:
+                    for i in g:
+                        self.points[i]+=10
+                self.bilan.append(" + ".join(self.noms[i] for i in g)+" · "+q+" → "+choix[bonne]+
+                                  (" ✓" if vote==bonne else " · Temps écoulé" if vote is None else " · Choix : "+choix[vote]))
+        self.bilan_manche()
+
+    def action(self,k,msg):
+        if self.nom!=self.mode or k not in self.ids or msg.get("cle")!=self.cle:
+            return
+        i=self.ids.index(k)
+        reste=self.fin-time.monotonic()
+        op=msg.get("op")
+        texte=str(msg.get("val","")).strip()[:100]
+        if reste<=0:
+            self.avancer()
+        elif i in self.rep:
+            return
+        elif self.mode=="contrat":
+            if op=="indice" and i not in self.aides:
+                self.aides.add(i)
+            elif op=="texte" and normaliser(texte):
+                ok=verifier_reponse(texte,self.q["reponse"],self.q["alias"])
+                self.rep[i]=ok
+                if ok:
+                    self.bons.append(i)
+                    bonus=[len(self.bons)==2,reste<=3,self.cibles[i] not in self.bons,
+                           i not in self.aides,reste>=15][self.objectifs[i]]
+                    self.points[i]+=10+5*bonus
+            else:
+                return
+        elif self.mode=="plafond":
+            if op!="texte" or not re.fullmatch(r"-?\d{1,14}(?:[.,]\d{1,6})?",re.sub(r"\s","",texte)):
+                return "Entre un nombre sans unité, par exemple 1 250 ou 13,8."
+            self.rep[i]=float(re.sub(r"\s","",texte).replace(",","."))
+        else:
+            if op!="lettre" or texte not in ("0","1","2","3") or not any(i==g[0] for g in self.equipes):
+                return
+            self.rep[i]=int(texte)
+        if self.nom==self.mode and len(self.rep)==(len(self.equipes) if self.mode=="confiance" else len(self.ids)):
+            self.avancer()
+        self.reveil.set()
 
 
 
@@ -1899,7 +2092,8 @@ class Salon:
         if self.mode == "defi":
             self.defi["grille"] = []
         self.question = None
-        self.mission = (Fete(self) if self.mode in FETE else Mission(self)) if self.mode in MISSIONS else None
+        fabrique = Defis if self.mode in TRIO else Fete if self.mode in FETE else Mission
+        self.mission = fabrique(self) if self.mode in MISSIONS else None
         self.etat = "manche"   # verrou synchrone anti double-lancement
         if self.mission:
             self.boucle = asyncio.create_task(self.mission.jouer())
