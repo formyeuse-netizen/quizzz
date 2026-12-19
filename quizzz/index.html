@@ -504,6 +504,42 @@ button.rev-btn{background:#8B7CF6; color:#fff}
 #ec-mission .butin{display:flex;gap:7px;margin:12px 0}
 #ec-mission .butin b{flex:1;background:#091223;border-radius:10px;color:#ffda75;text-align:center;font:700 22px monospace;padding:10px 0}
 #ec-mission .butin small{display:block;font-size:10px;color:#abc1dc;margin-bottom:4px}
+#ec-mission.braquage{--or:#ffad56;--led:#66ebc0;padding:14px;background:linear-gradient(120deg,#212322,#101112 60%);border:1px solid #43433e;box-shadow:inset 0 1px #ffffff19;border-radius:20px}
+#ec-mission.braquage header{position:sticky;top:4px;z-index:3;background:#111312f7;padding:4px 9px;border:1px solid #444640;border-radius:12px;color:var(--or);letter-spacing:1px;font:700 11px monospace;gap:4px}
+#ec-mission.braquage time{font:700 clamp(23px,7vw,32px) monospace;color:var(--or);text-shadow:0 0 15px #ff92004d}
+#ec-mission.braquage button.son{width:auto;padding:10px;margin:0;border-radius:8px;background:#30312e;color:white;font:700 12px system-ui;box-shadow:none;text-transform:none}
+#ec-mission.braquage.urgence{--or:#ff7566;border-color:#b54536}
+#ec-mission.urgence header{animation:alarme 1.6s ease-in-out infinite}
+@keyframes alarme{50%{box-shadow:0 0 14px #ec331c70}}
+#ec-mission.braquage .console{display:flex;align-items:center;gap:12px;margin:12px 0;background:radial-gradient(circle at 12% 50%,#454641,transparent 44%),repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 6px),#191b1b;padding:9px;border:1px solid #3e403a;border-radius:15px}
+.console svg{width:30%;max-width:108px;flex:none;overflow:visible}
+.console section{flex:1;min-width:0}
+#ec-mission.braquage h2{font:800 clamp(21px,6vw,28px)/1.04 var(--display);letter-spacing:-.6px;margin:6px 0 10px}
+.console small,.indiceprive{font:700 11px monospace;letter-spacing:1px;color:var(--or)}
+.verrous{display:flex;gap:5px}
+.verrous i{height:6px;flex:1;background:#414443;border-radius:2px}
+.verrous i.ok{background:var(--led);box-shadow:0 0 9px #66ebc049}
+.verrous i.encours{background:var(--or)}
+.roue{transform-origin:60px 60px;transform:rotate(var(--angle))}
+.deverrouille .roue{animation:tour 1.25s cubic-bezier(.19,.76,.24,1)}
+@keyframes tour{from{transform:rotate(calc(var(--angle) - 270deg))}65%{transform:rotate(calc(var(--angle) + 16deg))}}
+.porte{transform-origin:14px 60px}
+.gagne .porte{animation:porte 1.3s .65s both}
+@keyframes porte{to{transform:perspective(220px) rotateY(-76deg)}}
+#ec-mission.braquage p{font-size:15px;color:#e2ded4;line-height:1.4}
+#ec-mission.braquage article,#ec-mission.braquage details{background:#292a27;border-color:var(--or);padding:11px 12px}
+#ec-mission.braquage article{font-weight:650}
+#ec-mission.braquage .butin b{background:#0b0d0c;border:1px solid #393c37;padding:6px 0;color:var(--led)}
+#ec-mission.braquage .butin small{color:#bbbcb3}
+#ec-mission.braquage button.alt{background:#292a27;border-color:#484a46}
+#ec-mission.braquage input{background:#0b0d0c;border-color:#656961;color:var(--or);padding:10px}
+#ec-mission.braquage input:focus{border-color:var(--or)}
+#ec-mission.braquage .retour{color:var(--led);font-weight:700}
+#ec-mission.braquage .refus{color:#ff8978}
+.refus+form input{animation:refus .28s}
+@keyframes refus{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){#ec-mission.braquage *{animation:none!important}.gagne .porte{transform:scaleX(.2)}}
+#app:has(#ec-mission.actif){min-width:0} #ec-mission.braquage input{width:100%;border-radius:12px} #ec-mission.braquage input::placeholder{color:#a29b88} @media(max-width:350px){#ec-mission.braquage{padding:10px}#ec-mission.braquage header{padding:4px 6px}}
 </style></head>
 <body>
 <div id="reco">Connexion perdue… reconnexion en cours</div>
@@ -778,6 +814,10 @@ if (!jeton) { jeton = Math.random().toString(36).slice(2) + Date.now().toString(
 $("#pseudo").value = localStorage.getItem("pseudo") || "";
 
 function ecran(id){
+  if(id!=="mission" && $("#ec-mission").classList.contains("actif")){
+    silenceCoffre();
+    $("#ec-mission").removeAttribute("data-cle");
+  }
   document.querySelectorAll(".ecran").forEach(e => e.classList.remove("actif"));
   $("#ec-" + id).classList.add("actif");
   $("#topbar").style.display = (id === "accueil") ? "none" : "flex";
@@ -920,9 +960,99 @@ function signalMission(txt){
   clearTimeout(alerteTimer);
   alerteTimer=setTimeout(()=>a.hidden=true,3500);
 }
+let audioCoffre, sonCoffre=false, secondeCoffre=-1;
+function noteCoffre(hz,longueur,volume=.045,debut=0,finHz=hz){
+  const a=audioCoffre;
+  if(!sonCoffre || !a || a.state!=="running" || document.hidden)return;
+  const t=a.currentTime+debut, o=a.createOscillator(), g=a.createGain();
+  o.type="triangle";
+  o.frequency.setValueAtTime(hz,t);
+  o.frequency.exponentialRampToValueAtTime(finHz,t+longueur);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(volume,t+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,t+longueur);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+longueur+.01);
+}
+function silenceCoffre(){
+  clearInterval(horlogeMission);
+  sonCoffre=false;
+  if(audioCoffre)audioCoffre.close().catch(()=>{});
+  audioCoffre=null;
+}
+function commandeSon(h){
+  const b=document.createElement("button");b.className="son";h.append(b);
+  function maj(){b.textContent=sonCoffre?"Son ON":"Son OFF";b.setAttribute("aria-pressed",String(sonCoffre))}
+  maj();
+  b.onclick=async()=>{
+    try{
+      if(sonCoffre){sonCoffre=false;await audioCoffre.suspend()}
+      else{
+        audioCoffre??=new (window.AudioContext||window.webkitAudioContext)();
+        await audioCoffre.resume();sonCoffre=true;
+        noteCoffre(440,.16);noteCoffre(660,.24,.04,.1);
+      }
+    }catch{sonCoffre=false;signalMission("Son indisponible sur cet appareil.")}
+    maj();
+  };
+}
+function rythmeCoffre(s,zone){
+  zone.classList.toggle("urgence",s<=60);
+  if(secondeCoffre===s || s<=0)return;
+  secondeCoffre=s;
+  if(s%8===0 && s>30){
+    noteCoffre(110,2.4,.026,0,82);
+    noteCoffre(165,1.6,.018,.5,123);
+  }
+  if(s<=60 || s%4===0)noteCoffre(180,.13,.07,0,65);
+  if(s<=30)noteCoffre(180,.12,.055,.24,68);
+  if(s<=10)noteCoffre(780,.15,.035,.5);
+}
+function cadranCoffre(zone,m,changement,erreur){
+  const n=m.etape??m.resolus, victoire=n===5, fin=m.phase==="fin";
+  const bloc=document.createElement("div");
+  bloc.className="console"+(changement?" deverrouille":"")+(victoire?" gagne":"");
+  bloc.style.setProperty("--angle",n*72+"deg");
+  bloc.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">
+  <defs><linearGradient id="acier" x2=".7" y2="1"><stop stop-color="#f5f1dc"/><stop offset=".32" stop-color="#737871"/><stop offset=".65" stop-color="#303431"/><stop offset="1" stop-color="#b3b7aa"/></linearGradient></defs>
+  <circle cx="60" cy="60" r="57" stroke="#080a09" stroke-width="4" fill="url(#acier)"/>
+  <circle cx="60" cy="60" r="49" fill="#091511"/>
+  <path d="M35 60l17 17 33-37" fill="none" stroke="#66ebc0" stroke-width="7"/>
+  <g class="porte"><circle cx="60" cy="60" r="48" fill="#1d211f" stroke="#101211" stroke-width="4"/>
+  <circle cx="60" cy="60" r="42" stroke="#c3c4b5" stroke-width="6" stroke-dasharray="1 3.398" fill="none"/>
+  <g class="roue"><circle cx="60" cy="60" r="33" fill="url(#acier)" stroke="#030504" stroke-width="3"/>
+  <circle cx="60" cy="60" r="26" fill="#1b201e" stroke="#474d47" stroke-width="3"/>
+  <path d="M60 60V28M60 60l27 16M60 60L33 76" stroke="url(#acier)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="12" fill="url(#acier)" stroke="#090c0a" stroke-width="3"/>
+  <circle cx="60" cy="28" r="4" fill="var(--or)"/></g>
+  <path d="M54 9h12l-6 10z" fill="var(--or)"/></g>
+  <rect x="4" y="38" width="10" height="44" rx="3" fill="url(#acier)" stroke="#161817"/></svg>
+  <section><small></small><h2></h2><div class="verrous"></div></section>`;
+  bloc.querySelector("small").textContent=fin?n+" / 5 SERRURES":"SERRURE 0"+(n+1)+" / 05";
+  bloc.querySelector("h2").textContent=fin?(victoire?"Accès autorisé":"Accès verrouillé"):m.titre;
+  for(let i=0;i<5;i++){
+    const v=document.createElement("i");v.className=i<n?"ok":i===n&&!fin?"encours":"";
+    bloc.querySelector(".verrous").append(v);
+  }
+  zone.append(bloc);
+  if(erreur || (fin&&!victoire)){
+    noteCoffre(290,.38,.085,0,95);noteCoffre(190,.45,.06,.26,76);
+  }else if(changement){
+    noteCoffre(280,.14,.09,0,53);
+    noteCoffre(140,.23,.09,.21,45);
+    (victoire?[330,415,494,660,988]:[494,740]).forEach((f,i)=>noteCoffre(f,.5,.055,.35+i*.13));
+  }
+}
+
 function missionVue(m){
   const zone=$("#ec-mission"), ancien=zone.querySelector("input");
   const meme=zone.dataset.cle===m.cle;
+  const coffre=m.phase==="coffre" || (m.phase==="fin" && !m.photos);
+  const ouverture=coffre && !meme && (m.etape>0 || m.resolus===5);
+  const rate=meme && m.erreurs>Number(zone.dataset.erreurs);
+  zone.dataset.erreurs=m.erreurs??0;
+  zone.classList.toggle("braquage",coffre);
+  zone.classList.remove("urgence");
+  if(!coffre && audioCoffre)silenceCoffre();
   const focus=meme && ancien && document.activeElement===ancien;
   const voteOuvert=meme && zone.querySelector("#accusation[open]");
   const secretOuvert=meme && zone.querySelector("#secret[open]");
@@ -948,6 +1078,10 @@ function missionVue(m){
     if(op==="code"){input.inputMode="numeric";input.pattern="[0-9]{4}";}
     if(meme && ancien)input.value=ancien.value;
     node("button",txt,form).type="submit";
+    if(op==="code")input.addEventListener("input",()=>{
+      input.value=input.value.replace(/[^0-9]/g,"");
+      if(input.value)noteCoffre(580,.06,.026,0,320);
+    });
     form.onsubmit=e=>{e.preventDefault();agir(op,input.value);input.value="";};
     if(focus)input.focus({preventScroll:true});
   }
@@ -958,23 +1092,28 @@ function missionVue(m){
   }
   clearInterval(horlogeMission);
   if(m.phase==="fin"){
-    titre(m.resultat);
+    if(coffre){
+      cadranCoffre(zone,m,ouverture,false);
+      p(m.resultat);
+    }else titre(m.resultat);
     if(m.espion!=null)node("article",(m.photos?"Imposteur":"Traître")+" · "+m.noms[m.espion]);
     if(m.photos){
       p("Groupe · "+m.photos[0]+"  /  Intrus · "+m.photos[1]);
       for(const [i,j] of Object.entries(m.votes))p(m.noms[i]+" → "+m.noms[j]);
     }else{
-      p(m.resolus+" serrures ouvertes sur 5");
+
       if(m.resolus<5)p("Le code manquant était "+m.solution+".");
     }
     bouton("Rejouer",()=>envoyer({type:"demarrer"}));
     bouton("Retour du groupe au salon",()=>envoyer({type:"retour"}),zone,true);
     return;
   }
-  const h=node("header",m.phase==="coffre"?"COFFRE  /  0"+(m.etape+1)+" SUR 05":"L’IMPOSTEUR");
+  const h=node("header",m.phase==="coffre"?m.danger?"INFILTRÉ":"BRAQUAGE":"L’IMPOSTEUR");
   const t=node("time","",h), fin=Date.now()+m.reste*1000;
+  if(coffre)commandeSon(h);
   function tick(){
     const s=Math.max(0,Math.ceil((fin-Date.now())/1000));
+    if(coffre)rythmeCoffre(s,zone);
     t.textContent=[Math.floor(s/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");
   }
   tick();horlogeMission=setInterval(tick,300);
@@ -983,7 +1122,8 @@ function missionVue(m){
     node("summary","Voir mon rôle en privé",d);node("p",texte,d);
   }
   if(m.phase==="coffre"){
-    titre(m.titre);
+    cadranCoffre(zone,m,ouverture,rate);
+    if(ouverture)node("p","Serrure ouverte · Jeton "+m.jetons[m.etape-1]+" récupéré").className="retour";
     if(m.danger)role(m.traitre?"Tu es le traître. Donne de fausses pistes pour faire expirer le chrono.":"Tu es dans l’équipe. Un traître peut mentir sur ses indices.");
     const ligne=node("div",""); ligne.className="butin";
     for(let i=0;i<4;i++){
@@ -992,8 +1132,12 @@ function missionVue(m){
     p(m.regle);
     if(m.exclu!=null)p(m.noms[m.exclu]+" hors jeu. Indices redistribués.");
     if(m.exclu===m.moi){p("Tu peux suivre la partie en spectateur.");return;}
-    p("Tes indices privés · Parlez-vous pour les réunir.");
+    node("div","INDICES PRIVÉS · À PARTAGER À VOIX HAUTE").className="indiceprive";
     m.cartes.forEach(c=>node("article",c));
+    if(rate){
+      const avis=node("p","Code refusé · −10 secondes");
+      avis.className="retour refus";avis.setAttribute("role","alert");
+    }
     saisir("code","0000","Ouvrir la serrure");
     p("Erreur −10 s et 10 s d’attente pour toi · "+m.erreurs+" essai(s) raté(s)");
     if(m.aide)node("article",m.aide);
