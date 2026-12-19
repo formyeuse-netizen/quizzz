@@ -590,6 +590,250 @@ class Mission:
 
 
 
+FETE = {"bluff":3, "encheres":2, "telepathie":2, "rare":2, "auteur":3}
+MISSIONS.update(FETE)
+MODES.extend(FETE)
+
+SUJETS = {
+    "telepathie": [
+        "Un plat qu’on mange pendant le Ramadan ?", "Un animal qui fait peur ?",
+        "Une ville où partir en vacances ?", "Une couleur de voiture ?",
+        "Un objet qu’on perd toujours ?", "Un fruit qu’on mange en été ?",
+        "Un super-pouvoir que tout le monde voudrait ?", "Un ingrédient de pizza ?",
+        "Un joueur de foot célèbre ?", "Un cadeau de dernière minute ?",
+        "Un personnage de dessin animé ?", "Une boisson au petit déjeuner ?",
+        "Une chose qu’on emporte à la plage ?", "Un métier rêvé quand on est enfant ?",
+        "Un pays connu pour sa cuisine ?", "Un animal qui dort beaucoup ?"],
+    "auteur": [
+        "Quelle est ta pire excuse pour arriver en retard ?",
+        "Quel talent inutile possèdes-tu ?", "Quelle chanson connais-tu par cœur ?",
+        "Quel métier voulais-tu faire à dix ans ?", "Quelle est ta combinaison de plats la plus bizarre ?",
+        "Quel achat regrettes-tu ?", "Quel film pourrais-tu regarder dix fois ?",
+        "Que ferais-tu avec une journée d’invisibilité ?", "Quelle petite habitude te trahit ?",
+        "Quelle est ta plus drôle erreur de message ?", "Quel est ton premier souvenir de vacances ?",
+        "Quelle peur étrange avais-tu enfant ?", "Qu’emporterais-tu sur une île déserte ?",
+        "À quel jeu es-tu mauvais perdant ?", "Quel surnom te donnerais-tu ?"]
+}
+
+
+def sujets_fete(mode):
+    if mode in SUJETS:
+        return [dict(question=q) for q in random.sample(SUJETS[mode],5)]
+    filtre = ("type='normal' AND avec_image=0 AND difficulte IN ('moyen','difficile') "
+              "AND length(reponse) BETWEEN 1 AND 60 AND coalesce(extra,'') NOT LIKE '%audio%'"
+              if mode=="bluff" else "type='citez'")
+    with sqlite3.connect(BASE) as db:
+        db.row_factory = sqlite3.Row
+        sujets=[]
+        for r in db.execute(f"SELECT {COLONNES} FROM questions WHERE {filtre} ORDER BY random()"):
+            q=_ligne_vers_question(r)
+            if mode!="bluff" and len(q["extra"].get("groupes",[]))<6:
+                continue
+            sujets.append(q)
+            if len(sujets)==5:
+                break
+        return sujets
+
+
+class Fete(Mission):
+    """Les réponses et les auteurs restent côté serveur jusqu’au dépouillement."""
+    def __init__(self, salon):
+        self.s=salon
+        self.mode=salon.mode
+        self.ids=[k for k,j in salon.joueurs.items() if j["ws"] is not None]
+        self.noms=[f"{i+1} · {salon.joueurs[k]['pseudo']}" for i,k in enumerate(self.ids)]
+        self.groupe=list(range(len(self.ids)))
+        self.points=[0]*len(self.ids)
+        self.reveil=asyncio.Event()
+        self.sujets=sujets_fete(self.mode)
+        self.numero=-1
+        self.suivante()
+
+    def suivante(self):
+        self.numero+=1
+        self.q=self.sujets[self.numero]
+        self.groupes=self.q.get("extra",{}).get("groupes",[])
+        self.rep,self.votes={},{}
+        self.bilan=[]
+        self.sortis=set()
+        self.meneur=None
+        self.mise=0
+        self.pris=[]
+        self.depart=self.points.copy()
+        self.phase("offre" if self.mode=="encheres" else "saisie",30 if self.mode!="auteur" else 45)
+
+    def bilan_manche(self):
+        for i,k in enumerate(self.ids):
+            self.s.joueurs[k]["score"]=self.points[i]
+        self.phase("bilan",10)
+
+    def vue(self,i):
+        m=dict(type="fete",mode=self.mode,phase=self.nom,cle=self.cle,moi=i,noms=self.noms,
+               reste=max(0,self.fin-time.monotonic()),question=self.q["question"],
+               numero=self.numero+1,total=len(self.sujets),points=self.points if self.nom in ("bilan","fin") else self.depart)
+        if self.nom=="saisie":
+            m.update(envoye=i in self.rep,nb=len(self.rep),texte=self.rep.get(i))
+        elif self.nom=="choix":
+            m.update(envoye=i in self.votes,nb=len(self.votes),
+                     options=[[j,t] for j,t in enumerate(self.options) if j!=self.interdit.get(i)])
+            if self.mode=="auteur":
+                m.update(citation=self.rep[self.auteur],position=self.position+1,
+                         nombre=len(self.ordre),aMoi=i==self.auteur)
+        elif self.nom in ("offre","defi"):
+            m.update(meneur=self.meneur,mise=self.mise,maxi=len(self.groupes),
+                     sorti=i in self.sortis,abandons=len(self.sortis),pris=self.pris)
+        else:
+            m.update(bilan=self.bilan,gains=[v-w for v,w in zip(self.points,self.depart)])
+        return m
+
+    def preparer_bluff(self):
+        self.options=[self.q["reponse"]]
+        for t in self.rep.values():
+            if t and not any(normaliser(t)==normaliser(a) for a in self.options):
+                self.options.append(t)
+        random.shuffle(self.options)
+        self.interdit={i:next(j for j,a in enumerate(self.options) if normaliser(t)==normaliser(a))
+                       for i,t in self.rep.items() if t}
+        if len(self.options)==1:
+            self.bilan=["Aucun bluff proposé. Réponse : "+self.q["reponse"]]
+            self.bilan_manche()
+        else:
+            self.phase("choix",25)
+
+    def citation(self):
+        if self.position==len(self.ordre):
+            if not self.bilan:
+                self.bilan=["Tout le monde a passé."]
+            self.bilan_manche()
+            return
+        self.auteur=self.ordre[self.position]
+        self.options=self.noms
+        self.interdit={i:i for i in self.groupe}
+        self.votes={}
+        self.phase("choix",15)
+
+    def comparer(self):
+        cles={}
+        for i,t in self.rep.items():
+            if t:
+                cles[i]=groupe_correspondant(t,self.groupes) if self.mode=="rare" else normaliser(t)
+        for i in self.groupe:
+            k=cles.get(i)
+            n=list(cles.values()).count(k)
+            note=""
+            if k is None or k=="":
+                note=" · non reconnue" if self.rep.get(i) else ""
+            elif self.mode=="rare":
+                self.points[i]+=10 if n==1 else 0
+                note=" · unique" if n==1 else " · doublon"
+            else:
+                self.points[i]+=n if n>1 else 0
+                note=f" · ×{n}"
+            self.bilan.append(self.noms[i]+" — "+(self.rep.get(i) or "Passé")+note)
+        self.bilan_manche()
+
+    def avancer(self):
+        if self.nom=="bilan":
+            if self.numero+1==len(self.sujets):
+                self.phase("fin",0)
+            else:
+                self.suivante()
+        elif self.nom=="offre":
+            if self.meneur is None:
+                self.bilan=["Aucune enchère. Aucun point."]
+                self.bilan_manche()
+            else:
+                self.phase("defi",30)
+        elif self.nom=="defi":
+            gagne=len(self.pris)>=self.mise
+            for i in self.groupe:
+                if (i==self.meneur)==gagne:
+                    self.points[i]+=10
+            self.bilan=[f"{self.noms[self.meneur]} · {len(self.pris)}/{self.mise} · "+
+                        ("Pari tenu !" if gagne else "Pari perdu."),", ".join(self.pris)]
+            self.bilan_manche()
+        elif self.nom=="saisie":
+            if self.mode=="bluff":
+                self.preparer_bluff()
+            elif self.mode=="auteur":
+                self.ordre=[i for i,t in self.rep.items() if t]
+                random.shuffle(self.ordre)
+                self.position=0
+                self.citation()
+            else:
+                self.comparer()
+        elif self.nom=="choix" and self.mode=="auteur":
+            justes=[i for i,v in self.votes.items() if v==self.auteur]
+            for i in justes:
+                self.points[i]+=10
+            self.bilan.append(f"« {self.rep[self.auteur]} » — {self.noms[self.auteur]} · {len(justes)} bonne(s) réponse(s)")
+            self.position+=1
+            self.citation()
+        elif self.nom=="choix":
+            self.bilan=["Vraie réponse · "+self.q["reponse"]]
+            for i,v in self.votes.items():
+                if self.options[v]==self.q["reponse"]:
+                    self.points[i]+=10
+            for i,j in self.interdit.items():
+                n=list(self.votes.values()).count(j)
+                self.points[i]+=5*n
+                self.bilan.append(f"{self.noms[i]} · {self.rep[i]} · {n} piège(s) réussi(s)")
+            self.bilan_manche()
+
+    def action(self,k,msg):
+        if k not in self.ids or msg.get("cle")!=self.cle or self.nom=="fin":
+            return
+        i=self.ids.index(k)
+        op=msg.get("op")
+        t=" ".join(str(msg.get("val","")).split())[:120]
+        if time.monotonic()>=self.fin:
+            self.avancer()
+        elif self.nom=="saisie" and i not in self.rep and op in ("texte","passer"):
+            if op=="passer":
+                t=""
+            elif not normaliser(t):
+                return "Écris une réponse ou passe."
+            elif self.mode=="bluff" and verifier_reponse(t,self.q["reponse"],self.q["alias"]):
+                return "Trop proche de la vérité ! Invente une autre réponse."
+            self.rep[i]=t
+            if len(self.rep)==len(self.ids):
+                self.avancer()
+        elif self.nom=="choix" and op=="vote" and i not in self.votes:
+            if self.mode=="auteur" and i==self.auteur:
+                return
+            if t not in [str(j) for j in range(len(self.options)) if j!=self.interdit.get(i)]:
+                return
+            self.votes[i]=int(t)
+            if len(self.votes)==len(self.ids)-int(self.mode=="auteur"):
+                self.avancer()
+        elif self.nom=="offre" and i!=self.meneur and i not in self.sortis:
+            if op=="passer":
+                self.sortis.add(i)
+            elif op=="mise" and t.isascii() and t.isdigit() and self.mise<int(t)<=len(self.groupes):
+                self.mise=int(t)
+                self.meneur=i
+                self.fin=max(self.fin,time.monotonic()+6)
+            else:
+                return f"Annonce entre {self.mise+1} et {len(self.groupes)}."
+            if len(self.sortis)+int(self.meneur is not None)==len(self.ids) or self.mise==len(self.groupes):
+                self.avancer()
+        elif self.nom=="defi" and i==self.meneur and op=="texte":
+            j=groupe_correspondant(t,self.groupes)
+            if j is None:
+                return "Réponse non reconnue. Essaie une autre !"
+            mot=self.groupes[j][0]
+            if mot in self.pris:
+                return "Déjà cité !"
+            self.pris.append(mot)
+            if len(self.pris)>=self.mise:
+                self.avancer()
+        else:
+            return
+        self.reveil.set()
+
+
+
+
 class Salon:
     mission = None
     def __init__(self, code):
@@ -1655,7 +1899,7 @@ class Salon:
         if self.mode == "defi":
             self.defi["grille"] = []
         self.question = None
-        self.mission = Mission(self) if self.mode in MISSIONS else None
+        self.mission = (Fete(self) if self.mode in FETE else Mission(self)) if self.mode in MISSIONS else None
         self.etat = "manche"   # verrou synchrone anti double-lancement
         if self.mission:
             self.boucle = asyncio.create_task(self.mission.jouer())
@@ -1942,8 +2186,9 @@ async def websocket(ws: WebSocket):
                 continue
             if action=="demarrer" and salon.mode in MISSIONS:
                 minimum=MISSIONS[salon.mode]
-                if not minimum<=len(salon.actifs())<=8:
-                    await salon.envoyer(salon.joueurs[jeton],dict(type="alerte",message=f"Il faut de {minimum} à 8 joueurs connectés."))
+                maximum=JOUEURS_MAX if salon.mode in FETE else 8
+                if not minimum<=len(salon.actifs())<=maximum:
+                    await salon.envoyer(salon.joueurs[jeton],dict(type="alerte",message=f"Il faut de {minimum} à {maximum} joueurs connectés."))
                     continue
             # --- reglages, reserves a l'hote ---
             if action == "reglages" and jeton == salon.hote:

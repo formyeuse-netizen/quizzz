@@ -540,6 +540,18 @@ button.rev-btn{background:#8B7CF6; color:#fff}
 @keyframes refus{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){#ec-mission.braquage *{animation:none!important}.gagne .porte{transform:scaleX(.2)}}
 #app:has(#ec-mission.actif){min-width:0} #ec-mission.braquage input{width:100%;border-radius:12px} #ec-mission.braquage input::placeholder{color:#a29b88} @media(max-width:350px){#ec-mission.braquage{padding:10px}#ec-mission.braquage header{padding:4px 6px}}
+#ec-mission.fete{background:linear-gradient(140deg,#292520,#151412 65%);border-color:#433f39;padding:18px}
+#ec-mission.fete header{color:#ffad69;font-size:17px;letter-spacing:0;font-family:var(--display);gap:8px}
+#ec-mission.fete time{white-space:nowrap}
+#ec-mission.fete small{display:block;margin:18px 0 8px;color:#f2b57b;font:700 12px monospace;letter-spacing:1px}
+#ec-mission.fete h2{font:800 24px/1.15 var(--display)}
+#ec-mission.fete p{color:#e1dcd3;font-size:15px}
+#ec-mission.fete article{background:#35332e;border-color:#68d8b7}
+#ec-mission.fete input{width:100%;font-size:17px;color:white;background:#100f0d;border:1px solid #786858;padding:14px;border-radius:12px}
+#ec-mission.fete button.alt{white-space:normal;overflow-wrap:anywhere;background:#302e2b;border-color:#514d45;text-transform:none}
+.fete .rang{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff21;padding:11px 0;gap:10px}
+.fete strong{color:#69e5bc;white-space:nowrap}
+#app:has(.fete.actif){min-width:0}
 </style></head>
 <body>
 <div id="reco">Connexion perdue… reconnexion en cours</div>
@@ -729,6 +741,11 @@ const MODES = {
   chacun:  {t:"Chacun son tour", e:"🎤", d:"Un joueur répond à la fois, à tour de rôle."},
   tournoi: {t:"Tournoi", e:"🏆", d:"Duels 1v1 à élimination directe jusqu'au champion."},
   bombe:   {t:"Bombe", e:"💣", d:"Patate chaude : réponds vite et refile la bombe. Celui qui l'a quand elle explose perd une vie."},
+  bluff:{t:"Le Bluff",e:"🎭",d:"3–10 joueurs · Invente une réponse et piège les autres. 5 manches."},
+  encheres:{t:"Les Enchères",e:"🔨",d:"2–10 joueurs · Annonce combien de réponses tu peux citer en 30 s. 5 manches."},
+  telepathie:{t:"Télépathie",e:"🧠",d:"2–10 joueurs · Écris la même réponse que tes amis. 5 manches."},
+  rare:{t:"La réponse rare",e:"💎",d:"2–10 joueurs · Trouve une bonne réponse que personne d’autre ne donne. 5 manches."},
+  auteur:{t:"Qui a répondu ça ?",e:"🕵️",d:"3–10 joueurs · Retrouve l’auteur de chaque réponse anonyme. 5 manches."},
   imposteur:{t:"L’Imposteur", e:"🎭", d:"3–8 joueurs · Deux photos d’animaux, un intrus. Donnez un mot et votez !"},
   escape:{t:"Escape Quiz", e:"🔐", d:"2–8 joueurs · Ouvrez cinq serrures ensemble en 15 minutes."},
   sabotage:{t:"Escape infiltré", e:"🕵️", d:"3–8 joueurs · Même coffre, mais un traître veut vous faire perdre."},
@@ -1043,7 +1060,114 @@ function cadranCoffre(zone,m,changement,erreur){
   }
 }
 
+function afficherFete(m){
+  const z=$("#ec-mission"),old=z.querySelector("input"),same=z.dataset.cle===m.cle;
+  const focus=same && old && document.activeElement===old;
+  if(audioCoffre)silenceCoffre();
+  clearInterval(horlogeMission);
+  z.className="ecran fete";
+  z.dataset.cle=m.cle;
+  z.replaceChildren();
+  ecran("mission");
+  if(!same)window.scrollTo(0,0);
+  const add=(tag,txt,parent=z)=>{
+    const x=document.createElement(tag);x.textContent=txt;parent.append(x);return x;
+  };
+  const send=(op,val="")=>envoyer({type:"mission",cle:m.cle,op,val});
+  const btn=(txt,fn,alt=false)=>{
+    const b=add("button",txt);b.onclick=fn;if(alt)b.className="alt";
+  };
+  const info=t=>add("p",t);
+  const meta=MODES[m.mode], fin=m.phase==="fin";
+  const head=add("header",meta.e+" "+meta.t);
+  if(!fin){
+    const clock=add("time","",head),end=Date.now()+m.reste*1000;
+    const tick=()=>{
+      let s=Math.max(0,Math.ceil((end-Date.now())/1000));
+      clock.textContent=s+" s";
+      clock.style.color=s<=5?"#ff866d":"#ffcf78";
+    };
+    tick();horlogeMission=setInterval(tick,250);
+  }
+  add("small","MANCHE "+m.numero+" / "+m.total+"   ·   "+m.points[m.moi]+" PTS");
+  function form(label,action,op="texte"){
+    const f=add("form",""),x=add("input","",f);
+    x.placeholder=label;x.autocomplete="off";x.required=true;x.maxLength=120;
+    x.setAttribute("aria-label",label);
+    if(op==="mise"){x.inputMode="numeric";x.pattern="[0-9]+";}
+    if(same && old)x.value=old.value;
+    add("button",action,f).type="submit";
+    f.onsubmit=e=>{
+      e.preventDefault();send(op,x.value);
+      if(m.phase==="defi"){x.value="";x.focus()}
+    };
+    if(focus)x.focus({preventScroll:true});
+  }
+  if(fin || m.phase==="bilan"){
+    const ordre=m.noms.map((_,i)=>i).sort((a,b)=>m.points[b]-m.points[a]);
+    const premiers=ordre.filter(i=>m.points[i]===m.points[ordre[0]]);
+    add("h2",fin?(premiers.length===1?"🏆 "+m.noms[premiers[0]]:"Égalité en tête !"):"Résultats");
+    if(!fin){
+      info(m.question);
+      m.bilan.filter(Boolean).forEach(t=>add("article",t));
+    }
+    add("small","CLASSEMENT");
+    ordre.forEach(i=>{
+      const row=add("div",m.noms[i]+(i===m.moi?" (toi)":""));
+      row.className="rang";
+      add("strong",(!fin && m.gains[i]?"+"+m.gains[i]+"  ·  ":"")+m.points[i]+" pts",row);
+    });
+    if(fin){
+      btn("Rejouer",()=>envoyer({type:"demarrer"}));
+      btn("Retour du groupe au salon",()=>envoyer({type:"retour"}),true);
+    }else info(m.numero===m.total?"Classement final à la fin du chrono.":"La prochaine manche démarre à la fin du chrono.");
+    return;
+  }
+  add("h2",m.question);
+  if(m.phase==="saisie"){
+    info({
+      bluff:"Invente une fausse réponse crédible. Chaque joueur que tu pièges te rapporte 5 points. Tu voteras ensuite pour la vérité (+10).",
+      rare:"Donne une seule réponse correcte. Si personne d’autre ne la donne, tu gagnes 10 points. Les synonymes reconnus comptent ensemble.",
+      telepathie:"Pense comme les autres ! Si vous êtes trois à écrire la même réponse, chacun gagne 3 points. Une réponse isolée vaut 0. Accents et majuscules ignorés.",
+      auteur:"Réponds sans te nommer. Le groupe devinera qui a écrit quoi. Les noms seront révélés en fin de manche. Tu peux passer et voter quand même."
+    }[m.mode]);
+    if(!m.envoye){
+      form(m.mode==="bluff"?"Ton bluff":"Ta réponse","Valider en secret");
+      btn("Passer cette question",()=>send("passer"),true);
+    }else add("article",m.texte?"Réponse enregistrée ✓":"Question passée");
+    info(m.nb+" / "+m.noms.length+" joueurs prêts");
+  }else if(m.phase==="choix"){
+    if(m.mode==="auteur"){
+      add("small","RÉPONSE "+m.position+" / "+m.nombre);
+      add("article","« "+m.citation+" »");
+      if(m.aMoi){info("C’est ta réponse. Garde ton sérieux pendant le vote !");return}
+      info("Qui a écrit ça ? +10 points si tu trouves.");
+    }else info("Trouve la vraie réponse pour 10 points. Ton propre bluff est masqué.");
+    if(m.envoye)add("article","Vote enregistré ✓");
+    else m.options.forEach(([j,t])=>btn(t,()=>send("vote",j),true));
+    info(m.nb+" vote(s) enregistré(s)");
+  }else if(m.phase==="offre"){
+    info("Combien de réponses peux-tu donner en 30 secondes ? Le plus offrant joue seul. S’il réussit, il gagne 10 points. Sinon, chacun de ses adversaires gagne 10 points.");
+    add("article",m.mise?m.noms[m.meneur]+" annonce "+m.mise:"À toi d’ouvrir les enchères !");
+    if(m.sorti)info("Tu as passé pour cette manche.");
+    else if(m.meneur===m.moi)info("Tu tiens la meilleure offre. Prépare tes réponses !");
+    else{
+      form("De "+(m.mise+1)+" à "+m.maxi,"Annoncer","mise");
+      btn("Me retirer de l’enchère",()=>send("passer"),true);
+    }
+    info(m.abandons+" retrait(s) · Les dernières offres laissent au moins 6 s pour réagir.");
+  }else{
+    add("article",m.noms[m.meneur]+" · "+m.pris.length+" / "+m.mise);
+    if(m.meneur===m.moi){
+      info("Une réponse à la fois. Appuie sur Entrée après chaque réponse.");
+      form("Ta réponse","Valider");
+    }else info("Suivez le défi en direct !");
+    info(m.pris.join(" · "));
+  }
+}
+
 function missionVue(m){
+  $("#ec-mission").classList.remove("fete");
   const zone=$("#ec-mission"), ancien=zone.querySelector("input");
   const meme=zone.dataset.cle===m.cle;
   const coffre=m.phase==="coffre" || (m.phase==="fin" && !m.photos);
@@ -1178,6 +1302,7 @@ function missionVue(m){
 }
 
 function recevoir(m){
+  if(m.type==="fete")return afficherFete(m);
   if(m.type==="mission") return missionVue(m);
   if(m.type==="alerte") return signalMission(m.message);
   if (m.type === "pong") return;
@@ -1722,7 +1847,7 @@ function dessinerParams(){
   const libs = {duree:"Chrono",
     objectif: modeCourant === "coop" ? "Objectif commun" : "Score cible",
     manches_max:"Nb de manches"};
-  const special = ["escape","sabotage","imposteur"].includes(modeCourant);
+  const special = ["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur"].includes(modeCourant);
   for(const id of ["v-cats","v-difs","v-params"]) $("#"+id).closest(".bloc").hidden=special;
   if(special) return;
   const keys = PARAMS_MODE[modeCourant] || Object.keys(libs);
@@ -1762,7 +1887,7 @@ function dessinerModes(){
 }
 
 function descrFin(){
-  if(["escape","sabotage","imposteur"].includes(modeCourant)) return MODES[modeCourant].d;
+  if(["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur"].includes(modeCourant)) return MODES[modeCourant].d;
   if (modeCourant === "survie") return "Dernier joueur en vie gagne (3 vies chacun).";
   if (modeCourant === "montre") return "60 secondes chrono : un maximum de bonnes réponses. Passe celles que tu ne sais pas !";
   if (modeCourant === "sonore") return "Monte le son 🔊 " + (regl.manches_max ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);
