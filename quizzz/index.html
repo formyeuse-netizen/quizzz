@@ -488,7 +488,23 @@ button.rev-btn{background:#8B7CF6; color:#fff}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 </style>
-</head>
+<style>#alerte-m{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:9999;background:#962c44;color:white;border-radius:15px;padding:16px;width:min(90%,390px)}
+#ec-mission{color:#f6f7ff;background:radial-gradient(ellipse at top right,#243a52,transparent 65%),#101628;border:1px solid #334461;border-radius:24px;padding:20px;overflow-wrap:anywhere}
+#ec-mission header{display:flex;align-items:center;justify-content:space-between;color:#87f4da;letter-spacing:2px;font-weight:800;font-size:12px}
+#ec-mission time{font:700 21px monospace;color:#ffda75}
+#ec-mission h2{font-size:26px;margin:18px 0 10px;color:white}
+#ec-mission p{line-height:1.45;margin:10px 0;color:#d2dcef}
+#ec-mission img{width:100%;height:clamp(125px,27vh,280px);object-fit:contain;background:#080e1c;border-radius:16px}
+#ec-mission article,#ec-mission details{background:#223049;padding:13px;border-radius:12px;margin:8px 0;border-left:3px solid #72e6d1}
+#ec-mission summary{cursor:pointer;font-weight:bold}
+#ec-mission button{margin:7px 0;padding:13px;font-size:16px}
+#ec-mission button.alt{background:#283754;color:#e7efff;border:1px solid #475878;box-shadow:none}
+#ec-mission input{margin-top:8px;background:#101628;color:white;border:1px solid #647596}
+#ec-mission input[inputmode=numeric]{text-align:center;letter-spacing:6px;font:700 24px monospace}
+#ec-mission .butin{display:flex;gap:7px;margin:12px 0}
+#ec-mission .butin b{flex:1;background:#091223;border-radius:10px;color:#ffda75;text-align:center;font:700 22px monospace;padding:10px 0}
+#ec-mission .butin small{display:block;font-size:10px;color:#abc1dc;margin-bottom:4px}
+</style></head>
 <body>
 <div id="reco">Connexion perdue… reconnexion en cours</div>
 <div id="app">
@@ -549,6 +565,8 @@ button.rev-btn{background:#8B7CF6; color:#fff}
   </div>
 
   <!-- SALON -->
+  <div id="alerte-m" role="alert" hidden></div>
+  <div class="ecran" id="ec-mission"></div>
   <div class="ecran" id="ec-salon">
     <div id="v-code-zone">
       <div class="code" id="v-code">----</div>
@@ -675,6 +693,9 @@ const MODES = {
   chacun:  {t:"Chacun son tour", e:"🎤", d:"Un joueur répond à la fois, à tour de rôle."},
   tournoi: {t:"Tournoi", e:"🏆", d:"Duels 1v1 à élimination directe jusqu'au champion."},
   bombe:   {t:"Bombe", e:"💣", d:"Patate chaude : réponds vite et refile la bombe. Celui qui l'a quand elle explose perd une vie."},
+  imposteur:{t:"L’Imposteur", e:"🎭", d:"3–8 joueurs · Deux photos d’animaux, un intrus. Donnez un mot et votez !"},
+  escape:{t:"Escape Quiz", e:"🔐", d:"2–8 joueurs · Ouvrez cinq serrures ensemble en 15 minutes."},
+  sabotage:{t:"Escape infiltré", e:"🕵️", d:"3–8 joueurs · Même coffre, mais un traître veut vous faire perdre."},
   quittedouble:{t:"Quitte ou double", e:"🎲", d:"Mise tes points avant chaque question. Bonne réponse : tu gagnes ta mise. Ratée : tu la perds."},
   sonore:  {t:"Quiz sonore", e:"🔊", d:"Écoute et devine : cris d'animaux, hymnes nationaux, instruments. Monte le son !"},
   chronologie:{t:"Chronologie", e:"📅", d:"Remets 4 événements dans l'ordre, du plus ancien au plus récent. Un seul essai."},
@@ -892,7 +913,129 @@ function afficherImage(url){
   if (img.complete && img.naturalWidth) img.onload();
 }
 
+let alerteTimer, horlogeMission;
+function signalMission(txt){
+  const a=$("#alerte-m");
+  a.textContent=txt; a.hidden=false;
+  clearTimeout(alerteTimer);
+  alerteTimer=setTimeout(()=>a.hidden=true,3500);
+}
+function missionVue(m){
+  const zone=$("#ec-mission"), ancien=zone.querySelector("input");
+  const meme=zone.dataset.cle===m.cle;
+  const focus=meme && ancien && document.activeElement===ancien;
+  const voteOuvert=meme && zone.querySelector("#accusation[open]");
+  const secretOuvert=meme && zone.querySelector("#secret[open]");
+  const photo=meme && zone.querySelector("img");
+  zone.dataset.cle=m.cle;
+  zone.replaceChildren();
+  ecran("mission");
+  if(!meme) window.scrollTo(0,0);
+  const node=(tag,txt,parent=zone)=>{
+    const x=document.createElement(tag); x.textContent=txt; parent.append(x);return x;
+  };
+  const p=t=>node("p",t), titre=t=>node("h2",t);
+  const bouton=(txt,fn,parent=zone,alt=false)=>{
+    const b=node("button",txt,parent); b.type="button"; b.onclick=fn;
+    if(alt)b.className="alt";
+  };
+  const agir=(op,val)=>envoyer({type:"mission",cle:m.cle,op,val});
+  function saisir(op,label,txt){
+    const form=node("form",""), input=node("input","",form);
+    input.placeholder=label;input.required=true;input.autocomplete="off";
+    input.setAttribute("aria-label",label);
+    input.maxLength=op==="code"?4:op==="mot"?24:60;
+    if(op==="code"){input.inputMode="numeric";input.pattern="[0-9]{4}";}
+    if(meme && ancien)input.value=ancien.value;
+    node("button",txt,form).type="submit";
+    form.onsubmit=e=>{e.preventDefault();agir(op,input.value);input.value="";};
+    if(focus)input.focus({preventScroll:true});
+  }
+  function votes(parent){
+    m.noms.forEach((n,i)=>{
+      if(i!==m.moi)bouton((m.vote===i?"✓ ":"")+n,()=>agir("vote",i),parent,m.vote!==i);
+    });
+  }
+  clearInterval(horlogeMission);
+  if(m.phase==="fin"){
+    titre(m.resultat);
+    if(m.espion!=null)node("article",(m.photos?"Imposteur":"Traître")+" · "+m.noms[m.espion]);
+    if(m.photos){
+      p("Groupe · "+m.photos[0]+"  /  Intrus · "+m.photos[1]);
+      for(const [i,j] of Object.entries(m.votes))p(m.noms[i]+" → "+m.noms[j]);
+    }else{
+      p(m.resolus+" serrures ouvertes sur 5");
+      if(m.resolus<5)p("Le code manquant était "+m.solution+".");
+    }
+    bouton("Rejouer",()=>envoyer({type:"demarrer"}));
+    bouton("Retour du groupe au salon",()=>envoyer({type:"retour"}),zone,true);
+    return;
+  }
+  const h=node("header",m.phase==="coffre"?"COFFRE  /  0"+(m.etape+1)+" SUR 05":"L’IMPOSTEUR");
+  const t=node("time","",h), fin=Date.now()+m.reste*1000;
+  function tick(){
+    const s=Math.max(0,Math.ceil((fin-Date.now())/1000));
+    t.textContent=[Math.floor(s/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");
+  }
+  tick();horlogeMission=setInterval(tick,300);
+  function role(texte){
+    const d=node("details","");d.id="secret";d.open=!!secretOuvert;
+    node("summary","Voir mon rôle en privé",d);node("p",texte,d);
+  }
+  if(m.phase==="coffre"){
+    titre(m.titre);
+    if(m.danger)role(m.traitre?"Tu es le traître. Donne de fausses pistes pour faire expirer le chrono.":"Tu es dans l’équipe. Un traître peut mentir sur ses indices.");
+    const ligne=node("div",""); ligne.className="butin";
+    for(let i=0;i<4;i++){
+      const b=node("b","",ligne);node("small","TIR. "+(i+1),b);b.append(m.jetons[i]??"·");
+    }
+    p(m.regle);
+    if(m.exclu!=null)p(m.noms[m.exclu]+" hors jeu. Indices redistribués.");
+    if(m.exclu===m.moi){p("Tu peux suivre la partie en spectateur.");return;}
+    p("Tes indices privés · Parlez-vous pour les réunir.");
+    m.cartes.forEach(c=>node("article",c));
+    saisir("code","0000","Ouvrir la serrure");
+    p("Erreur −10 s et 10 s d’attente pour toi · "+m.erreurs+" essai(s) raté(s)");
+    if(m.aide)node("article",m.aide);
+    else bouton("Indice collectif  ·  −30 s",()=>agir("aide"),zone,true);
+    if(m.danger && m.exclu==null){
+      const d=node("details","");d.id="accusation";d.open=!!voteOuvert;
+      node("summary","Suspecter un joueur · "+m.nbVotes+" vote(s)",d);
+      node("p","Une seule exclusion définitive à "+(Math.floor(m.noms.length/2)+1)+" voix. Vote modifiable.",d);
+      votes(d);
+    }
+    return;
+  }
+  if(m.phase==="chance"){
+    titre("Dernière chance");
+    if(m.traitre){p("Quel animal voyait le groupe ? Un seul essai.");saisir("chance","Animal","Valider");}
+    else p("Vous avez trouvé ! L’imposteur peut encore deviner votre animal.");
+  }else{
+    titre(m.phase==="mot"?"Un mot, un indice":"Qui a l’autre photo ?");
+    role(m.traitre?"Tu es l’imposteur. Ta photo est différente. Fonde-toi dans le groupe !":"Tu vois l’animal du groupe. Démasque l’imposteur.");
+    const img=photo||node("img","");
+    if(photo)zone.append(img);
+    else{
+      img.alt="Ton animal · "+m.animal;
+      let essais=0;
+      img.onerror=()=>{if(++essais<3)setTimeout(()=>img.src=m.image,1000);else img.alt="Photo indisponible · Ton animal : "+m.animal;};
+      img.src=m.image;
+    }
+    if(m.phase==="mot"){
+      p("Décris ton animal en un mot sans le nommer. Les indices seront révélés ensemble.");
+      if(!m.donne)saisir("mot","Ton indice","Envoyer mon mot");
+      p(m.nb+" / "+m.noms.length+" indices envoyés");
+      return;
+    }
+    p("Discutez puis votez. Le vote se ferme dès que tous ont choisi. Une égalité favorise l’imposteur.");
+  }
+  m.noms.forEach((n,i)=>node("article",n+"  —  "+(m.mots[i]||"Sans indice")));
+  if(m.phase==="vote"){p(m.nbVotes+" / "+m.noms.length+" votes");votes(zone);}
+}
+
 function recevoir(m){
+  if(m.type==="mission") return missionVue(m);
+  if(m.type==="alerte") return signalMission(m.message);
   if (m.type === "pong") return;
   if (m.type === "erreur"){
     if (autoReco && /aucun salon/i.test(m.message || "")){
@@ -1435,6 +1578,9 @@ function dessinerParams(){
   const libs = {duree:"Chrono",
     objectif: modeCourant === "coop" ? "Objectif commun" : "Score cible",
     manches_max:"Nb de manches"};
+  const special = ["escape","sabotage","imposteur"].includes(modeCourant);
+  for(const id of ["v-cats","v-difs","v-params"]) $("#"+id).closest(".bloc").hidden=special;
+  if(special) return;
   const keys = PARAMS_MODE[modeCourant] || Object.keys(libs);
   const ro = jeSuisHote ? "" : "ro";
   const toggles = `
@@ -1472,6 +1618,7 @@ function dessinerModes(){
 }
 
 function descrFin(){
+  if(["escape","sabotage","imposteur"].includes(modeCourant)) return MODES[modeCourant].d;
   if (modeCourant === "survie") return "Dernier joueur en vie gagne (3 vies chacun).";
   if (modeCourant === "montre") return "60 secondes chrono : un maximum de bonnes réponses. Passe celles que tu ne sais pas !";
   if (modeCourant === "sonore") return "Monte le son 🔊 " + (regl.manches_max ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);

@@ -41,7 +41,7 @@ DELAI_ENVOI = 6             # au-dela, un telephone qui ne recoit plus est consi
 ATTENTE_IMAGE = 1.5         # premiere image d'une partie : temps laisse pour la charger
 
 # --- Modes de jeu ---
-MODES = ["basique", "pouvoirs", "equipes", "survie", "blitz", "coop", "chacun",
+MODES = ["escape","sabotage","imposteur","basique", "pouvoirs", "equipes", "survie", "blitz", "coop", "chacun",
          "tournoi", "bombe", "quittedouble",
          "sonore", "chronologie", "proche", "carte", "montre"]
 # Modes "format de question" : toutes les questions sont d'un meme genre.
@@ -359,7 +359,239 @@ async def envoyer_signalement(question, raison, pseudo, derniere_saisie=""):
 
 # --- Salon -----------------------------------------------------------------
 
+MISSIONS = {"imposteur": 3, "escape": 2, "sabotage": 3}
+
+
+def duo_images():
+    familles = [
+        "lion|tigre|léopard|guépard|jaguar|panthère",
+        "dauphin|requin|baleine|orque",
+        "aigle|faucon|vautour|condor",
+        "loup|renard|chien|coyote|lycaon",
+        "éléphant|hippopotame|rhinocéros",
+        "gorille|chimpanzé|orang-outan|bonobo",
+        "lama|alpaga|dromadaire|chameau",
+        "autruche|émeu|nandou",
+        "crocodile|alligator|caïman",
+        "zèbre|cheval|âne",
+        "grenouille|crapaud|salamandre|triton",
+        "ours polaire|ours brun|panda|ours à lunettes",
+        "abeille|guêpe|frelon|bourdon",
+        "manchot|pingouin|macareux",
+    ]
+    with sqlite3.connect(BASE) as db:
+        db.row_factory = sqlite3.Row
+        photos = {r["reponse"].lower(): _ligne_vers_question(r) for r in db.execute(
+            f"SELECT {COLONNES} FROM questions WHERE categorie='animaux' "
+            "AND avec_image=1 AND url_image LIKE 'https%' AND type='normal'")}
+    lots = [[photos[n] for n in f.split("|") if n in photos] for f in familles]
+    return random.sample(random.choice([g for g in lots if len(g) >= 2]), 2)
+
+
+def coffre():
+    # Chaque ligne associe un pays, sa capitale et un monument.
+    lieux = [
+        ("Algérie","Alger","Mémorial du Martyr"), ("France","Paris","Tour Eiffel"),
+        ("Italie","Rome","Colisée"), ("Égypte","Le Caire","Pyramides de Gizeh"),
+        ("Inde","New Delhi","Taj Mahal"), ("Chine","Pékin","Grande Muraille"),
+        ("Japon","Tokyo","Mont Fuji"), ("Australie","Canberra","Opéra de Sydney"),
+        ("Brésil","Brasília","Christ Rédempteur de Rio"), ("Grèce","Athènes","Parthénon")]
+    dates = [(1969,"Premier pas sur la Lune"), (1989,"Chute du mur de Berlin"),
+             (1912,"Naufrage du Titanic"), (1962,"Indépendance de l’Algérie"),
+             (2007,"Premier iPhone"), (1998,"Premier Mondial gagné par la France"),
+             (1945,"Fin de la Seconde Guerre mondiale"), (1889,"Inauguration de la tour Eiffel")]
+    def melange(liste):
+        return random.sample(liste, len(liste))
+
+    def chiffres():
+        return random.sample("0123456789", 4)
+
+    etapes = []
+    butin = []
+    def ajouter(titre, consigne, fiches, solution, aide):
+        butin.append(random.choice("0123456789"))
+        etapes.append((titre, consigne, melange(fiches), "".join(solution), aide))
+
+    villes = random.sample(lieux, 4)
+    code = chiffres()
+    ajouter("Le passeport", "Reliez chaque monument à la capitale de son pays. Lisez les chiffres dans l’ordre des escales.",
+            [f"Escale {i+1} · {m}" for i, (_,_,m) in enumerate(villes)] +
+            [f"{c} → {n}" for (_,c,_),n in zip(villes,code)], code,
+            "Pays à visiter dans l’ordre : " + " → ".join(p for p,_,_ in villes))
+    refs = melange("ABCD")
+    faits = sorted(random.sample(dates,4))
+    code = chiffres()
+    ajouter("Les archives", "Classez les événements du plus ancien au plus récent. Chaque dossier porte un chiffre.",
+            [f"{f} → fiche {a}" for (_,f),a in zip(faits,refs)] + [f"Fiche {a} = {n}" for a,n in zip(refs,code)], code,
+            "Années dans l’ordre : " + " · ".join(str(a) for a,_ in faits))
+    symboles = random.sample(["Lune","Clé","Soleil","Œil","Loup","Rose","Feu","Mer"],4)
+    code = chiffres()
+    ajouter("Le circuit", "Suivez les fils depuis le départ. Notez le chiffre de chaque borne traversée.",
+            ["Départ → "+symboles[0]] + [f"{a} mène à {b}" for a,b in zip(symboles,symboles[1:])] +
+            [f"Borne {a} = {n}" for a,n in zip(symboles,code)], code, "Trajet : "+" → ".join(symboles))
+    code = chiffres()
+    decalages = random.sample(range(1,9),4)
+    ajouter("Le brouilleur", "Soustrayez la clé du signal de la même fréquence. Si le résultat est négatif, ajoutez 10. Lisez de 1 à 4.",
+            [f"F{i} · signal {(int(n)+d)%10}" for i,(n,d) in enumerate(zip(code,decalages),1)] +
+            [f"F{i} · clé {d}" for i,d in enumerate(decalages,1)], code,
+            f"Le premier chiffre est {code[0]}. Exemple : 2 − 5 donne 7 après ajout de 10.")
+    ordre = random.sample(range(4),4)
+    ajouter("La chambre forte", "Utilisez les quatre jetons gagnés. Reconstituez l’ordre des tiroirs puis tapez leurs valeurs.",
+            [f"Position {i} → {sym}" for i,sym in enumerate(symboles,1)] + [f"{sym} → tiroir {a+1}" for sym,a in zip(symboles,ordre)],
+            [butin[a] for a in ordre], "Commencez par le tiroir "+str(ordre[0]+1))
+    return etapes, butin
+
+
+class Mission:
+    def __init__(self, salon):
+        self.s = salon
+        self.ids = [k for k,j in salon.joueurs.items() if j["ws"] is not None]
+        self.noms = [f"{i+1} · {salon.joueurs[k]['pseudo']}" for i,k in enumerate(self.ids)]
+        self.groupe = list(range(len(self.ids)))
+        self.espion = random.choice(self.groupe) if salon.mode != "escape" else None
+        self.exclu = None
+        self.votes, self.mots = {}, {}
+        self.indices = set()
+        self.erreurs = 0
+        self.cool = {}
+        self.etape = 0
+        self.reveil = asyncio.Event()
+        self.photo = salon.mode == "imposteur"
+        self.resultat = ""
+        if self.photo:
+            self.images = duo_images()
+            self.phase("mot", 75)
+        else:
+            self.salles, self.tresor = coffre()
+            self.phase("coffre", 900)
+
+    def phase(self, nom, duree):
+        self.nom = nom
+        self.fin = time.monotonic()+duree
+        self.cle = os.urandom(8).hex()
+
+    def terminer(self, texte):
+        self.resultat = texte
+        self.phase("fin", 0)
+
+    def avancer(self):
+        if self.nom == "mot":
+            self.phase("vote", 60)
+        elif self.nom == "vote":
+            scores = [list(self.votes.values()).count(i) for i in self.groupe]
+            if scores.count(max(scores)) != 1:
+                self.terminer("Égalité au vote. L’imposteur gagne !")
+            elif scores.index(max(scores)) == self.espion:
+                self.phase("chance", 25)
+            else:
+                self.terminer("Mauvais suspect ! L’imposteur gagne.")
+        elif self.nom == "chance":
+            self.terminer("Imposteur démasqué ! Le groupe gagne.")
+        elif self.nom == "coffre":
+            self.terminer("Temps écoulé ! " + ("Le traître gagne." if self.espion is not None else "Le coffre reste fermé."))
+
+    def vue(self, i):
+        m = dict(type="mission", phase=self.nom, cle=self.cle, moi=i, noms=self.noms,
+                 reste=max(0,self.fin-time.monotonic()), traitre=i==self.espion,
+                 vote=self.votes.get(i), nbVotes=len(self.votes), exclu=self.exclu)
+        if self.nom == "fin":
+            m.update(resultat=self.resultat, espion=self.espion)
+            if self.photo:
+                m.update(photos=[q["reponse"] for q in self.images], votes=self.votes)
+            else:
+                m.update(resolus=self.etape, solution=self.salles[min(self.etape,4)][3])
+        elif self.photo:
+            m.update(animal=self.images[int(i==self.espion)]["reponse"], image=self.images[int(i==self.espion)]["image"],
+                     mots=self.mots if self.nom!="mot" else {}, donne=i in self.mots, nb=len(self.mots))
+        else:
+            titre,regle,cartes,_,aide = self.salles[self.etape]
+            actifs = [x for x in self.groupe if x!=self.exclu and self.s.joueurs[self.ids[x]]["ws"] is not None] or self.groupe
+            m.update(titre=titre, regle=regle, etape=self.etape, jetons=self.tresor[:self.etape],
+                     cartes=[c for j,c in enumerate(cartes) if actifs[(j+self.etape)%len(actifs)]==i],
+                     aide=aide if self.etape in self.indices else "", erreurs=self.erreurs,
+                     danger=self.espion is not None)
+        return m
+
+    def action(self, k, msg):
+        if k not in self.ids or msg.get("cle")!=self.cle or self.nom=="fin":
+            return
+        i = self.ids.index(k)
+        if i==self.exclu:
+            return
+        now = time.monotonic()
+        op = msg.get("op")
+        val = str(msg.get("val",""))[:80].strip()
+        if now>=self.fin:
+            self.avancer()
+        elif op=="mot" and self.nom=="mot" and i not in self.mots:
+            q = self.images[int(i==self.espion)]
+            if not val.isalpha() or len(val)>24 or verifier_reponse(val,q["reponse"],q["alias"]):
+                return "Un seul mot, sans nommer l’un des animaux."
+            self.mots[i]=val
+            if len(self.mots)==len(self.ids):
+                self.avancer()
+        elif op=="vote" and self.nom in ("vote","coffre") and self.espion is not None and self.exclu is None:
+            if val not in [str(x) for x in self.groupe if x!=i]:
+                return
+            if self.votes.get(i)==int(val):
+                return
+            self.votes[i]=int(val)
+            if self.photo and len(self.votes)==len(self.ids):
+                self.avancer()
+            elif not self.photo and list(self.votes.values()).count(int(val))>len(self.ids)//2:
+                self.exclu=int(val)
+        elif op=="chance" and self.nom=="chance" and i==self.espion and val:
+            q=self.images[0]
+            if verifier_reponse(val,q["reponse"],q["alias"]):
+                self.terminer("Bonne réponse ! L’imposteur sauve sa partie.")
+            else:
+                self.avancer()
+        elif op=="code" and self.nom=="coffre":
+            if len(val)!=4 or not val.isdigit():
+                return "Il faut quatre chiffres."
+            if now<self.cool.get(i,0):
+                return "Attends quelques secondes avant de réessayer."
+            if val!=self.salles[self.etape][3]:
+                self.cool[i]=now+10
+                self.erreurs+=1
+                self.fin-=10
+            else:
+                self.etape+=1
+                if self.etape==5:
+                    self.terminer("Coffre ouvert ! L’équipe s’échappe.")
+                else:
+                    self.cle=os.urandom(8).hex()
+        elif op=="aide" and self.nom=="coffre" and self.etape not in self.indices:
+            self.indices.add(self.etape)
+            self.fin-=30
+        else:
+            return
+        if self.nom=="coffre" and self.fin<=now:
+            self.avancer()
+        self.reveil.set()
+
+    async def jouer(self):
+        while True:
+            self.reveil.clear()
+            fini = self.nom=="fin"
+            await asyncio.gather(*(self.s.envoyer(self.s.joueurs[k], self.vue(i))
+                                   for i,k in enumerate(self.ids)))
+            if fini:
+                self.s.etat="fini"
+                return
+            if time.monotonic()>=self.fin and self.nom!="fin":
+                self.avancer()
+            elif not self.reveil.is_set():
+                try:
+                    await asyncio.wait_for(self.reveil.wait(), max(0,self.fin-time.monotonic()))
+                except asyncio.TimeoutError:
+                    if self.nom!="fin" and time.monotonic()>=self.fin:
+                        self.avancer()
+
+
+
 class Salon:
+    mission = None
     def __init__(self, code):
         self.code = code
         self.joueurs = {}          # jeton -> dict
@@ -770,6 +1002,9 @@ class Salon:
         return self.dernier_precharge
 
     async def resynchroniser(self, jeton):
+        if self.mission and self.etat=="manche":
+            self.mission.reveil.set()
+            return
         """Remet a niveau un joueur qui (re)arrive en cours de partie."""
         j = self.joueurs.get(jeton)
         if not j or not self.question:
@@ -1419,8 +1654,12 @@ class Salon:
             self.fin_montre = time.time() + TEMPS_MONTRE
         if self.mode == "defi":
             self.defi["grille"] = []
+        self.question = None
+        self.mission = Mission(self) if self.mode in MISSIONS else None
         self.etat = "manche"   # verrou synchrone anti double-lancement
-        if self.mode == "tournoi":
+        if self.mission:
+            self.boucle = asyncio.create_task(self.mission.jouer())
+        elif self.mode == "tournoi":
             self.boucle = asyncio.create_task(self.jouer_tournoi())
         elif self.mode == "bombe":
             self.boucle = asyncio.create_task(self.jouer_bombe())
@@ -1645,6 +1884,10 @@ async def websocket(ws: WebSocket):
                         salon = None
                         continue
 
+                if salon.mission and salon.etat=="manche" and jeton not in salon.mission.ids:
+                    await ws.send_text(json.dumps(dict(type="erreur",message="Mission en cours. Reviens à la prochaine partie.")))
+                    salon=None
+                    continue
                 avatar = (message.get("avatar") or "").strip()[:8]
                 if jeton in salon.joueurs:
                     # Reconnexion : on recupere le score. L'ancienne connexion
@@ -1684,6 +1927,24 @@ async def websocket(ws: WebSocket):
             if salon is None:
                 continue
 
+            if salon.joueurs[jeton]["ws"] is not ws:
+                break
+            if salon.mission and salon.etat=="manche":
+                if action=="mission":
+                    erreur=salon.mission.action(jeton,message)
+                    if erreur:
+                        await salon.envoyer(salon.joueurs[jeton],dict(type="alerte",message=erreur))
+                continue
+            if action=="retour" and salon.etat=="fini" and salon.mission:
+                salon.etat="salon"
+                salon.mission=None
+                await salon.diffuser_etat()
+                continue
+            if action=="demarrer" and salon.mode in MISSIONS:
+                minimum=MISSIONS[salon.mode]
+                if not minimum<=len(salon.actifs())<=8:
+                    await salon.envoyer(salon.joueurs[jeton],dict(type="alerte",message=f"Il faut de {minimum} à 8 joueurs connectés."))
+                    continue
             # --- reglages, reserves a l'hote ---
             if action == "reglages" and jeton == salon.hote:
                 cats = [c for c in message.get("categories", [])
@@ -1794,6 +2055,8 @@ async def websocket(ws: WebSocket):
         if salon and jeton in salon.joueurs:
             if salon.joueurs[jeton]["ws"] is ws:
                 salon.joueurs[jeton]["ws"] = None
+                if salon.mission:
+                    salon.mission.reveil.set()
                 try:
                     await salon.diffuser_etat()
                 except Exception:
