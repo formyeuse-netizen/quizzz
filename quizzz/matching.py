@@ -83,6 +83,9 @@ def meme_mot_au_pluriel(a: str, b: str) -> bool:
 
 
 def verifier_reponse(saisie: str, reponse: str, alias=None) -> bool:
+    # Le chiffre romain L tout seul disparaît avec les articles.
+    if reponse == "L" and (saisie or "").strip().upper() == "L":
+        return True
     saisie_norm = normaliser(saisie)
     if not saisie_norm:
         return False
