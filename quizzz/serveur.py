@@ -101,7 +101,7 @@ CATEGORIES = ["algerie", "football", "nba", "sport", "anime",
               "musique", "animaux", "voitures", "jeuxvideo", "logos", "drapeaux",
               "aliments", "langues", "corps", "cuisine", "espace", "races",
               "nature", "jeuxsociete", "monuments", "tableaux", "instruments",
-              "emojis", "anagrammes", "sons"]
+              "emojis", "anagrammes", "dinosaures", "stades", "pieges", "sons"]
 # "Toutes les categories" = sans les sons (il faut un casque : on les choisit exprès)
 CATEGORIES_DEFAUT = [c for c in CATEGORIES if c != "sons"]
 DIFFICULTES = ["facile", "moyen", "difficile"]
