@@ -553,12 +553,22 @@ button.rev-btn{background:#8B7CF6; color:#fff}
 .fete strong{color:#69e5bc;white-space:nowrap}
 #app:has(.fete.actif){min-width:0}
 .ana-lettres{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px auto;max-width:410px}
-.ana-lettres b{display:grid;place-items:center;width:clamp(29px,8.5vw,39px);height:1.4em;color:#24170c;background:#ffe1af;border-radius:7px;box-shadow:0 3px #cc8243;font:800 clamp(21px,6vw,28px)/1 var(--display)}
+.ana-lettres button{padding:0;margin:0;min-width:0;border:0;display:grid;place-items:center;width:clamp(29px,8.5vw,39px);height:1.4em;color:#24170c;background:#ffe1af;border-radius:7px;box-shadow:0 3px #cc8243;font:800 clamp(21px,6vw,28px)/1 var(--display)}
 .ana-aide{display:block;text-transform:none;font:500 13px/1.4 var(--corps);color:#d9c9b5;letter-spacing:0}
 .lettres-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
 #ec-mission.fete .lettres-duo button{margin:0;font-size:24px;padding:18px}
 #ec-mission.fete header{flex-wrap:wrap}
-.sources-quiz{font-size:13px;line-height:1.5;color:#c6bfb3;text-align:center;margin-top:14px}.sources-quiz summary{cursor:pointer}.sources-quiz a{color:#ffb16e}.sources-quiz p{margin:10px 0}</style></head>
+.sources-quiz{font-size:13px;line-height:1.5;color:#c6bfb3;text-align:center;margin-top:14px}.sources-quiz summary{cursor:pointer}.sources-quiz a{color:#ffb16e}.sources-quiz p{margin:10px 0}#choix-rapide:not([hidden]){display:flex;gap:8px}
+#choix-rapide select,#retablir-cats,#ana-actions button{padding:11px;border-radius:10px;font:600 15px var(--corps);margin:0;box-shadow:none}
+#choix-rapide select{color:white;background:#252420;border:1px solid #70675c;flex:1;min-width:0;font-size:16px}
+#retablir-cats,#ana-actions .effacer{width:auto;background:#302e29;color:#fff;border:1px solid #51493f}
+#etat-cats{margin:10px 0 14px;font-size:13px;line-height:1.45;color:#e5cdb6}
+#v-cats[hidden],#choix-rapide[hidden],#ana-actions[hidden],#saisie:disabled + #ana-actions{display:none}
+#ana-actions{display:flex;gap:9px;margin-top:8px}
+#ana-actions .envoyer{flex:1}
+.ana-lettres button:disabled{opacity:.28;box-shadow:none}
+.ana-lettres button{touch-action:manipulation;min-height:40px}
+</style></head>
 <body>
 <div id="reco">Connexion perdue… reconnexion en cours</div>
 <div id="app">
@@ -628,7 +638,12 @@ button.rev-btn{background:#8B7CF6; color:#fff}
     </div>
     <div id="v-solo-tete" style="display:none" class="entete-mode">🎯 Partie solo</div>
     <div class="bloc">
-      <label>Categories</label>
+      <label for="une-cat">Catégories</label>
+      <div id="choix-rapide">
+        <select id="une-cat" aria-label="Jouer avec une seule catégorie"></select>
+        <button id="retablir-cats" type="button">Par défaut</button>
+      </div>
+      <p id="etat-cats" aria-live="polite"></p>
       <div class="jetons" id="v-cats"></div>
     </div>
     <div class="bloc">
@@ -676,6 +691,11 @@ button.rev-btn{background:#8B7CF6; color:#fff}
     <div id="v-carte"></div>
     <input type="text" id="saisie" placeholder="Ta reponse" autocomplete="off"
            autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div id="ana-actions" hidden>
+      <button type="button" class="effacer" id="ana-retour" aria-label="Effacer la dernière lettre">⌫</button>
+      <button type="button" class="effacer" id="ana-reset">Effacer</button>
+      <button type="button" class="envoyer" id="ana-ok">Valider</button>
+    </div>
     <button class="discret passer" id="b-passer" style="display:none">⏭ Passer cette question</button>
     <div class="pouvoirs" id="v-pouvoirs" style="display:none"></div>
     <div id="v-elimine"></div>
@@ -1509,7 +1529,11 @@ function recevoir(m){
     $("#saisie").style.display = sansSaisie ? "none" : "";
     $("#saisie").inputMode = qtypeCourant === "nombre" ? "decimal" : "text";
     document.querySelectorAll(".duel-btn").forEach(b => b.disabled = !monTour);
-    if (monTour && qtypeCourant !== "duel" && !sansSaisie) $("#saisie").focus();
+    if (monTour && qtypeCourant !== "duel" && !sansSaisie){
+      if(m.categorie==="anagrammes" && matchMedia("(pointer: coarse)").matches){
+        $("#saisie").blur();window.scrollTo(0,0);
+      }else $("#saisie").focus();
+    }
     lancerTick();
     if (m.deja_trouve || m.deja_bloque){
       // Retour apres une coupure : on garde ce qui etait deja joue.
@@ -1524,7 +1548,8 @@ function recevoir(m){
 
   if (m.type === "rate"){
     const s = $("#saisie");
-    s.classList.add("faux"); s.select();
+    s.classList.add("faux");
+    if($("#ana-actions").hidden || document.activeElement===s)s.select();
     setTimeout(() => s.classList.remove("faux"), 320);
   }
 
@@ -1889,7 +1914,29 @@ function ligneJoueur(j, i){
     <span class="nom">${dot}${j.avatar ? `<span class="ava">${j.avatar}</span>` : ""}${j.pseudo}${coeurs}</span><span class="pts">${j.score}</span></div>`;
 }
 
+const menuCategorie=$("#une-cat");
+menuCategorie.add(new Option("Une seule catégorie…",""));
+for(const [k,t] of Object.entries(CATS).sort((a,b)=>a[0].localeCompare(b[0],"fr"))){
+  menuCategorie.add(new Option(t,k));
+}
+function choisirCategories(liste){
+  if(!jeSuisHote || !liste.length)return;
+  cats=liste;
+  dessinerJetons();
+  envoyer({type:"reglages",categories:cats,difficultes:difs});
+}
+menuCategorie.onchange=()=>{
+  if(menuCategorie.value)choisirCategories([menuCategorie.value]);
+};
+$("#retablir-cats").onclick=()=>choisirCategories(Object.keys(CATS).filter(k=>k!=="sons"));
 function dessinerJetons(){
+  const fixe=["sonore","chronologie","carte","proche"].includes(modeCourant);
+  menuCategorie.value=cats.length===1?cats[0]:"";
+  $("#choix-rapide").hidden=!jeSuisHote || fixe;
+  $("#v-cats").hidden=fixe;
+  $("#etat-cats").textContent=fixe?"Ce mode impose ses questions. Choisis Basique pour jouer avec les catégories de ton choix.":
+    (cats.length===1?"Uniquement "+CATS[cats[0]]:cats.length+" catégories sélectionnées")+
+    (jeSuisHote?" · Orange = active. Touche une catégorie pour l’ajouter ou la retirer.":"");
   $("#v-cats").innerHTML = Object.entries(CATS).map(([k,v]) =>
     `<span class="jeton ${cats.includes(k)?"on":""}" data-c="${k}">${v}</span>`).join("");
   $("#v-difs").innerHTML = Object.entries(DIFS).map(([k,v]) =>
@@ -2130,12 +2177,38 @@ document.addEventListener("click", e => {
   if (!b) return;
   envoyer({type:"reaction", emoji:b.dataset.e});
 });
-$("#saisie").addEventListener("keydown", e => {
-  if (e.key === "Enter" && e.target.value.trim()){
-    envoyer({type:"reponse", texte:e.target.value});
-    e.target.value = "";
+function suivreLettres(){
+  if($("#ana-actions").hidden)return;
+  const lettres=Array.from($("#saisie").value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+  for(const b of document.querySelectorAll(".ana-lettres button")){
+    const i=lettres.indexOf(b.textContent);
+    b.disabled=i>=0;
+    if(i>=0)lettres.splice(i,1);
   }
+}
+function soumettreSaisie(){
+  const champ=$("#saisie");
+  if(champ.disabled || !champ.value.trim())return;
+  envoyer({type:"reponse",texte:champ.value});
+  champ.value="";
+  suivreLettres();
+}
+$("#saisie").addEventListener("keydown", e => {
+  if(e.key==="Enter" && !e.isComposing){e.preventDefault();soumettreSaisie();}
 });
+$("#saisie").addEventListener("input",suivreLettres);
+$("#v-question").addEventListener("click",e=>{
+  const b=e.target.closest(".ana-lettres button"),champ=$("#saisie");
+  if(!b || b.disabled || champ.disabled || figee)return;
+  champ.value+=b.textContent;
+  b.disabled=true;
+});
+$("#ana-retour").onclick=()=>{
+  const champ=$("#saisie");
+  champ.value=champ.value.slice(0,-1);suivreLettres();
+};
+$("#ana-reset").onclick=()=>{$("#saisie").value="";suivreLettres();};
+$("#ana-ok").onclick=soumettreSaisie;
 document.addEventListener("click", e => {
   const j = e.target.closest(".jeton");
   if (!j || !jeSuisHote) return;
@@ -2198,11 +2271,13 @@ document.addEventListener("click", e => {
 function afficherQuestion(texte, categorie){
   const q = $("#v-question");
   const i = texte.indexOf(" : ");
-  if(categorie==="anagrammes" && i>0){
-    const lettres=texte.slice(i+3).replaceAll(" ","");
+  const anagramme=categorie==="anagrammes" && i>0;
+  $("#ana-actions").hidden=!anagramme;
+  if(anagramme){
+    const lettres=texte.slice(i+3).replace(/\s/g,"");
     q.innerHTML='<span class="rebus-type">'+echap(texte.slice(0,i))+'</span>'
-      +'<span class="ana-lettres" lang="fr">'+Array.from(lettres,l=>'<b>'+echap(l)+'</b>').join("")+'</span>'
-      +'<span class="ana-aide">Remets les lettres en ordre · Réponse en français ou en anglais</span>';
+      +'<span class="ana-lettres" lang="fr">'+Array.from(lettres,l=>'<button type="button">'+echap(l)+'</button>').join("")+'</span>'
+      +'<span class="ana-aide">Touche les lettres ou tape ta réponse en français ou en anglais, puis valide.</span>';
   } else if (categorie === "emojis" && i > 0){
     q.innerHTML = `<span class="rebus-type">${echap(texte.slice(0, i))} — devine !</span>`
       + `<span class="rebus">${echap(texte.slice(i + 3))}</span>`;
