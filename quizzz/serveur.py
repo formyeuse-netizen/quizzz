@@ -362,33 +362,139 @@ async def envoyer_signalement(question, raison, pseudo, derniere_saisie=""):
 MISSIONS = {"imposteur": 3, "escape": 2, "sabotage": 3}
 
 
-def duo_images():
-    familles = [
-        "lion|tigre|léopard|guépard|jaguar|panthère",
-        "dauphin|requin|baleine|orque",
-        "aigle|faucon|vautour|condor",
-        "loup|renard|chien|coyote|lycaon",
-        "éléphant|hippopotame|rhinocéros",
-        "gorille|chimpanzé|orang-outan|bonobo",
-        "lama|alpaga|dromadaire|chameau",
-        "autruche|émeu|nandou",
-        "crocodile|alligator|caïman",
-        "zèbre|cheval|âne",
-        "grenouille|crapaud|salamandre|triton",
-        "ours polaire|ours brun|panda|ours à lunettes",
-        "abeille|guêpe|frelon|bourdon",
-        "manchot|pingouin|macareux",
-    ]
+from functools import lru_cache
+from collections import deque
+
+@lru_cache(maxsize=128)
+def historique_modes_hote(jeton):
+    return {}
+
+def tirer(salon, mode, banque, nombre):
+    # Une file par hôte et par jeu. Les clés déjà jouées passent en fin de file.
+    if not hasattr(salon, "historique_modes"):
+        salon.historique_modes = historique_modes_hote(salon.hote) if salon.hote else {}
+    if mode not in salon.historique_modes:
+        file = list(banque)
+        random.shuffle(file)
+        salon.historique_modes[mode] = (deque(file), deque(maxlen=10), [0])
+    file, recents, compteur = salon.historique_modes[mode]
+    resultat, themes = [], set()
+    for _ in range(nombre):
+        if compteur[0] >= len(banque):
+            # Garder les dernières cartes en fin de paquet à la reprise.
+            fin = min(40, len(file)//2)
+            cartes = list(file)
+            debut = cartes[:-fin]
+            random.shuffle(debut)
+            file.clear()
+            file.extend(debut + cartes[-fin:])
+            compteur[0] = 0
+        # Priorité aux thèmes différents, parmi les prochaines cartes seulement.
+        choix = 0
+        for i, cle in enumerate(file):
+            if i >= min(40, len(file), len(banque)-compteur[0]): break
+            if mode == "imposteur":
+                if any(a in recents for a in cle): continue
+            elif banque[cle] in themes: continue
+            choix = i
+            break
+        file.rotate(-choix)
+        cle = file.popleft()
+        file.rotate(choix)
+        compteur[0] += 1
+        resultat.append(cle)
+        themes.add(banque[cle])
+        if mode == "imposteur": recents.extend(cle)
+    file.extend(resultat)
+    return resultat
+
+@lru_cache(maxsize=1)
+def banque_images():
+    familles = """lion|tigre|léopard|guépard|jaguar|puma|panthère des neiges
+caracal|lynx roux|serval|chat des sables|chat sauvage|ocelot|lynx
+loup|chacal|coyote|lycaon|hyène rayée|hyène tachetée|renard
+fennec|renard|chacal|tanuki|loup à crinière
+ours blanc|ours brun|ours noir|ours à lunettes|panda géant
+panda roux|raton laveur|tanuki|blaireau|ratel|glouton
+belette|hermine|fouine|putois|mangouste|suricate
+gorille|chimpanzé|orang-outan|bonobo|gibbon
+magot|patas|mandrill|nasique|babouin|ouistiti
+tarsier|ouistiti|maki catta|paresseux|koala
+éléphant d'afrique|éléphant d'asie|rhinocéros|hippopotame|buffle|girafe
+zèbre|cheval de Przewalski|âne|okapi|cheval
+lama|alpaga|vigogne|chameau de bactriane|dromadaire
+vache|yak|bison|buffle|aurochs|bœuf musqué|gnou
+mouton|chèvre|mouflon à manchettes|bouquetin|chamois|chèvre des montagnes rocheuses
+cerf|daim|chevreuil|renne|élan|chamois
+addax|koudou|bongo|oryx|saola|saïga|impala
+gazelle|springbok|impala|dik-dik|gnou|oryx
+sanglier|cochon|phacochère|tapir|hippopotame
+écureuil|marmotte|hamster|gerboise|chinchilla|cochon d'inde|lapin
+castor|loutre|capybara|ornithorynque|raton laveur
+échidné|porc-épic|hérisson|pangolin|tatou|tamanoir
+kangourou|quokka|koala|wombat|diable de tasmanie|opossum
+phoque|otarie|morse|éléphant de mer|loutre de mer
+dugong|lamantin|béluga|narval|grand dauphin|marsouin
+baleine bleue|baleine à bosse|cachalot|orque|béluga|narval
+requin blanc|requin grande gueule|requin-marteau|requin-baleine|raie manta
+anchois|sardine|hareng|maquereau|morue|bar|thon albacore
+brochet|perche|truite|saumon|esturgeon|poisson-chat|carpe koï
+poisson rouge|carpe koï|poisson-clown|hippocampe|rascasse volante
+anguille|murène|barracuda|espadon|piranha
+calmar|pieuvre|seiche|nautile|méduse
+crabe|homard|langoustine|bernard-l'ermite|limule
+oursin|étoile de mer|méduse|hippocampe|poisson-lune
+anaconda|python|cobra royal|mamba vert|vipère à cornes|serpent à sonnette
+alligator|crocodile|dragon de komodo|tortue serpentine
+tortue géante|tortue luth|tortue serpentine
+grenouille|crapaud|axolotl|salamandre|triton crêté
+gecko|caméléon|salamandre|dendrobate|triton crêté
+aigle royal|faucon pèlerin|vautour|condor|pygargue à tête blanche|harpie féroce|gypaète barbu
+hibou|chouette effraie|chouette hulotte|grand-duc d'europe|faucon pèlerin
+autruche|émeu|nandou|casoar|kiwi|outarde houbara
+flamant rose|grue|cigogne|héron|spatule|ibis rouge|marabout|messager sagittaire
+canard colvert|cygne|oie|pélican|cormoran
+mouette|goéland|albatros|fou de bassan|fou à pieds bleus|cormoran|pélican
+manchot empereur|pingouin|macareux|fou à pieds bleus
+coq|dinde|faisan|paon|grand tétras
+ara|cacatoès|perroquet gris|perruche ondulée|kakapo
+toucan|calao|quetzal|ara|oiseau de paradis|colibri
+geai|pie|corbeau|merle|étourneau|pigeon
+pinson|rouge-gorge|mésange|chardonneret|canari|moineau|rossignol|hirondelle
+huppe|pivert|martin-pêcheur|kookaburra|tisserin
+abeille|bourdon|frelon asiatique|luciole|cigale
+coccinelle|doryphore|lucane cerf-volant|scarabée rhinocéros|fourmi
+monarque|papillon machaon|libellule|criquet|mante religieuse
+tarentule|veuve noire|scorpion|mille-pattes|mante religieuse
+escargot|ver de terre|mille-pattes|fourmi
+taupe|hérisson|chauve-souris|chouette|hibou
+aigle|condor|vautour|faucon pèlerin
+perruche|canari|perroquet gris
+manchot|macareux|pingouin""".splitlines()
     with sqlite3.connect(BASE) as db:
         db.row_factory = sqlite3.Row
         photos = {r["reponse"].lower(): _ligne_vers_question(r) for r in db.execute(
             f"SELECT {COLONNES} FROM questions WHERE categorie='animaux' "
             "AND avec_image=1 AND url_image LIKE 'https%' AND type='normal'")}
-    lots = [[photos[n] for n in f.split("|") if n in photos] for f in familles]
-    return random.sample(random.choice([g for g in lots if len(g) >= 2]), 2)
+    duos = {}
+    for f in familles:
+        noms = [n for n in f.split("|") if n in photos]
+        for a in noms:
+            for b in noms:
+                if a < b and photos[a]["image"] != photos[b]["image"] and (a,b) not in {
+                    ("cheval","cheval de przewalski"),("lynx","lynx roux")}:
+                    duos[a,b] = f
+    return photos, duos
 
+def duo_images(salon):
+    photos, duos = banque_images()
+    paire = tirer(salon,"imposteur",duos,1)[0]
+    return [photos[n] for n in random.sample(paire,2)]
 
-def coffre():
+def echantillon(salon, mode, liste):
+    return tirer(salon, mode, dict.fromkeys(liste), 4)
+
+def coffre(salon):
     # Chaque ligne associe un pays, sa capitale et un monument.
     lieux = [
         ("Algérie","Alger","Mémorial du Martyr"), ("France","Paris","Tour Eiffel"),
@@ -412,19 +518,34 @@ def coffre():
         butin.append(random.choice("0123456789"))
         etapes.append((titre, consigne, melange(fiches), "".join(solution), aide))
 
-    villes = random.sample(lieux, 4)
+    villes = echantillon(salon,"lieux",lieux+[
+        ("Tunisie","Tunis","Amphithéâtre d’El Jem"),("Maroc","Rabat","Mosquée Hassan II"),
+        ("Espagne","Madrid","Sagrada Família"),("Portugal","Lisbonne","Tour de Belém"),
+        ("Mexique","Mexico","Chichén Itzá"),("Pérou","Lima","Machu Picchu"),
+        ("Royaume-Uni","Londres","Big Ben"),("Allemagne","Berlin","Porte de Brandebourg"),
+        ("Jordanie","Amman","Pétra"),("Turquie","Ankara","Mosquée bleue d’Istanbul"),
+        ("États-Unis","Washington","Statue de la Liberté"),("Cambodge","Phnom Penh","Angkor Vat"),
+        ("Émirats arabes unis","Abou Dabi","Burj Khalifa"),("Russie","Moscou","Kremlin de Moscou")])
     code = chiffres()
     ajouter("Le passeport", "Reliez chaque monument à la capitale de son pays. Lisez les chiffres dans l’ordre des escales.",
             [f"Escale {i+1} · {m}" for i, (_,_,m) in enumerate(villes)] +
             [f"{c} → {n}" for (_,c,_),n in zip(villes,code)], code,
             "Pays à visiter dans l’ordre : " + " → ".join(p for p,_,_ in villes))
     refs = melange("ABCD")
-    faits = sorted(random.sample(dates,4))
+    faits = sorted(echantillon(salon,"dates",dates+[
+        (1789,"Prise de la Bastille"),(1930,"Premier Mondial de football masculin"),
+        (1990,"Première CAN gagnée par l’Algérie"),(2019,"Deuxième CAN gagnée par l’Algérie"),
+        (2004,"Lancement de Facebook"),(2005,"Première vidéo YouTube"),
+        (1957,"Lancement de Spoutnik 1"),(1961,"Youri Gagarine dans l’espace"),
+        (1997,"Sortie américaine du Titanic de James Cameron"),(2002,"Billets en euros en circulation"),
+        (2010,"Premier Mondial de football masculin en Afrique"),(2022,"Mondial au Qatar"),
+        (1804,"Sacre de Napoléon Ier"),(1914,"Début de la Première Guerre mondiale"),
+        (1949,"Création de l’OTAN"),(1982,"Premier Mondial de football de l’Algérie")]))
     code = chiffres()
     ajouter("Les archives", "Classez les événements du plus ancien au plus récent. Chaque dossier porte un chiffre.",
             [f"{f} → fiche {a}" for (_,f),a in zip(faits,refs)] + [f"Fiche {a} = {n}" for a,n in zip(refs,code)], code,
             "Années dans l’ordre : " + " · ".join(str(a) for a,_ in faits))
-    symboles = random.sample(["Lune","Clé","Soleil","Œil","Loup","Rose","Feu","Mer"],4)
+    symboles = echantillon(salon,"symboles",["Lune","Clé","Soleil","Œil","Loup","Rose","Feu","Mer","Tour","Pont","Arc","Or","Lac","Vent","Aigle","Étoile","Croix","Anneau","Glace","Perle","Sable","Masque","Lame","Cœur"])
     code = chiffres()
     ajouter("Le circuit", "Suivez les fils depuis le départ. Notez le chiffre de chaque borne traversée.",
             ["Départ → "+symboles[0]] + [f"{a} mène à {b}" for a,b in zip(symboles,symboles[1:])] +
@@ -459,10 +580,10 @@ class Mission:
         self.photo = salon.mode == "imposteur"
         self.resultat = ""
         if self.photo:
-            self.images = duo_images()
+            self.images = duo_images(salon)
             self.phase("mot", 75)
         else:
-            self.salles, self.tresor = coffre()
+            self.salles, self.tresor = coffre(salon)
             self.phase("coffre", 900)
 
     def phase(self, nom, duree):
@@ -618,23 +739,197 @@ SUJETS = {
 }
 
 
-def sujets_fete(mode):
+SUJETS["telepathie"] += """Un truc qu’on achète à la station-service ?
+Un mot qu’on crie devant un match ?
+Une appli qu’on ouvre sans réfléchir ?
+Une garniture de crêpe ?
+Un parfum de glace ?
+Un légume qui finit dans le couscous ?
+Un gâteau de l’Aïd ?
+Une ville algérienne au bord de la mer ?
+Un pays du Maghreb ?
+Une chose à tremper dans le café ?
+Une sauce pour les frites ?
+Un objet au fond du cartable ?
+Un bruit qui empêche de dormir ?
+Un animal qui pique ?
+Un sport qui se joue avec un filet ?
+Une pièce où cacher un cadeau ?
+Un truc qui tombe en panne au pire moment ?
+Un objet qu’on trouve dans la boîte à gants ?
+Un cadeau pour la fête des mères ?
+Un fruit difficile à éplucher ?
+Une marque de baskets ?
+Un objet à gonfler ?
+Un métier où on porte un uniforme ?
+Une chose qu’on vérifie avant de sortir ?
+Un jeu de cartes ?
+Un jeu auquel on jouait dans la cour ?
+Un personnage qui porte une cape ?
+Un méchant de cinéma ?
+Une série à regarder en famille ?
+Une chanson qu’on entend aux mariages ?
+Un instrument très bruyant ?
+Un animal qui vit dans le désert ?
+Un truc qu’on fait quand le Wi-Fi coupe ?
+Une excuse pour raccrocher ?
+Un objet qu’on prête mais qu’on ne récupère jamais ?
+Un truc qui fait peur dans le noir ?
+Un aliment qui sent fort ?
+Une boisson servie avec des glaçons ?
+Une enseigne de fast-food ?
+Un club de foot espagnol ?
+Une célébrité avec une moustache ?
+Une destination de voyage de noces ?
+Un truc qu’on fait dans les bouchons ?
+Une chose à ne jamais oublier à l’aéroport ?
+Un animal qui marche lentement ?
+Un sport où on porte un casque ?
+Un objet qui roule ?
+Un truc qui colle aux doigts ?
+Une matière où on peut s’endormir ?
+Un mot qu’on apprend en anglais dès le début ?
+Une chose à faire pendant une coupure de courant ?
+Un truc qu’on commande à partager ?
+Une couleur de maillot de gardien ?
+Un objet qu’on casse souvent ?
+Une ville avec un métro ?
+Un animal qu’on dessine en deux secondes ?
+Un truc qui fond au soleil ?
+Un objet à piles ?
+Un aliment qu’on mange avec les mains ?
+Une odeur qui rappelle l’enfance ?
+Un métier qui commence très tôt ?
+Une chose qu’on collectionne ?
+Un truc qu’on laisse toujours pour demain ?
+Un cadeau dans un paquet minuscule ?
+Une chose qu’on fait devant un miroir ?
+Un animal qu’on trouve sur un logo ?
+Un objet de cuisine qui fait du bruit ?
+Un truc qu’on regarde au cinéma avant le film ?
+Un objet dans une salle d’attente ?
+Un véhicule jaune ?
+Une chose qui va toujours par deux ?
+Un truc à faire quand il neige ?
+Une marque de téléphone ?
+Un aliment qu’on garde au congélateur ?
+Un mot qui rime avec ballon ?
+Un prénom qu’on donne à un chat ?
+Un jeu vidéo de course ?
+Un objet à emporter au camping ?
+Un animal qui change de couleur ?
+Un truc qui fait éternuer ?
+Un endroit où on doit chuchoter ?
+Une chose qu’on achète au stade ?
+Un accessoire de magicien ?
+Un plat meilleur le lendemain ?""".splitlines()
+SUJETS["auteur"] += """Quel serait le titre du film sur ta vie ?
+Quelle phrase dirait ta mère pour t’imiter ?
+Tu ouvres un resto demain, quel est son nom ?
+Quel emoji résume ton réveil ?
+Quelle est la dernière chose que tu as dû réparer ?
+Quel plat pourrais-tu manger sept jours de suite ?
+Quelle règle inventerais-tu pour le groupe ?
+Quel objet de ta chambre mérite une médaille ?
+Tu deviens prof, quelle matière enseignes-tu ?
+Quel détail peut gâcher ton sandwich ?
+Quelle chanson lancerais-tu pour entrer sur un ring ?
+Quel personnage fictif choisirais-tu comme coloc ?
+Quelle corvée déléguerais-tu à un robot ?
+Quel était ton dessin animé du matin ?
+Quel mot prononçais-tu mal étant petit ?
+Quelle est ta technique pour éviter la vaisselle ?
+Que dirait ton téléphone s’il pouvait se plaindre ?
+Quel serait ton premier achat avec un million de dinars ?
+Quelle destination choisirais-tu pour un week-end gratuit ?
+Quel aliment refuses-tu même par politesse ?
+Quel est ton plus grand exploit en cuisine ?
+Quelle est ta spécialité au barbecue ?
+Tu rates ton avion, quelle en est la raison ?
+Quel métier ne tiendrais-tu pas une journée ?
+Quelle musique te fait danser malgré toi ?
+Quelle phrase répètes-tu quand tu perds ?
+Quel serait ton nom de rappeur ?
+Ton équipe perd 4-0, quel discours fais-tu à la pause ?
+Quelle invention inutile voudrais-tu breveter ?
+Quel serait ton cri de guerre ?
+Que caches-tu en premier quand des invités arrivent ?
+Quelle mode aimerais-tu faire revenir ?
+Quelle est ta commande habituelle au café ?
+Quel objet prend trop de place dans tes poches ?
+Dans quel univers de jeu vidéo passerais-tu une semaine ?
+Tu gagnes une médaille pour quelle activité du quotidien ?
+Ta voiture te donne un conseil, lequel ?
+Quelle habitude de conduite te rend fou ?
+Quelle était ta meilleure cachette enfant ?
+Quelle est la dernière chose que tu as oubliée en sortant ?
+Quel rôle aurais-tu dans un braquage de cinéma ?
+Quel serait ton point faible dans un film de survie ?
+Quelle excuse donnerais-tu pour quitter une réunion interminable ?
+Quelle est ta première réaction quand internet coupe ?
+Quel son mettrais-tu à la place de ton klaxon ?
+Tu lances une chaîne YouTube, quel est ton premier tuto ?
+Qu’est-ce qui te fait rire au mauvais moment ?
+Quel aliment mériterait sa propre fête nationale ?
+Quelle phrase écrirais-tu sur ton maillot ?
+Quel était ton goûter préféré à la récré ?
+Tu échanges ta voix avec une star, laquelle ?
+Quel geste te trahit quand tu bluffes ?
+Quel objet du salon sauverais-tu d’un déménagement express ?
+Quelle serait ta première loi en tant que maire ?
+Quel petit luxe te rend heureux ?
+Quelle ville représente le mieux ton caractère ?
+Que commanderais-tu à trois heures du matin ?
+Quelle application supprimerais-tu pendant un mois ?
+Quelle question poserais-tu à ton toi de 80 ans ?
+Quel mot de darija apprendrais-tu à un touriste ?
+Tu dois organiser une sortie pour tout le groupe, on va où ?
+Quel sport aimerais-tu commenter en direct ?
+Quelle serait ta devise de pirate ?
+Quel objet banal te rend nostalgique ?
+Quelle série mériterait une autre fin selon toi ?
+Quel métier ferais-tu dans une autre vie ?
+Quelle serait ta première phrase sur la Lune ?
+Quel animal ferait un bon patron selon toi ?
+Quel goût de chips inventerais-tu ?
+Que mets-tu dans le panier sans regarder le prix ?
+Quelle est la pire place dans une voiture selon toi ?
+Si ton frigo avait un mot de passe, quel serait son indice ?
+Quel conseil donnerais-tu à un nouveau dans ce groupe ?
+Ton réveil peut te dire une seule phrase, laquelle ?
+Quel est ton plan pour survivre à un mariage sans danser ?
+Quelle tâche te prend toujours deux fois plus de temps que prévu ?
+Quel détail remarques-tu en premier chez quelqu’un ?
+Quelle tradition lancerais-tu entre potes ?
+Quelle chanson choisirais-tu pour un karaoké en duo ?
+Quel objet rachètes-tu parce que tu oublies où tu l’as rangé ?
+Quelle est ta technique pour choisir une bonne pastèque ?
+Tu dois imiter une pub, laquelle choisis-tu ?
+Quelle nouvelle épreuve ajouterais-tu aux Jeux olympiques ?
+Quel serait le nom du groupe si tu le renommais maintenant ?
+À quoi ressemblerait ton dimanche parfait ?""".splitlines()
+
+@lru_cache(maxsize=8)
+def catalogue(filtre):
+    with sqlite3.connect(BASE) as db:
+        return {i:c for i,c,e in db.execute(
+            f"SELECT id,categorie,extra FROM questions WHERE {filtre}")
+            if filtre!="type='citez'" or len(json.loads(e or "{}").get("groupes",[]))>=6}
+
+def lot_questions(salon,mode,filtre):
+    ids=tirer(salon, "listes" if mode in ("encheres","rare") else mode, catalogue(filtre),5)
+    with sqlite3.connect(BASE) as db:
+        db.row_factory=sqlite3.Row
+        return [_ligne_vers_question(db.execute(
+            f"SELECT {COLONNES} FROM questions WHERE id=?", (i,)).fetchone()) for i in ids]
+
+def sujets_fete(mode,salon):
     if mode in SUJETS:
-        return [dict(question=q) for q in random.sample(SUJETS[mode],5)]
+        return [dict(question=q) for q in tirer(salon,mode,dict.fromkeys(SUJETS[mode]),5)]
     filtre = ("type='normal' AND categorie!='anagrammes' AND avec_image=0 AND difficulte IN ('moyen','difficile') "
               "AND length(reponse) BETWEEN 1 AND 60 AND coalesce(extra,'') NOT LIKE '%audio%'"
               if mode=="bluff" else "type='citez'")
-    with sqlite3.connect(BASE) as db:
-        db.row_factory = sqlite3.Row
-        sujets=[]
-        for r in db.execute(f"SELECT {COLONNES} FROM questions WHERE {filtre} ORDER BY random()"):
-            q=_ligne_vers_question(r)
-            if mode!="bluff" and len(q["extra"].get("groupes",[]))<6:
-                continue
-            sujets.append(q)
-            if len(sujets)==5:
-                break
-        return sujets
+    return lot_questions(salon,mode,filtre)
 
 
 class Fete(Mission):
@@ -647,7 +942,7 @@ class Fete(Mission):
         self.groupe=list(range(len(self.ids)))
         self.points=[0]*len(self.ids)
         self.reveil=asyncio.Event()
-        self.sujets=nouvelles_manches(self.mode,len(self.ids)) if self.mode in TRIO else sujets_fete(self.mode)
+        self.sujets=nouvelles_manches(self.mode,len(self.ids),salon) if self.mode in TRIO else sujets_fete(self.mode,salon)
         self.numero=-1
         self.suivante()
 
@@ -855,15 +1150,38 @@ DISTRACTEURS = {
 }
 
 
-def nouvelles_manches(mode,n):
+@lru_cache(maxsize=1)
+def banque_confiance():
+    prefixes=("Quelle est la capitale de","Quelle marque commercialise","Quel long métrage a remporté",
+              "Qui signe la mise en scène","À qui doit-on la réalisation","Quel studio a développé",
+              "Quelle série réunit","Dans quelle série lancée","À quel artiste ou groupe",
+              "Quel club a remporté la f","Quel pays partage une fro","Quelle est cette langue",
+              "Dans quel pays la monnaie","En quelle année a eu lieu")
+    cartes, themes = dict(DISTRACTEURS), dict.fromkeys(DISTRACTEURS,"classique")
+    with sqlite3.connect(BASE) as db:
+        for p in prefixes:
+            lignes=db.execute("SELECT id,reponse,alias FROM questions WHERE type='normal' "
+                "AND avec_image=0 AND question LIKE ? AND length(reponse)<=40 "
+                "AND coalesce(extra,'') NOT LIKE '%audio%'",(p+"%",)).fetchall()
+            pool={normaliser(r):r for _,r,_ in lignes}
+            for i,r,a in lignes:
+                exclus={normaliser(t) for t in [r]+json.loads(a)}
+                options=[v for k,v in pool.items() if k and k not in exclus]
+                if len(options)>=3 and i not in cartes:
+                    cartes[i]=options
+                    themes[i]=p
+    return cartes,themes
+
+def nouvelles_manches(mode,n,salon):
     with sqlite3.connect(BASE) as db:
         db.row_factory=sqlite3.Row
         if mode=="confiance":
-            ids=random.sample(list(DISTRACTEURS),5*(n//2))
+            banque,themes=banque_confiance()
+            ids=tirer(salon,mode,themes,5*(n//2))
             cartes=[]
             for ident in ids:
                 q=_ligne_vers_question(db.execute(f"SELECT {COLONNES} FROM questions WHERE id=?",(ident,)).fetchone())
-                choix=[q["reponse"]]+DISTRACTEURS[ident].split("|")
+                choix=[q["reponse"]]+(banque[ident].split("|") if ident in DISTRACTEURS else random.sample(banque[ident],3))
                 random.shuffle(choix)
                 cartes.append((q["question"],choix,choix.index(q["reponse"])))
             return [dict(question="Fais-moi confiance",cartes=cartes[i:i+n//2])
@@ -872,8 +1190,7 @@ def nouvelles_manches(mode,n):
                 "type='normal' AND categorie!='anagrammes' AND avec_image=0 "
                 "AND coalesce(extra,'') NOT LIKE '%audio%' AND length(reponse) BETWEEN 3 AND 45 "
                 "AND difficulte IN ('facile','moyen')")
-        return [_ligne_vers_question(r) for r in db.execute(
-            f"SELECT {COLONNES} FROM questions WHERE {filtre} ORDER BY random() LIMIT 5")]
+    return lot_questions(salon,mode,filtre)
 
 
 def rotations(joueurs):
