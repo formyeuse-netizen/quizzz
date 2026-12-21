@@ -568,6 +568,11 @@ button.rev-btn{background:#8B7CF6; color:#fff}
 #ana-actions .envoyer{flex:1}
 .ana-lettres button:disabled{opacity:.28;box-shadow:none}
 .ana-lettres button{touch-action:manipulation;min-height:40px}
+</style><style>#ec-mission .souvenirs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:450px;margin:10px auto}
+#ec-mission .souvenirs div{display:grid;place-content:center;text-align:center;aspect-ratio:1;border:1px solid #50483c;border-radius:14px;background:#242421;font-size:clamp(24px,8vw,42px);line-height:1.25}
+#ec-mission .souvenirs span{font:700 12px monospace;color:#ffbe70}
+#ec-mission.fete button.placee{background:#193c35;color:#84ffd8;white-space:normal;text-transform:none;border:1px solid #50cfa4}
+#ec-mission.fete button:disabled{opacity:.4}
 </style></head>
 <body>
 <div id="reco">Connexion perdue… reconnexion en cours</div>
@@ -769,6 +774,12 @@ const MODES = {
   bombe:   {t:"Bombe", e:"💣", d:"Patate chaude : réponds vite et refile la bombe. Celui qui l'a quand elle explose perd une vie."},
   contrat:{t:"Le Contrat",e:"📜",d:"2–10 joueurs · Trouve la réponse et réussis ta mission secrète pour gagner un bonus. 5 manches."},
   plafond:{t:"Ni trop, ni trop peu",e:"⚖️",d:"2–10 joueurs · Donne l’estimation la plus proche sans dépasser. 5 manches."},
+  expert:{t:"Le Faux Expert",e:"🧐",d:"3–10 joueurs · Chacun défend à voix haute une réponse imposée. Aux autres de démasquer le mensonge !"},
+  plusmoins:{t:"Plus ou Moins",e:"↕️",d:"1–10 joueurs · Dix comparaisons dans un thème parmi 20. Enchaîne les bonnes réponses pour passer de 5 à 10 puis 15 points."},
+  memoire:{t:"Mémoire de poisson",e:"🐠",d:"1–10 joueurs · Observe 16 symboles pendant 15, 12 puis 9 secondes. Trois questions par grille."},
+  ordre:{t:"Le Juste Ordre",e:"🔢",d:"1–10 joueurs · Classe quatre éléments du plus petit au plus grand. 5 thèmes sur 20, bonus de vitesse."},
+  dilemme:{t:"Le Dilemme",e:"🦂",d:"2–10 joueurs · Réponds en secret, puis coopère ou trahis. Les partenaires tournent pendant cinq manches."},
+  interdit:{t:"Le Mot interdit",e:"🤐",d:"3–10 joueurs · Décris ton mot à voix haute sans prononcer les cinq mots interdits. 500 cartes, un arbitre tournant."},
   confiance:{t:"Fais-moi confiance",e:"🎧",d:"2–10 joueurs · L’un lit la question, les autres les choix. Parlez-vous ! Équipes tournantes, scores individuels. 5 manches."},
   bluff:{t:"Le Bluff",e:"🤥",d:"3–10 joueurs · Invente une réponse et piège les autres. 5 manches."},
   encheres:{t:"Les Enchères",e:"🔨",d:"2–10 joueurs · Annonce combien de réponses tu peux citer en 30 s. 5 manches."},
@@ -803,7 +814,7 @@ const PARAMS_MODE = {
   carte:["duree","objectif","manches_max"],
   montre:[],
 };
-const MODES_SOLO = ["basique","blitz","survie","quittedouble","sonore","chronologie","proche","carte","montre"];
+const MODES_SOLO = ["plusmoins","memoire","ordre","basique","blitz","survie","quittedouble","sonore","chronologie","proche","carte","montre"];
 const AVATARS = ["🦊","🐼","🐯","🦁","🐸","🐵","🐙","🦄","🐺","🐲","🦉","🐧",
   "👽","🤖","🥷","🧙","🧛","🤠","😎","🤡","👻","💀","🎃","🍉"];
 const REACTIONS = ["😂","🔥","😱","👏","🤯","😭"];
@@ -1128,7 +1139,7 @@ function afficherFete(m){
     add("button",action,f).type="submit";
     f.onsubmit=e=>{
       e.preventDefault();send(op,x.value);
-      if(m.phase==="defi"){x.value="";x.focus()}
+      if(m.phase==="defi" || m.phase==="interdit"){x.value="";x.focus()}
     };
     if(focus)x.focus({preventScroll:true});
   }
@@ -1153,6 +1164,100 @@ function afficherFete(m){
     return;
   }
   add("h2",m.question);
+  const jouer=v=>send("jouer",String(v));
+  const choix=options=>{
+    if(m.envoye)add("article","Réponse enregistrée · "+m.nb+" / "+m.noms.length);
+    else options.forEach((x,i)=>btn(x,()=>jouer(i),true));
+  };
+  if(m.phase==="expert"){
+    if(m.chef===m.moi){
+      add("small","CONFIDENTIEL · À TOI DE PARLER");
+      info("La vraie réponse est "+m.vrai+".");
+      add("article",(m.vrai===m.defense?"Dis la vérité":"Bluffe")+" · Défends « "+m.defense+" »");
+      info("Présente cette réponse comme vraie et justifie-la. +5 points par joueur trompé.");
+      info(m.nb+" vote(s) sur "+(m.noms.length-1));
+    }else{
+      add("article",m.noms[m.chef]+" prend la parole");
+      info("Écoute sa réponse avant de voter. +10 points si tu vois juste.");
+      if(m.envoye)info("Vote secret enregistré.");
+      else choix(["Dit la vérité","Bluffe"]);
+    }
+    return;
+  }
+  if(m.phase==="plusmoins"){
+    add("article",m.ref);
+    info("Pour « "+m.cible+" », la valeur est-elle plus grande ou plus petite ?");
+    add("small","BONNE RÉPONSE · +"+Math.min(15,(m.serie+1)*5)+" PTS");
+    choix(["↓ Moins","↑ Plus"]);
+    return;
+  }
+  if(m.phase==="observer"){
+    info("Retiens les symboles, leurs positions, leurs voisins et les familles qui reviennent.");
+    const grid=add("div","");grid.className="souvenirs";
+    m.grille.forEach((v,i)=>{
+      const c=add("div",v,grid);
+      add("span","ABCD"[Math.floor(i/4)]+(i%4+1),c);
+    });
+    return;
+  }
+  if(m.phase==="souvenir"){
+    add("small","QUESTION "+m.etape+" / 3 · +5 PTS");
+    choix(m.options);
+    return;
+  }
+  if(m.phase==="ordre"){
+    if(m.envoye){info("Ordre enregistré · "+m.nb+" / "+m.noms.length);return;}
+    info("Touche les éléments du plus petit au plus grand, ou du plus ancien au plus récent. Retouche un élément pour le retirer.");
+    const zone=add("div",""), ordre=same?JSON.parse(z.dataset.tri||"[]"):[];
+    function dessiner(){
+      z.dataset.tri=JSON.stringify(ordre);
+      zone.replaceChildren();
+      m.options.forEach((v,i)=>{
+        const p=ordre.indexOf(i),b=add("button",(p<0?"○":(p+1)+".")+"  "+v,zone);
+        b.className=p<0?"alt":"placee";
+        b.onclick=()=>{if(p<0)ordre.push(i);else ordre.splice(p,1);dessiner()};
+      });
+      const ok=add("button","Valider mon ordre",zone);
+      ok.disabled=ordre.length!==4;
+      ok.onclick=()=>jouer(ordre.join(""));
+    }
+    dessiner();
+    info("+3 par position correcte. Ordre parfait en moins de 5 s, +5 bonus puis un point de moins toutes les 5 s.");
+    return;
+  }
+  if(m.mode==="dilemme"){
+    add("article","Avec "+m.equipe.filter(i=>i!==m.moi).map(i=>m.noms[i]).join(" et "));
+    if(m.phase==="duelprive"){
+      info("Réponds en secret. Seuls deux partenaires ayant trouvé peuvent marquer ensemble.");
+      choix(m.options);
+    }else{
+      info("Deux bonnes réponses requises par duo. Coopération mutuelle +10 chacun. Trahison solitaire +20 pour le traître. Deux trahisons, zéro.");
+      if(m.equipe.length===3)info("Trio · ton choix vaut pour tes deux partenaires. Chaque duel rapporte la moitié des points.");
+      choix(["Coopérer","Trahir"]);
+    }
+    return;
+  }
+  if(m.mode==="interdit"){
+    const arbitre=m.moi===m.juge;
+    if(m.mot){
+      add("small",arbitre?"ARBITRE · SURVEILLE LES INDICES":"À TOI DE FAIRE DEVINER");
+      add("article",m.mot[0].split("/")[0]);
+      info("Interdit de dire le mot, ses traductions ou ces cinq indices");
+      add("article","🚫 "+m.mot.slice(1).join(" · "));
+    }else info(m.noms[m.chef]+" décrit le mot. "+m.noms[m.juge]+" arbitre.");
+    if(m.phase==="arbitrage"){
+      info(m.noms[m.gagnant]+" a trouvé ! Validation automatique à la fin du chrono.");
+      if(arbitre)btn("Valider",()=>send("ok"));
+    }else if(!m.mot){
+      info("Premier à trouver et meneur +10 chacun. Essais illimités.");
+      if(m.essai)info("Essaie encore · "+m.essai);
+      form("Ta proposition","Deviner");
+    }
+    if(arbitre)btn("Signaler une faute et annuler la manche",()=>send("faute"),true);
+    return;
+  }
+
+
   if(m.phase==="contrat"){
     add("small","TON CONTRAT SECRET · +5 PTS");
     add("article",m.secret);
@@ -1947,7 +2052,7 @@ function dessinerParams(){
   const libs = {duree:"Chrono",
     objectif: modeCourant === "coop" ? "Objectif commun" : "Score cible",
     manches_max:"Nb de manches"};
-  const special = ["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance"].includes(modeCourant);
+  const special = ["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance","expert","plusmoins","memoire","ordre","dilemme","interdit"].includes(modeCourant);
   for(const id of ["v-cats","v-difs","v-params"]) $("#"+id).closest(".bloc").hidden=special;
   if(special) return;
   const keys = PARAMS_MODE[modeCourant] || Object.keys(libs);
@@ -1987,7 +2092,7 @@ function dessinerModes(){
 }
 
 function descrFin(){
-  if(["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance"].includes(modeCourant)) return MODES[modeCourant].d;
+  if(["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance","expert","plusmoins","memoire","ordre","dilemme","interdit"].includes(modeCourant)) return MODES[modeCourant].d;
   if (modeCourant === "survie") return "Dernier joueur en vie gagne (3 vies chacun).";
   if (modeCourant === "montre") return "60 secondes chrono : un maximum de bonnes réponses. Passe celles que tu ne sais pas !";
   if (modeCourant === "sonore") return "Monte le son 🔊 " + (regl.manches_max ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);
@@ -2642,3 +2747,4 @@ dessinerJetons();
 </script>
 </body>
 </html>
+
