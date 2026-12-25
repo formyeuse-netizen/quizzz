@@ -919,8 +919,65 @@ def catalogue(filtre):
             f"SELECT id,categorie,extra FROM questions WHERE {filtre}")
             if filtre!="type='citez'" or len(json.loads(e or "{}").get("groupes",[]))>=6}
 
+PERSONNALISABLES={"rare","encheres","bluff","plafond","contrat","confiance","dilemme","ordre","auteur","telepathie"}
+LIBRES={"repas":"À table","loisirs":"Sport et loisirs","voyage":"Voyages","bestioles":"Animaux","vie":"Vie quotidienne","imagination":"Imagination"}
+def sujet_theme(q):
+    v=normaliser(q)
+    for k,termes in [
+        ("repas","plat repas pizza boisson fruit crepe gateau cuisine manger sauce glace cafe aliment chips pastèque sandwich barbecue manger resto legume frigo commande gouter"),
+        ("loisirs","match sport foot chanson jeu serie film musique video club concert jouer equipe karaoke maillot musique stade dessin"),
+        ("voyage","voyage pays ville vacances avion plage camping aeroport maghreb ile destination"),
+        ("bestioles","animal chat chien insecte"),
+        ("imagination","serait serais deviens invent pouvoir invisible invisibilite pirate robot lune million sauver imaginer")]:
+        if any(t in v.split() for t in normaliser(termes).split()):return k
+    return "vie"
+
+@lru_cache(None)
+def themes_mode(mode):
+    if mode in SUJETS:return {q:sujet_theme(q) for q in SUJETS[mode]}
+    if mode=="ordre":return {t:t for t in ECHELLES}
+    if mode in ("confiance","dilemme","expert"):
+        bonus={"éléments":"physique","capitales":"geographie","réalisateurs":"film","wilayas":"algerie","buteurs":"football","algérie":"algerie","musique":"musique"}
+        with sqlite3.connect(BASE) as db:
+            cats=dict(db.execute("select id,categorie from questions"))
+        return {i:cats[i] if i>0 else bonus[CARTES_BONUS[i][2]] for i in banque_confiance()[1]}
+    return catalogue(filtre_mode(mode))
+
+@lru_cache(None)
+def disponibles(mode):
+    from collections import Counter
+    return dict(Counter(themes_mode(mode).values()))
+
+def config_mode(s):
+    if s.mode not in PERSONNALISABLES:return None
+    counts=disponibles(s.mode)
+    return dict(actifs=len(s.actifs()),nb=s.tours_fete,choix=s.filtres_fete.get(s.mode,list(counts)),counts=counts,
+        noms={t:ECHELLES[t][0] for t in counts} if s.mode=="ordre" else LIBRES)
+
+def lot_filtre(s,mode,cle,banque,n):
+    filtre=s.filtres_fete.get(mode)
+    if filtre:
+        cats=themes_mode(mode)
+        banque={i:v for i,v in banque.items() if cats[i] in filtre}
+        cle=(cle,tuple(sorted(filtre)))
+    resultat=[]
+    while len(resultat)<n:
+        resultat.extend(tirer(s,cle,banque,min(n-len(resultat),len(banque))))
+    return resultat
+
+
+def filtre_mode(mode):
+    if mode in ("contrat","plafond"):
+        return ("type='nombre'" if mode=="plafond" else
+                "type='normal' AND categorie!='anagrammes' AND avec_image=0 "
+                "AND coalesce(extra,'') NOT LIKE '%audio%' AND length(reponse) BETWEEN 3 AND 45 "
+                "AND difficulte IN ('facile','moyen')")
+    return ("type='normal' AND categorie!='anagrammes' AND avec_image=0 AND difficulte IN ('moyen','difficile') "
+              "AND length(reponse) BETWEEN 1 AND 60 AND coalesce(extra,'') NOT LIKE '%audio%'"
+              if mode=="bluff" else "type='citez'")
+
 def lot_questions(salon,mode,filtre):
-    ids=tirer(salon, "listes" if mode in ("encheres","rare") else mode, catalogue(filtre),5)
+    ids=lot_filtre(salon,mode, "listes" if mode in ("encheres","rare") else mode, catalogue(filtre),salon.tours_fete)
     with sqlite3.connect(BASE) as db:
         db.row_factory=sqlite3.Row
         return [_ligne_vers_question(db.execute(
@@ -928,10 +985,8 @@ def lot_questions(salon,mode,filtre):
 
 def sujets_fete(mode,salon):
     if mode in SUJETS:
-        return [dict(question=q) for q in tirer(salon,mode,dict.fromkeys(SUJETS[mode]),5)]
-    filtre = ("type='normal' AND categorie!='anagrammes' AND avec_image=0 AND difficulte IN ('moyen','difficile') "
-              "AND length(reponse) BETWEEN 1 AND 60 AND coalesce(extra,'') NOT LIKE '%audio%'"
-              if mode=="bluff" else "type='citez'")
+        return [dict(question=q) for q in lot_filtre(salon,mode,mode,themes_mode(mode),salon.tours_fete)]
+    filtre=filtre_mode(mode)
     return lot_questions(salon,mode,filtre)
 
 
@@ -1187,7 +1242,7 @@ def nouvelles_manches(mode,n,salon):
         db.row_factory=sqlite3.Row
         if mode=="confiance":
             banque,themes=banque_confiance()
-            ids=tirer(salon,"quiz_partage",themes,5*(n//2))
+            ids=lot_filtre(salon,mode,"quiz_partage",themes,salon.tours_fete*(n//2))
             cartes=[]
             for ident in ids:
                 if ident in CARTES_BONUS:
@@ -1200,14 +1255,11 @@ def nouvelles_manches(mode,n,salon):
                 cartes.append((q["question"],choix,choix.index(q["reponse"])))
             return [dict(question="Fais-moi confiance",cartes=cartes[i:i+n//2])
                     for i in range(0,len(cartes),n//2)]
-        filtre=("type='nombre'" if mode=="plafond" else
-                "type='normal' AND categorie!='anagrammes' AND avec_image=0 "
-                "AND coalesce(extra,'') NOT LIKE '%audio%' AND length(reponse) BETWEEN 3 AND 45 "
-                "AND difficulte IN ('facile','moyen')")
+        filtre=filtre_mode(mode)
     return lot_questions(salon,mode,filtre)
 
 
-def rotations(joueurs):
+def rotations(joueurs,nombre=5):
     # Alterner les partenaires et répartir les rôles, y compris le troisième poste.
     from itertools import combinations
     from collections import Counter
@@ -1227,7 +1279,7 @@ def rotations(joueurs):
                 sum(trios[i] for g in gs if len(g)==3 for i in g),
                 sum(lectures[g[0]] for g in gs))
     tours=[]
-    for _ in range(5):
+    for _ in range(nombre):
         gs=min((candidat() for _ in range(120)),key=cout)
         for g in gs:
             rencontres.update(paires(g))
@@ -1255,7 +1307,7 @@ class Defis(Fete):
             self.bons=[]
         elif self.mode=="confiance":
             if not self.numero:
-                self.rotations=rotations(self.groupe)
+                self.rotations=rotations(self.groupe,len(self.sujets))
             self.equipes=self.rotations[self.numero]
         self.phase(self.mode,35 if self.mode=="confiance" else 25)
 
@@ -1892,7 +1944,7 @@ def cartes_six(salon,mode,n):
         banque,themes=banque_confiance()
         with sqlite3.connect(BASE) as db:
             cartes=[]
-            for ident in tirer(salon,"quiz_partage",themes,n if mode=="expert" else 5):
+            for ident in lot_filtre(salon,mode,"quiz_partage",themes,n if mode=="expert" else salon.tours_fete):
                 if ident in CARTES_BONUS:
                     q,r,_=CARTES_BONUS[ident]
                 else:
@@ -1913,7 +1965,7 @@ def cartes_six(salon,mode,n):
         return [dict(question=ECHELLES[t][0],ref=legende(t,a),cible=b[0],
                      solution=int(b[1]>a[1]),detail=legende(t,b)) for a,b in zip(items,items[1:])]
     cartes=[]
-    for t in tirer(salon,"themes",dict.fromkeys(ECHELLES),5):
+    for t in lot_filtre(salon,mode,"themes",dict.fromkeys(ECHELLES),salon.tours_fete):
         items=comparables(salon,mode,t,4)
         tri=sorted(range(4),key=lambda j:items[j][1])
         cartes.append(dict(question=ECHELLES[t][0],options=[x[0] for x in items],
@@ -1929,7 +1981,7 @@ class Nouveaux(Fete):
         if not self.numero:
             self.ordre=random.sample(self.groupe,len(self.groupe))
             self.series=[0]*len(self.ids)
-            if self.mode=="dilemme": self.tours=rotations(self.groupe)
+            if self.mode=="dilemme": self.tours=rotations(self.groupe,len(self.sujets))
         self.chef=self.ordre[self.numero%len(self.ids)]
         self.juge=self.ordre[(self.numero+1)%len(self.ids)]
         if self.mode=="memoire":
@@ -2105,6 +2157,8 @@ class Salon:
         self.code = code
         self.joueurs = {}          # jeton -> dict
         self.hote = None
+        self.tours_fete=5
+        self.filtres_fete={}
         self.categories = list(CATEGORIES_DEFAUT)
         self.difficultes = list(DIFFICULTES)
         self.duree = DUREE_MANCHE       # chrono par question (reglable par l'hote)
@@ -2272,7 +2326,7 @@ class Salon:
             "code": self.code,
             "etat": self.etat,
             "joueurs": self.liste_joueurs(),
-            "categories": self.categories,
+            "configFete": config_mode(self), "categories": self.categories,
             "difficultes": self.difficultes,
             "objectif": self.objectif,
             "duree": self.duree,
@@ -3457,7 +3511,17 @@ async def websocket(ws: WebSocket):
                     await salon.envoyer(salon.joueurs[jeton],dict(type="alerte",message=f"Il faut de {minimum} à {maximum} joueurs connectés."))
                     continue
             # --- reglages, reserves a l'hote ---
-            if action == "reglages" and jeton == salon.hote:
+            if action=="optionsFete" and jeton==salon.hote and salon.mode in PERSONNALISABLES and salon.etat in ("salon","fini") and message.get("mode")==salon.mode:
+                nb=message.get("nb")
+                if type(nb)==int: salon.tours_fete=max(5,min(50,nb))
+                selection=message.get("choix")
+                valid=disponibles(salon.mode)
+                if isinstance(selection,list):
+                    choix=[k for k in valid if k in selection]
+                    if len(choix)==len(valid):salon.filtres_fete.pop(salon.mode,None)
+                    elif choix:salon.filtres_fete[salon.mode]=choix
+                await salon.diffuser_etat()
+            elif action == "reglages" and jeton == salon.hote:
                 cats = [c for c in message.get("categories", [])
                         if c in CATEGORIES]
                 difs = [d for d in message.get("difficultes", [])

@@ -660,6 +660,7 @@ button.rev-btn{background:#8B7CF6; color:#fff}
       <div class="modes" id="v-modes"></div>
       <div id="v-equipe-choix" style="display:none; margin-top:12px"></div>
     </div>
+    <div class="bloc" hidden id="prefs-fete"></div>
     <div class="bloc">
       <label>Reglages de la partie</label>
       <div id="v-params"></div>
@@ -772,20 +773,20 @@ const MODES = {
   chacun:  {t:"Chacun son tour", e:"🎤", d:"Un joueur répond à la fois, à tour de rôle."},
   tournoi: {t:"Tournoi", e:"🏆", d:"Duels 1v1 à élimination directe jusqu'au champion."},
   bombe:   {t:"Bombe", e:"💣", d:"Patate chaude : réponds vite et refile la bombe. Celui qui l'a quand elle explose perd une vie."},
-  contrat:{t:"Le Contrat",e:"📜",d:"2–10 joueurs · Trouve la réponse et réussis ta mission secrète pour gagner un bonus. 5 manches."},
-  plafond:{t:"Ni trop, ni trop peu",e:"⚖️",d:"2–10 joueurs · Donne l’estimation la plus proche sans dépasser. 5 manches."},
+  contrat:{t:"Le Contrat",e:"📜",d:"2–10 joueurs · Trouve la réponse et réussis ta mission secrète pour gagner un bonus."},
+  plafond:{t:"Ni trop, ni trop peu",e:"⚖️",d:"2–10 joueurs · Donne l’estimation la plus proche sans dépasser."},
   expert:{t:"Le Faux Expert",e:"🧐",d:"3–10 joueurs · Chacun défend à voix haute une réponse imposée. Aux autres de démasquer le mensonge !"},
   plusmoins:{t:"Plus ou Moins",e:"↕️",d:"1–10 joueurs · Dix comparaisons dans un thème parmi 20. Enchaîne les bonnes réponses pour passer de 5 à 10 puis 15 points."},
   memoire:{t:"Mémoire de poisson",e:"🐠",d:"1–10 joueurs · Observe 16 symboles pendant 15, 12 puis 9 secondes. Trois questions par grille."},
-  ordre:{t:"Le Juste Ordre",e:"🔢",d:"1–10 joueurs · Classe quatre éléments du plus petit au plus grand. 5 thèmes sur 20, bonus de vitesse."},
-  dilemme:{t:"Le Dilemme",e:"🦂",d:"2–10 joueurs · Réponds en secret, puis coopère ou trahis. Les partenaires tournent pendant cinq manches."},
+  ordre:{t:"Le Juste Ordre",e:"🔢",d:"1–10 joueurs · Classe quatre éléments du plus petit au plus grand. 20 thèmes disponibles, bonus de vitesse."},
+  dilemme:{t:"Le Dilemme",e:"🦂",d:"2–10 joueurs · Réponds en secret, puis coopère ou trahis. Les partenaires tournent à chaque manche."},
   interdit:{t:"Le Mot interdit",e:"🤐",d:"3–10 joueurs · Décris ton mot à voix haute sans prononcer les cinq mots interdits. 500 cartes, un arbitre tournant."},
-  confiance:{t:"Fais-moi confiance",e:"🎧",d:"2–10 joueurs · L’un lit la question, les autres les choix. Parlez-vous ! Équipes tournantes, scores individuels. 5 manches."},
-  bluff:{t:"Le Bluff",e:"🤥",d:"3–10 joueurs · Invente une réponse et piège les autres. 5 manches."},
-  encheres:{t:"Les Enchères",e:"🔨",d:"2–10 joueurs · Annonce combien de réponses tu peux citer en 30 s. 5 manches."},
-  telepathie:{t:"Télépathie",e:"🧠",d:"2–10 joueurs · Écris la même réponse que tes amis. 5 manches."},
-  rare:{t:"La réponse rare",e:"💎",d:"2–10 joueurs · Trouve une bonne réponse que personne d’autre ne donne. 5 manches."},
-  auteur:{t:"Qui a répondu ça ?",e:"💬",d:"3–10 joueurs · Retrouve l’auteur de chaque réponse anonyme. 5 manches."},
+  confiance:{t:"Fais-moi confiance",e:"🎧",d:"2–10 joueurs · L’un lit la question, les autres les choix. Parlez-vous ! Équipes tournantes, scores individuels."},
+  bluff:{t:"Le Bluff",e:"🤥",d:"3–10 joueurs · Invente une réponse et piège les autres."},
+  encheres:{t:"Les Enchères",e:"🔨",d:"2–10 joueurs · Annonce combien de réponses tu peux citer en 30 s."},
+  telepathie:{t:"Télépathie",e:"🧠",d:"2–10 joueurs · Écris la même réponse que tes amis."},
+  rare:{t:"La réponse rare",e:"💎",d:"2–10 joueurs · Trouve une bonne réponse que personne d’autre ne donne."},
+  auteur:{t:"Qui a répondu ça ?",e:"💬",d:"3–10 joueurs · Retrouve l’auteur de chaque réponse anonyme."},
   imposteur:{t:"L’Imposteur", e:"🎭", d:"3–8 joueurs · Deux photos d’animaux, un intrus. Donnez un mot et votez !"},
   escape:{t:"Escape Quiz", e:"🔐", d:"2–8 joueurs · Ouvrez cinq serrures ensemble en 15 minutes."},
   sabotage:{t:"Escape infiltré", e:"🕵️", d:"3–8 joueurs · Même coffre, mais un traître veut vous faire perdre."},
@@ -1530,7 +1531,7 @@ function recevoir(m){
     retenirAvatars(m.joueurs);
     const moi = m.joueurs.find(j => j.pseudo === monPseudo);
     jeSuisHote = moi ? moi.hote : false;
-    cats = m.categories; difs = m.difficultes;
+    configFete=m.configFete; cats = m.categories; difs = m.difficultes;
     if (m.duree) regl.duree = m.duree;
     if (m.objectif) regl.objectif = m.objectif;
     if (typeof m.manches_max === "number") regl.manches_max = m.manches_max;
@@ -2048,7 +2049,50 @@ function dessinerJetons(){
     `<span class="jeton ${difs.includes(k)?"on":""}" data-d="${k}">${v}</span>`).join("");
 }
 
+let configFete=null;
+function prefsFete(){
+ const box=$("#prefs-fete"),cfg=configFete;
+ box.hidden=!cfg;
+ if(!cfg)return;
+ const {nb,choix,counts,noms}=cfg, keys=Object.keys(counts);
+ const label=k=>noms[k]||CATS[k]||k;
+ keys.sort((a,b)=>label(a).localeCompare(label(b),"fr"));
+ const count=choix.reduce((n,k)=>n+counts[k],0);
+ const ordre=modeCourant==="ordre";
+ box.innerHTML='<label>Nombre de manches</label><div class="param"><span>Manches</span><div class="ctrl"></div></div><label style="margin-top:18px">Catégories</label>';
+ function send(change){envoyer({type:"optionsFete",mode:modeCourant,...change})}
+ function select(parent,title,options,value,fn){
+  const s=document.createElement("select");
+  s.setAttribute("aria-label",title);
+  s.style.cssText="color:white;background:#252420;border:1px solid #70675c;border-radius:10px;padding:10px;font-size:16px;max-width:100%;min-width:0";
+  for(const [k,v] of options)s.add(new Option(v,k));
+  s.value=value;s.onchange=()=>fn(s.value);parent.append(s);
+ }
+ const ctrl=box.querySelector(".ctrl");
+ if(jeSuisHote)select(ctrl,"Nombre de manches",Array.from({length:46},(_,i)=>[i+5,i+5]),nb,v=>send({nb:Number(v)}));
+ else ctrl.textContent=nb;
+ if(jeSuisHote){
+  select(box,"Choix rapide",[["","Une seule catégorie…"],["*","Toutes les catégories"],...keys.map(k=>[k,label(k)])],choix.length===1?choix[0]:"",v=>{if(v)send({choix:v==="*"?keys:[v]})});
+ }
+ const status=document.createElement("p");
+ status.style.cssText="font-size:14px;color:#cec8bd;margin:12px 0;line-height:1.5";
+ status.textContent=choix.length+" / "+keys.length+" catégories · "+(ordre?"4 éléments par manche":count+" sujet"+(count>1?"s":"")+" disponible"+(count>1?"s":""));
+ const besoin=nb*(modeCourant==="confiance"?Math.max(1,Math.floor(configFete.actifs/2)):1);
+ if(!ordre && count<besoin)status.textContent+=" · Après épuisement, certains sujets reviendront.";
+ box.append(status);
+ const list=document.createElement("div");list.onclick=e=>e.stopPropagation();list.className="jetons";box.append(list);
+ for(const k of keys){
+  const active=choix.includes(k),b=document.createElement("button");
+  b.className="jeton"+(active?" on":"");b.textContent=label(k);
+  b.style.cssText="width:auto;margin:0;box-shadow:none;text-transform:none;white-space:normal";
+  b.setAttribute("aria-pressed",active);b.disabled=!jeSuisHote||(active&&choix.length===1);
+  b.onclick=()=>send({choix:active?choix.filter(v=>v!==k):[...choix,k]});
+  list.append(b);
+ }
+}
+
 function dessinerParams(){
+  prefsFete();
   const libs = {duree:"Chrono",
     objectif: modeCourant === "coop" ? "Objectif commun" : "Score cible",
     manches_max:"Nb de manches"};
