@@ -1432,7 +1432,7 @@ Café/coffee|boire|matin|tasse|noir|expresso
 Hamburger/burger|pain|viande|McDonald’s|frites|steak
 Glace/ice cream|froid|cornet|été|vanille|fondre
 Pastèque/watermelon|été|rouge|vert|pépin|fruit
-Téléphone/phone/smartphone|appeler|écran|portable|message|numéro
+Téléphone/phone/smartphone/telephone|appeler|écran|portable|message|numéro
 Internet|réseau|Wi-Fi|connexion|web|Google
 YouTube|vidéo|abonné|chaîne|rouge|regarder
 Instagram|photo|story|réseau|social|abonné
@@ -1444,8 +1444,8 @@ Minecraft|cube|bloc|jeu|construction|pioche
 Échecs/chess|roi|reine|pion|plateau|mat
 Basket-ball/basket/basketball|panier|NBA|ballon|Jordan|dunk
 Tennis|raquette|balle|filet|Nadal|court
-Piscine/pool|eau|nager|plonger|chlore|été
-Avion/plane/airplane|voler|ciel|pilote|aile|aéroport
+Piscine/pool/swimming pool|eau|nager|plonger|chlore|été
+Avion/plane/airplane/aeroplane|voler|ciel|pilote|aile|aéroport
 Train|rail|gare|wagon|voyage|locomotive
 Taxi|voiture|chauffeur|jaune|course|transport
 Vélo/bicyclette/bike/bicycle|roue|pédale|guidon|selle|cycliste
@@ -1453,12 +1453,12 @@ Ascenseur/elevator/lift|étage|monter|descendre|bouton|escalier
 Parapluie/umbrella|pluie|eau|mouillé|ouvrir|abriter
 Miroir/mirror|reflet|voir|glace|regarder|salle de bain
 Réveil/alarm clock|matin|sonner|dormir|heure|alarme
-Frigo/réfrigérateur/fridge|froid|cuisine|aliment|congélateur|porte
+Frigo/réfrigérateur/fridge/refrigerator|froid|cuisine|aliment|congélateur|porte
 Oreiller/pillow|lit|tête|dormir|nuit|coussin
 Clé/key|porte|serrure|ouvrir|fermer|maison
 Lunettes/glasses|yeux|voir|soleil|verre|vue
 Dentiste/dentist|dent|carie|bouche|douleur|médecin
-Pompier/firefighter|feu|camion|rouge|incendie|échelle
+Pompier/firefighter/fireman|feu|camion|rouge|incendie|échelle
 Astronaute/astronaut|espace|Lune|fusée|NASA|combinaison
 Pyramide/pyramid|Égypte|pharaon|triangle|Gizeh|tombeau
 Tour Eiffel/Eiffel Tower|Paris|France|fer|monument|Gustave
@@ -1490,8 +1490,8 @@ Sanglier/boar|cochon|forêt|défense|animal|sauvage
 Paresseux/sloth|lent|arbre|dormir|animal|sauvage
 Hérisson/hedgehog|piquant|boule|jardin|animal|sauvage
 Écureuil/squirrel|noisette|arbre|queue|animal|sauvage
-Chameau/camel|bosses|désert|Sahara|animal|sauvage
-Dromadaire|bosse|désert|caravane|animal|sauvage
+Chameau/camel/bactrian camel|bosses|désert|Sahara|animal|sauvage
+Dromadaire/dromedary/arabian camel|bosse|désert|caravane|animal|sauvage
 Chat/cat|miauler|moustaches|souris|animal|maison
 Chien/dog|aboyer|laisse|os|animal|maison
 Lapin/rabbit|carotte|oreilles|sauter|animal|maison
@@ -1499,7 +1499,7 @@ Hamster|roue|cage|graines|animal|maison
 Perroquet/parrot|parler|oiseau|répéter|animal|maison
 Canari/canary|jaune|cage|chanter|animal|maison
 Poisson rouge/goldfish|aquarium|eau|bocal|animal|maison
-Tortue/turtle|carapace|lent|mer|animal|maison
+Tortue/turtle/tortoise|carapace|lent|mer|animal|maison
 Cheval/horse|selle|galop|cavalier|animal|maison
 Âne/donkey|oreilles|têtu|cheval|animal|maison
 Vache/cow|lait|meugler|pré|animal|maison
@@ -1575,7 +1575,7 @@ Betterave/beetroot|rouge|salade|tache|cuisine|légume
 Pain/bread|baguette|farine|boulanger|cuisine|manger
 Beurre/butter|lait|tartine|fondre|cuisine|manger
 Fromage/cheese|lait|souris|fondre|cuisine|manger
-Yaourt/yogurt|lait|pot|cuillère|cuisine|manger
+Yaourt/yogurt/yoghurt|lait|pot|cuillère|cuisine|manger
 Œuf/oeuf/egg|poule|jaune|omelette|cuisine|manger
 Riz/rice|blanc|grains|Asie|cuisine|manger
 Pâtes/pasta|Italie|spaghetti|sauce|cuisine|manger
@@ -1630,14 +1630,14 @@ Baklava/baklawa|miel|amandes|feuilleté|sucre|dessert
 Makrout|dattes|semoule|miel|sucre|dessert
 Zlabia|Ramadan|orange|miel|sucre|dessert
 Kalb el louz|Ramadan|amande|semoule|sucre|dessert
-Beignet/donut|huile|trou|friture|sucre|dessert
+Beignet/donut/doughnut|huile|trou|friture|sucre|dessert
 Cheesecake|fromage|biscuit|crème|sucre|dessert
 Eau/water|soif|transparente|bouteille|boire|liquide
 Lait/milk|vache|blanc|calcium|boire|liquide
 Thé/tea|menthe|chaud|tasse|boire|liquide
-Jus/juice|fruit|orange|presser|boire|liquide
+Jus/juice/fruit juice|fruit|orange|presser|boire|liquide
 Limonade/lemonade|citron|gazeux|sucre|boire|liquide
-Coca-Cola/Coca|rouge|soda|Pepsi|boire|liquide
+Coca-Cola/Coca/coke|rouge|soda|Pepsi|boire|liquide
 Pepsi|bleu|soda|Coca|boire|liquide
 Fanta|orange|soda|gazeux|boire|liquide
 Sprite|citron|soda|vert|boire|liquide
@@ -1659,7 +1659,7 @@ Bouilloire/kettle|eau|chaud|thé|objet|cuisine
 Cafetière/coffee maker|café|machine|filtre|objet|cuisine
 Mixeur/blender|jus|tourner|lame|objet|cuisine
 Casserole/saucepan|eau|manche|cuire|objet|cuisine
-Poêle/pan|frire|œuf|manche|objet|cuisine
+Poêle/pan/frying pan|frire|œuf|manche|objet|cuisine
 Cocotte-minute/pressure cooker|pression|vapeur|siffler|objet|cuisine
 Passoire/colander|trous|pâtes|égoutter|objet|cuisine
 Couteau/knife|couper|lame|tranchant|objet|cuisine
@@ -1672,23 +1672,23 @@ Bol/bowl|céréales|lait|soupe|objet|cuisine
 Bouteille/bottle|bouchon|eau|plastique|objet|cuisine
 Tire-bouchon/corkscrew|ouvrir|bouteille|vis|objet|cuisine
 Louche/ladle|soupe|servir|cuillère|objet|cuisine
-Canapé/sofa|salon|asseoir|coussin|maison|objet
+Canapé/sofa/couch|salon|asseoir|coussin|maison|objet
 Chaise/chair|asseoir|dossier|pieds|maison|objet
 Table|repas|pieds|manger|maison|objet
 Lit/bed|dormir|matelas|chambre|maison|objet
 Armoire/wardrobe|vêtements|ranger|portes|maison|objet
 Rideau/curtain|fenêtre|tissu|lumière|maison|objet
-Tapis/carpet|sol|pieds|salon|maison|objet
+Tapis/carpet/rug|sol|pieds|salon|maison|objet
 Lampe/lamp|lumière|allumer|ampoule|maison|objet
 Bougie/candle|flamme|cire|anniversaire|maison|objet
 Télévision/TV|écran|chaîne|télécommande|maison|objet
-Télécommande/remote|télévision|bouton|zapper|maison|objet
+Télécommande/remote/remote control|télévision|bouton|zapper|maison|objet
 Ventilateur/fan|air|tourner|chaleur|maison|objet
 Climatiseur/air conditioner|froid|chaud|été|maison|objet
 Radiateur/heater|hiver|chaleur|chauffer|maison|objet
-Aspirateur/vacuum|poussière|sol|bruit|maison|objet
+Aspirateur/vacuum/vacuum cleaner|poussière|sol|bruit|maison|objet
 Balai/broom|poussière|sol|sorcière|maison|objet
-Poubelle/bin|déchets|sac|jeter|maison|objet
+Poubelle/bin/trash can/garbage can/dustbin|déchets|sac|jeter|maison|objet
 Machine à laver/washing machine|linge|tourner|lessive|maison|objet
 Fer à repasser/iron|vêtements|plis|chaleur|maison|objet
 Cadenas/padlock|clé|fermer|code|maison|objet
@@ -1713,13 +1713,13 @@ Pouce/thumb|doigt|like|main|corps|humain
 Ongle/nail|doigt|vernis|couper|corps|humain
 Squelette/skeleton|os|mort|crâne|corps|humain
 Chemise/shirt|boutons|col|manches|porter|vêtement
-Pantalon/trousers|jambes|jean|ceinture|porter|vêtement
+Pantalon/trousers/pants|jambes|jean|ceinture|porter|vêtement
 Jean/jeans|bleu|pantalon|denim|porter|vêtement
 Robe/dress|jupe|mariage|femme|porter|vêtement
 Jupe/skirt|robe|jambes|courte|porter|vêtement
 Veste/jacket|manches|manteau|costume|porter|vêtement
 Manteau/coat|hiver|froid|veste|porter|vêtement
-Pull/sweater|laine|hiver|chaud|porter|vêtement
+Pull/sweater/jumper|laine|hiver|chaud|porter|vêtement
 Pyjama/pajamas|dormir|nuit|lit|porter|vêtement
 Maillot/jersey|équipe|foot|numéro|porter|vêtement
 Chaussette/sock|pied|chaussure|paire|porter|vêtement
@@ -1751,10 +1751,10 @@ Devoirs/homework|maison|exercices|faire|école|classe
 Bibliothèque/library|livres|lire|silence|école|classe
 Directeur/principal|bureau|chef|établissement|école|classe
 Élève/student|professeur|apprendre|leçon|école|classe
-Baccalauréat/bac|lycée|diplôme|examen|école|classe
+Baccalauréat/bac/baccalaureate|lycée|diplôme|examen|école|classe
 Médecin/doctor|malade|hôpital|soigner|métier|travail
 Infirmier/nurse|piqûre|hôpital|médecin|métier|travail
-Policier/policeman|uniforme|arrêter|voleur|métier|travail
+Policier/policeman/police officer|uniforme|arrêter|voleur|métier|travail
 Procureur/prosecutor|tribunal|accuser|juge|métier|travail
 Juge/judge|tribunal|procès|justice|métier|travail
 Professeur/teacher|école|élèves|enseigner|métier|travail
@@ -1771,7 +1771,7 @@ Photographe/photographer|photo|appareil|image|métier|travail
 Chanteur/singer|musique|voix|chanson|métier|travail
 Acteur/actor|cinéma|film|rôle|métier|travail
 Peintre/painter|tableau|pinceau|couleur|métier|travail
-Facteur/postman|courrier|lettre|poste|métier|travail
+Facteur/postman/mailman/mail carrier|courrier|lettre|poste|métier|travail
 Hôpital/hospital|malade|médecin|urgence|ville|lieu
 Pharmacie/pharmacy|médicaments|ordonnance|croix|ville|lieu
 Banque/bank|argent|compte|retirer|ville|lieu
@@ -1779,7 +1779,7 @@ Poste/post office|lettre|courrier|timbre|ville|lieu
 Restaurant|repas|serveur|menu|ville|lieu
 Hôtel/hotel|chambre|dormir|vacances|ville|lieu
 Aéroport/airport|avion|voyage|valise|ville|lieu
-Gare/station|train|quai|billet|ville|lieu
+Gare/station/train station/railway station|train|quai|billet|ville|lieu
 Stade/stadium|foot|match|supporters|ville|lieu
 Musée/museum|art|tableau|exposition|ville|lieu
 Zoo|animaux|cage|lion|ville|lieu
@@ -1790,14 +1790,14 @@ Mosquée/mosque|prière|minaret|imam|ville|lieu
 Église/church|cloche|croix|prière|ville|lieu
 Prison|cellule|barreaux|voleur|ville|lieu
 Usine/factory|ouvriers|fabriquer|machines|ville|lieu
-Port/harbor|bateau|mer|quai|ville|lieu
+Port/harbor/harbour|bateau|mer|quai|ville|lieu
 Pont/bridge|rivière|traverser|route|ville|lieu
 Voiture/car|moteur|roues|conduire|transport|route
-Camion/truck|marchandises|lourd|chauffeur|transport|route
+Camion/truck/lorry|marchandises|lourd|chauffeur|transport|route
 Bus/autobus|arrêt|passagers|public|transport|route
 Moto/motorcycle|casque|roues|moteur|transport|route
 Trottinette/scooter|électrique|guidon|roues|transport|route
-Métro/subway|souterrain|train|station|transport|route
+Métro/subway/underground/metro|souterrain|train|station|transport|route
 Tramway/tram|rails|ville|arrêt|transport|route
 Ambulance|sirène|hôpital|urgence|transport|route
 Tracteur/tractor|ferme|champ|roues|transport|route
@@ -1806,9 +1806,9 @@ Feu rouge/traffic light|arrêter|vert|orange|transport|route
 Rond-point/roundabout|tourner|cercle|priorité|transport|route
 Tunnel|sombre|montagne|traverser|transport|route
 Autoroute/highway|vitesse|péage|voie|transport|route
-Parking|stationner|voiture|place|transport|route
-Essence/gasoline|carburant|station|réservoir|transport|route
-Pneu/tire|roue|crever|caoutchouc|transport|route
+Parking/parking lot/car park|stationner|voiture|place|transport|route
+Essence/gasoline/petrol/gas|carburant|station|réservoir|transport|route
+Pneu/tire/tyre|roue|crever|caoutchouc|transport|route
 Volant/steering wheel|conduire|tourner|mains|transport|route
 Frein/brake|arrêter|pédale|ralentir|transport|route
 Klaxon/horn|bruit|voiture|appuyer|transport|route
@@ -1840,8 +1840,8 @@ Boxe/boxing|gants|ring|combat|sport|jouer
 Judo|kimono|tatami|ceinture|sport|jouer
 Karaté/karate|combat|ceinture|arts martiaux|sport|jouer
 Natation/swimming|eau|piscine|nage|sport|jouer
-Ski|neige|montagne|glisser|sport|jouer
-Surf|vague|planche|mer|sport|jouer
+Ski/skiing|neige|montagne|glisser|sport|jouer
+Surf/surfing|vague|planche|mer|sport|jouer
 Cyclisme/cycling|vélo|course|Tour|sport|jouer
 Marathon|course|kilomètres|courir|sport|jouer
 Badminton|volant|raquette|filet|sport|jouer
@@ -1852,10 +1852,10 @@ Fléchettes/darts|cible|lancer|pointe|sport|jouer
 Escrime/fencing|épée|masque|duel|sport|jouer
 Gymnastique/gymnastics|souplesse|barre|équilibre|sport|jouer
 Formule 1/F1|voiture|pilote|course|sport|jouer
-Gardien/goalkeeper|gants|but|arrêter|football|match
+Gardien/goalkeeper/goalie/keeper|gants|but|arrêter|football|match
 Arbitre/referee|sifflet|carton|faute|football|match
-Penalty|surface|tirer|faute|football|match
-Corner|coin|ballon|sortie|football|match
+Penalty/penalty kick|surface|tirer|faute|football|match
+Corner/corner kick|coin|ballon|sortie|football|match
 Hors-jeu/offside|ligne|défense|attaquant|football|match
 Carton rouge/red card|expulsion|arbitre|faute|football|match
 Coup franc/free kick|mur|faute|tirer|football|match
@@ -3644,6 +3644,9 @@ async def websocket(ws: WebSocket):
                         salon.boucle.cancel()
                     salons.pop(salon.code, None)
 
+
+from hotel404 import install as installer_hotel
+installer_hotel(app)
 
 if __name__ == "__main__":
     import socket
