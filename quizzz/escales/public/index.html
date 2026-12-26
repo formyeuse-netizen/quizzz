@@ -1,0 +1,48 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape Game · Break the Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#332119,transparent 58%),#100f0e;color:#fff6e9;font:16px system-ui}
+main{max-width:1060px;margin:auto;padding:5vh 5vw}
+a{color:inherit;text-decoration:none}nav{display:flex;justify-content:space-between;align-items:center}
+button{background:#211e1b;border:1px solid #ffffff36;color:inherit;padding:11px 18px;border-radius:20px;cursor:pointer}
+h1{font:normal clamp(40px,7vw,88px) Georgia;letter-spacing:-.04em;margin:5vh 0 1vh}
+p{color:#e2cab9;margin:0 0 4vh}
+section{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+section a{display:flex;flex-direction:column;align-items:start;justify-content:end;height:clamp(295px,53vh,475px);border:1px solid #ffffff33;border-radius:20px;padding:24px;position:relative;background:linear-gradient(0deg,#080806 1%,#0e0f0dd9 23%,transparent 74%),var(--picture) 50% 0/cover;overflow:hidden;transition:transform .2s}
+section a:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#070806 1%,#0e0f0de6 21%,transparent 72%),var(--picture) var(--pos) 0 / auto 200%;z-index:0}
+section a>*{position:relative}section a:hover{transform:translateY(-4px);border-color:#f8b359}
+h2{font:normal clamp(23px,3vw,37px) Georgia;margin:12px 0}b{font-size:12px;letter-spacing:.14em;color:#ffbc74}
+i{font:700 13px system-ui;margin-top:auto;padding-top:15px;color:#ffd29a}span{font-size:14px}em{margin-bottom:auto;background:#171310ca;border-radius:14px;padding:6px 10px;font:600 12px system-ui}
+@media(max-width:690px){section{grid-template-columns:1fr}section a{height:265px}main{padding:20px}h1{margin-top:22px}p{margin-bottom:20px}}
+section a:before{background-image:linear-gradient(0deg,#040907 1%,#080d10ef 26%,#0d0c0a8f 52%,transparent 82%),var(--picture);background-size:100% 100%,max(200%,clamp(1050px,189vh,1690px)) auto;background-position:0 0,var(--pos) 0}
+.nb{font:inherit}
+section a>*{text-shadow:0 1px 4px #0009}
+@media(min-width:691px) and (max-height:600px){
+ main{padding:10px 4vw}nav button{padding:7px 14px}
+ h1{font-size:35px;margin:0}p{margin:2px 0 10px;font-size:14px}
+ section a{height:max(194px,calc(100dvh - 141px));padding:15px}
+ section a:before{background-size:100% 100%,max(200%,calc(356dvh - 500px)) auto}
+ h2{font-size:23px;margin:6px 0}i{padding-top:5px;margin-top:0}
+}
+@media(max-width:690px){section a:before{background-size:100% 100%,max(200%,944px) auto}}</style>
+<main><nav><a href="/">← Break the Quiz</a><button id="lang"></button></nav>
+<h1>Escape Game</h1><p id="intro"></p>
+<section><a href="/hotel404/" style="--picture:url(/hotel404/room.png);--pos:17%"><em>01 / 02</em><b id="a"></b><h2 id="room"></h2><span>20 – 30 min · 1 – 10 <small class="nb"></small></span><i id="ha"></i></a>
+<a href="cap.html" style="--picture:url(brig.png);--pos:83%"><em>02 / 02</em><b id="b"></b><h2 id="pirate"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hb"></i></a></section></main>
+<script>
+const en=localStorage.lang404==='en', put=(k,a,b)=>document.getElementById(k).textContent=en?b:a
+document.querySelectorAll('.nb').forEach(el=>el.textContent=en?'players':'joueurs')
+document.documentElement.lang=en?'en':'fr'
+put('lang','EN','FR')
+document.querySelector('button').onclick=()=>{localStorage.lang404=en?'fr':'en';location.reload()}
+put('intro','Choisis ton aventure, puis crée une partie ou rejoins ton équipe.','Choose your adventure, then start a game or join your team.')
+put('a','HORREUR · PARIS, 1997','HORROR · PARIS, 1997')
+put('b','AVENTURE · CARAÏBES, 1716','ADVENTURE · CARIBBEAN, 1716')
+put('room','Chambre 404','Room 404')
+put('pirate','Le Trésor du capitaine','The Captain’s Treasure')
+put('ha',sessionStorage.h404?'Reprendre →':'Entrer dans l’hôtel →',sessionStorage.h404?'Resume →':'Enter the hotel →')
+put('hb',sessionStorage.brig?'Reprendre →':'Monter à bord →',sessionStorage.brig?'Resume →':'Board the ship →')
+</script></html>
+
+

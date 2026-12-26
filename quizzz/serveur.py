@@ -3647,6 +3647,8 @@ async def websocket(ws: WebSocket):
 
 from hotel404 import install as installer_hotel
 installer_hotel(app)
+from escales import install as installer_escales
+installer_escales(app)
 
 if __name__ == "__main__":
     import socket
