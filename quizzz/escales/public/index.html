@@ -25,11 +25,14 @@ section a>*{text-shadow:0 1px 4px #0009}
  section a:before{background-size:100% 100%,max(200%,calc(356dvh - 500px)) auto}
  h2{font-size:23px;margin:6px 0}i{padding-top:5px;margin-top:0}
 }
-@media(max-width:690px){section a:before{background-size:100% 100%,max(200%,944px) auto}}</style>
+@media(max-width:690px){section a:before{background-size:100% 100%,max(200%,944px) auto}}main{max-width:1320px}section a:last-child:before{background-position:0 0, var(--pos) 100%}
+@media(min-width:691px){section{grid-template-columns:repeat(3,1fr);gap:14px}section a{padding:clamp(13px,1.6vw,24px)}h2{font-size:clamp(23px,2.45vw,34px)}}
+@media(min-width:691px) and (max-height:600px){section a{padding:12px}h2{font-size:clamp(18px,2.4vw,26px)}b{font-size:10px}span{font-size:12px}}
+</style>
 <main><nav><a href="/">← Break the Quiz</a><button id="lang"></button></nav>
 <h1>Escape Game</h1><p id="intro"></p>
-<section><a href="/hotel404/" style="--picture:url(/hotel404/room.png);--pos:17%"><em>01 / 02</em><b id="a"></b><h2 id="room"></h2><span>20 – 30 min · 1 – 10 <small class="nb"></small></span><i id="ha"></i></a>
-<a href="cap.html" style="--picture:url(brig.png);--pos:83%"><em>02 / 02</em><b id="b"></b><h2 id="pirate"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hb"></i></a></section></main>
+<section><a href="/hotel404/" style="--picture:url(/hotel404/room.png);--pos:17%"><em>01 / 03</em><b id="a"></b><h2 id="room"></h2><span>20 – 30 min · 1 – 10 <small class="nb"></small></span><i id="ha"></i></a>
+<a href="cap.html" style="--picture:url(brig.png);--pos:83%"><em>02 / 03</em><b id="b"></b><h2 id="pirate"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hb"></i></a><a href="bank.html" style="--picture:url(bank.png);--pos:83%"><em>03 / 03</em><b id="c"></b><h2 id="heist"></h2><span>30 – 40 min · 1 – 10 <small class="nb"></small></span><i id="hc"></i></a></section></main>
 <script>
 const en=localStorage.lang404==='en', put=(k,a,b)=>document.getElementById(k).textContent=en?b:a
 document.querySelectorAll('.nb').forEach(el=>el.textContent=en?'players':'joueurs')
@@ -43,6 +46,9 @@ put('room','Chambre 404','Room 404')
 put('pirate','Le Trésor du capitaine','The Captain’s Treasure')
 put('ha',sessionStorage.h404?'Reprendre →':'Entrer dans l’hôtel →',sessionStorage.h404?'Resume →':'Enter the hotel →')
 put('hb',sessionStorage.brig?'Reprendre →':'Monter à bord →',sessionStorage.brig?'Resume →':'Board the ship →')
+put('c','BRAQUAGE · ALGER, 1998','HEIST · ALGIERS, 1998')
+put('heist','Le Braquage du siècle','Heist of the Century')
+put('hc',sessionStorage.bank?'Reprendre →':'Infiltrer la banque →',sessionStorage.bank?'Resume →':'Enter the bank →')
 </script></html>
 
 

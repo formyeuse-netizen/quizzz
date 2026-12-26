@@ -9,6 +9,8 @@ rooms={}
 scores=[]
 limits={'solo':(1,1),'coop':(2,6),'spy':(3,6),'race':(4,10)}
 def install(app):
+    from .bank import router as bank_router
+    app.include_router(bank_router)
     app.include_router(router)
     app.mount('/escales',StaticFiles(directory=Path(__file__).parent/'public',html=True))
 
