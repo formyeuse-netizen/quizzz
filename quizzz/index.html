@@ -385,16 +385,52 @@ button.audio-btn{width:auto; padding:16px 26px; font-size:18px; border-radius:40
 .chrono-actions button{margin:0}
 .chrono-indic{font-size:12px; color:var(--doux); margin:-4px 0 8px}
 /* carte du monde */
-.carte-box{background:#0f1a24; border-radius:14px; overflow:hidden; margin:0 0 14px; position:relative}
-.carte-svg{display:block; width:100%; height:auto; aspect-ratio:3/2}
-.carte-svg path{fill:#3a3832; stroke:#0f1a24; stroke-width:.7; vector-effect:non-scaling-stroke}
-.carte-svg path.hl{fill:var(--signal)}
-.carte-svg path.clic{fill:#4C8DFF}
-.carte-svg path.faux{fill:var(--rate)}
-.carte-svg.cliquable path{cursor:pointer}
-.carte-svg.cliquable path:hover{fill:#5a564c}
-.carte-svg circle.repere{fill:none; stroke:var(--signal); stroke-width:2; vector-effect:non-scaling-stroke}
-.carte-aide{font-size:12px; color:var(--doux); text-align:center; padding:6px 0 8px}
+.carte-box{--mer:#0d2430;position:relative;background:#141b1e;border:1px solid #34434a;border-radius:18px;overflow:hidden;margin:0 0 14px}
+.carte-svg{display:block;width:100%;aspect-ratio:1.58;background:radial-gradient(ellipse at 45% 44%,#183b47,var(--mer) 79%);user-select:none}
+.atlas-live .carte-svg{touch-action:none;cursor:grab;aspect-ratio:1.38;max-height:48dvh;outline-offset:-4px}
+.carte-svg path{fill:#7fa7a5;stroke:#0c2730;stroke-linejoin:round;stroke-width:.68;fill-rule:evenodd;vector-effect:non-scaling-stroke;pointer-events:visibleFill}
+.carte-svg path:nth-child(3n){fill:#96b5aa}
+.carte-svg path:nth-child(3n+1){fill:#82a6a0}
+.carte-svg .grille{fill:none;stroke:#b9e7e8;stroke-opacity:.105;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.carte-svg .equateur{stroke-dasharray:6 6;stroke-opacity:.3}
+.carte-svg.cliquable path{cursor:crosshair}
+@media(hover:hover){.carte-svg.cliquable path:hover{fill:#d5e9df}}
+.carte-svg path.hl,.carte-svg path.hl:hover{fill:#ff760d;stroke:#ffdc91;stroke-width:1.25}
+.carte-svg path.clic,.carte-svg path.clic:hover{fill:#44aaff;stroke:white;stroke-width:1.4}
+.carte-svg path.faux{fill:#ff625e;stroke:#ffb898;stroke-width:1.3}
+.carte-svg circle.repere{fill:none;stroke:#ffac4c;stroke-width:2;pointer-events:none;vector-effect:non-scaling-stroke}
+.carte-aide{font:500 13px/1.35 var(--corps);color:#bed1d4;text-align:center;padding:9px 8px}
+.atlas-tools{display:flex;align-items:center;gap:5px;padding:7px;background:#161d20;border-bottom:1px solid #35474d}
+.atlas-tools select,.atlas-tools button{border:1px solid #415158;border-radius:10px;background:#233238;color:white;min-height:41px;font:700 14px var(--corps);padding:0 7px;margin:0;width:auto;box-shadow:none;text-transform:none;letter-spacing:0}
+.atlas-tools select{min-width:0;flex:1;font-size:16px}
+.atlas-tools button{font-size:23px;min-width:40px;cursor:pointer}
+.atlas-tools output{min-width:43px;text-align:center;color:#88ead2;font:700 14px var(--corps)}
+.atlas-tools button:disabled{opacity:.37;cursor:default}
+.atlas-live button.atlas-send{width:calc(100% - 16px);margin:0 8px 9px;padding:12px;border-radius:11px;font:700 16px var(--corps);letter-spacing:0;text-transform:none;box-shadow:none}
+.atlas-live button.atlas-send:disabled{background:#25353a;color:#a8bac0;opacity:1}
+.atlas-live .atlas-title{display:none}
+.atlas-live.grand{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;margin:0;border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom));background:var(--nuit)}
+.atlas-live.grand .atlas-title{display:flex;justify-content:space-between;align-items:center;padding:7px 15px;font:700 17px var(--corps);gap:8px}
+.atlas-title strong{white-space:nowrap;color:#ffae56}
+.atlas-live.grand .carte-svg{flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+body:has(.atlas-live.grand){overflow:hidden}
+@media(max-width:380px){.atlas-tools{gap:3px;padding:5px}.atlas-tools button{min-width:35px}.atlas-tools output{min-width:37px}}
+
+#ec-jeu:has(.atlas-live) .compteur{margin:6px 0 11px}
+#ec-jeu:has(.atlas-live) .compteur .valeur{font-size:36px;display:inline-block;vertical-align:middle}
+#ec-jeu:has(.atlas-live) .compteur .etiquette{display:inline-block;margin:0 0 0 9px;vertical-align:middle}
+#ec-jeu:has(.atlas-live) .barre{margin-top:6px}
+#ec-jeu:has(.atlas-live) .question{font-size:22px;margin:9px 0 12px}
+#ec-jeu:has(.atlas-live) .badge-type{font-size:11px}
+@media(min-width:700px){#app:has(#ec-jeu.actif .atlas-live){max-width:820px}}
+.atlas-tools select{text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){.atlas-tools select{font-size:14px;padding:0 4px}.atlas-tools button{min-width:36px}}
+@media(max-height:700px){.atlas-live:not(.grand) .carte-svg{max-height:36dvh}}
+#gelvoile{z-index:6001}
+@media(max-width:365px){.atlas-tools output{display:none}}
+.atlas-live:not(.grand) .atlas-return{display:none}
+.atlas-live button.atlas-return{width:calc(100% - 16px);margin:0 8px 9px;padding:12px;border-radius:11px;font:700 16px var(--corps);letter-spacing:0;text-transform:none;box-shadow:none}
+
 /* plus proche */
 .estimations{display:flex; flex-direction:column; gap:6px; margin-top:12px; text-align:left}
 .estimations div{display:flex; justify-content:space-between; gap:10px; background:var(--surface);
@@ -794,7 +830,7 @@ const MODES = {
   sonore:  {t:"Quiz sonore", e:"🔊", d:"Écoute et devine : cris d'animaux, hymnes nationaux, instruments. Monte le son !"},
   chronologie:{t:"Chronologie", e:"📅", d:"Remets 4 événements dans l'ordre, du plus ancien au plus récent. Un seul essai."},
   proche:  {t:"Plus proche gagne", e:"📏", d:"Une année, une hauteur, une distance… Donne ton estimation : le plus proche marque le plus."},
-  carte:   {t:"Carte du monde", e:"🗺️", d:"Nomme le pays en orange, ou touche le bon pays sur la carte."},
+  carte:   {t:"Carte du monde", e:"🗺️", d:"Nomme le pays en orange ou sélectionne une zone puis valide. Zoom et déplacement libres."},
   montre:  {t:"Contre-la-montre", e:"⏱️", d:"60 secondes pour trouver un maximum de réponses. Bats ton record !"},
 };
 // Quels reglages sont pertinents selon le mode
@@ -872,6 +908,7 @@ if (!jeton) { jeton = Math.random().toString(36).slice(2) + Date.now().toString(
 $("#pseudo").value = localStorage.getItem("pseudo") || "";
 
 function ecran(id){
+  if(id!=="jeu")document.querySelector(".atlas-live.grand")?.classList.remove("grand");
   if(id!=="mission" && $("#ec-mission").classList.contains("actif")){
     silenceCoffre();
     $("#ec-mission").removeAttribute("data-cle");
@@ -1537,6 +1574,7 @@ function recevoir(m){
     if (typeof m.manches_max === "number") regl.manches_max = m.manches_max;
     equipesOn = !!m.equipes;
     if (m.mode) modeCourant = m.mode;
+    if(modeCourant==="carte")chargerCarte();
     dessinerJetons();
     dessinerModes();
     dessinerParams();
@@ -1560,6 +1598,7 @@ function recevoir(m){
   if (m.type === "manche"){
     figee = false; doubleArme = false;
     if (m.mode) modeCourant = m.mode;
+    if(modeCourant==="carte")chargerCarte();
     finirGel();
     dureeManche = m.duree;
     finManche = Date.now() + Math.max(0, m.duree - (m.ecoule || 0)) * 1000;
@@ -1578,7 +1617,7 @@ function recevoir(m){
     // Questions speciales
     const BADGES = {citez:"Citez-en un", duel:"Duel · un seul essai", chrono:"Chronologie · un seul essai",
       nombre:"Plus proche gagne · une seule réponse",
-      carte:(m.carte && m.carte.mode === "cliquer") ? "Carte · un seul essai" : "Carte du monde"};
+      carte:(m.carte && m.carte.mode === "cliquer") ? "Carte · une seule validation" : "Carte du monde"};
     $("#v-badge").innerHTML = BADGES[qtypeCourant] ? `<span class="badge-type">${BADGES[qtypeCourant]}</span>`
       : (m.audio ? '<span class="badge-type">Quiz sonore 🔊</span>' : "");
     $("#v-citez").innerHTML = qtypeCourant === "citez"
@@ -1636,7 +1675,7 @@ function recevoir(m){
     $("#saisie").inputMode = qtypeCourant === "nombre" ? "decimal" : "text";
     document.querySelectorAll(".duel-btn").forEach(b => b.disabled = !monTour);
     if (monTour && qtypeCourant !== "duel" && !sansSaisie){
-      if(m.categorie==="anagrammes" && matchMedia("(pointer: coarse)").matches){
+      if((m.categorie==="anagrammes"||qtypeCourant==="carte") && matchMedia("(pointer: coarse)").matches){
         $("#saisie").blur();window.scrollTo(0,0);
       }else $("#saisie").focus();
     }
@@ -1813,7 +1852,7 @@ function recevoir(m){
       const rate = dernierClic && dernierClic !== m.carte_iso;
       tr += `<div class="carte-box" style="margin-top:12px">${svgCarte({hl: m.carte_iso, faux: rate ? dernierClic : null,
         zoom: rate ? [m.carte_iso, dernierClic] : m.carte_iso})}</div>`
-        + (rate ? `<p class="recap-note">En rouge : là où tu as touché</p>` : "");
+        + (rate ? `<p class="recap-note">En rouge, ton choix · En orange, la bonne réponse</p>` : "");
     }
     if (m.audio && audioCourant)
       tr += `<button class="discret audio-btn" style="margin-top:12px" id="b-reecouter">🔁 Réécouter</button>`;
@@ -2234,6 +2273,8 @@ function lancerTick(){
   clearInterval(tickeur);
   tickeur = setInterval(() => {
     const reste = Math.max(0, (finManche - Date.now()) / 1000);
+    const atlasTemps=document.querySelector(".atlas-title strong");
+    if(atlasTemps)atlasTemps.textContent=Math.ceil(reste)+" s";
     const part = 1 - Math.min(reste / dureeManche, 1);
     $("#v-barre").style.transform = `scaleX(${Math.min(reste/dureeManche,1)})`;
     if (!figee){
@@ -2568,55 +2609,176 @@ document.addEventListener("click", e => {
   }
 });
 
-let carteData = null, carteProm = null, carteCourante = null, dernierClic = null;
+let carteData=null,carteProm=null,carteCourante=null,dernierClic=null,atlasObserver;
 function chargerCarte(){
-  if (!carteProm) carteProm = fetch("/carte.json").then(r => r.json())
-    .then(d => { carteData = d; return d; }).catch(() => { carteProm = null; });
+  if(!carteProm)carteProm=fetch("/carte.json?v=atlas50-3").then(r=>{
+    if(!r.ok)throw Error("carte");
+    return r.json();
+  }).then(data=>{
+    if(!data["275"] || data["376"] || !data["732"])throw Error("version");
+    carteData=data;return data;
+  }).catch(()=>{carteProm=null;return null;});
   return carteProm;
 }
+const atlasMonde=[-180,-120,360,192];
+const atlasRegions={
+ "Monde":atlasMonde,"Afrique":[-22,-45,79,86],"Maghreb":[-19,-43,46,24],
+ "Europe":[-13,-84,57,48],"Moyen-Orient":[24,-47,40,36],
+ "Asie":[25,-100,149,114],"Océanie":[109,-12,72,70],
+ "Amérique du Nord":[-170,-112,120,105],"Amérique du Sud":[-85,-17,54,85],
+ "Caraïbes":[-91,-29,35,22]
+};
+function cadreCarte(ids,ratio){
+  const zones=[].concat(ids||[]).filter(z=>carteData[z]).map(z=>carteData[z].b);
+  if(!zones.length)return atlasMonde;
+  const [l,t,r,b]=[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...zones.map(a=>a[i])));
+  const w=Math.min(360,Math.max(9,r-l,(b-t)*ratio)*(zones.length===1?1.95:1.22)),h=w/ratio;
+  return [(l+r-w)/2,(t+b-h)/2,w,h];
+}
 function svgCarte(o){
-  const d = carteData || {};
-  let vb = [-272, -140, 544, 238], repere = "";
-  const zs = [].concat(o.zoom || []).filter(z => d[z]);
-  if (zs.length){
-    const bs = zs.map(z => d[z].b);
-    const b = [Math.min(...bs.map(x => x[0])), Math.min(...bs.map(x => x[1])),
-               Math.max(...bs.map(x => x[2])), Math.max(...bs.map(x => x[3]))];
-    const bw = b[2] - b[0], bh = b[3] - b[1];
-    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
-    const k = zs.length > 1 ? 1.5 : 4;
-    const w = Math.min(544, Math.max(bw * k, bh * k * 1.5, 100)), h = w / 1.5;
-    vb = [cx - w / 2, cy - h / 2, w, h];
-    if (Math.max(bw, bh) < w * 0.07)     // petit pays : un cercle pour le reperer
-      repere = `<circle class="repere" cx="${cx}" cy="${cy}" r="${(w * 0.05).toFixed(1)}"/>`;
+  const vb=cadreCarte(o.zoom,1.58);
+  let grid="";
+  for(let x=-180;x<=180;x+=15)grid+="M"+x+" -121V76";
+  for(let lat=-75;lat<=75;lat+=15){
+    const y=-Math.asinh(Math.tan(lat*Math.PI/225))*225/Math.PI;
+    grid+="M-180 "+y+"H180";
   }
-  const paths = Object.entries(d).map(([iso, p]) =>
-    `<path d="${p.d}" data-iso="${iso}"${o.hl === iso ? ' class="hl"' : (o.faux === iso ? ' class="faux"' : "")}/>`).join("");
-  return `<svg class="carte-svg${o.cliquable ? " cliquable" : ""}" viewBox="${vb.map(x => +x.toFixed(1)).join(" ")}"
-    style="aspect-ratio:${vb[2].toFixed(1)}/${vb[3].toFixed(1)}" preserveAspectRatio="xMidYMid meet">${paths}${repere}</svg>`;
+  const pays=Object.entries(carteData).map(([iso,p])=>
+    '<path data-iso="'+iso+'" d="'+p.d+'" class="'+(iso===o.hl?"hl":iso===o.faux?"faux":"")+'"/>').join("");
+  let pins="";
+  for(const iso of [o.hl,o.faux]){
+    if(!iso||!carteData[iso])continue;
+    const [l,t,r,b]=carteData[iso].b;
+    if(Math.max(r-l,b-t)<vb[2]*.066)
+      pins+='<circle class="repere" style="stroke:'+(iso===o.hl?"#ffac4c":"#ff6260")+'" cx="'+((l+r)/2)+'" cy="'+((t+b)/2)+'" r="'+vb[2]*.04+'"/>';
+  }
+  return '<svg aria-label="Carte du monde" class="carte-svg'+(o.cliquable?' cliquable':'')+'" viewBox="'+vb.join(' ')+'"><path class="grille" style="fill:none;stroke:#b9e7e8;pointer-events:none;stroke-width:1" d="'+grid+'"/><line class="grille equateur" x1="-180" x2="180" y1="0" y2="0"/>'+pays+pins+'</svg>';
 }
 function renderCarte(c){
-  carteCourante = c;
-  dernierClic = null;
-  const z = $("#v-carte");
-  if (!c){ z.innerHTML = ""; return; }
-  z.innerHTML = `<div class="carte-box"><div class="carte-aide">Chargement de la carte…</div></div>`;
-  chargerCarte().then(() => {
-    if (carteCourante !== c || !carteData) return;
-    const cl = c.mode === "cliquer";
-    z.innerHTML = `<div class="carte-box">${svgCarte(cl ? {cliquable: true} : {hl: c.iso, zoom: c.iso})}
-      ${cl ? '<div class="carte-aide">Touche le pays demandé · un seul essai</div>' : ""}</div>`;
+  atlasObserver?.disconnect();
+  carteCourante=c;dernierClic=null;
+  const z=$("#v-carte");
+  if(!c){z.replaceChildren();return}
+  z.innerHTML='<div class="carte-box"><div class="carte-aide">Chargement de la carte…</div></div>';
+  chargerCarte().then(data=>{
+    if(carteCourante!==c)return;
+    if(!data){
+      z.innerHTML='<button type="button">Recharger la carte</button>';
+      z.firstChild.onclick=()=>renderCarte(c);return;
+    }
+    const cl=c.mode==="cliquer",actif=cl&&!figee&&monTour;
+    const regions=(cl?[]:["Cible"]).concat(Object.keys(atlasRegions));
+    z.innerHTML='<div class="carte-box atlas-live"><div class="atlas-title"><span></span><strong></strong></div>'+
+      '<div class="atlas-tools"><select aria-label="Cadrage">'+regions.map(x=>'<option>'+x+'</option>').join("")+'</select>'+
+      '<button type="button" aria-label="Zoom arrière">−</button><output></output><button type="button" aria-label="Zoom avant">+</button>'+
+      '<button type="button" aria-label="Recentrer">↺</button><button type="button" aria-label="Agrandir la carte">⛶</button></div>'+
+      svgCarte(cl?{cliquable:actif}:{hl:c.iso,zoom:c.iso})+
+      '<div class="carte-aide">Pince pour zoomer · Glisse pour explorer</div>'+
+      (actif?'<button class="atlas-send" disabled>Choisis une zone sur la carte</button>':'')+'</div>';
+    const box=z.firstChild,svg=box.querySelector("svg"),select=box.querySelector("select"),out=box.querySelector("output"),
+      [minus,plus,reset,expand,send]=box.querySelectorAll("button"),hint=box.querySelector(".carte-aide");
+    box.querySelector(".atlas-title span").textContent=$("#v-question").textContent;
+    let cx=0,cy=0,scale=1,fw=0,fh=0,w=0,h=0,pending=null,raf=0;
+    const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
+    const limit=(v,half,min,max)=>2*half>=max-min?(min+max)/2:clamp(v,min+half,max-half);
+    function paint(){
+      raf=0;
+      svg.setAttribute("viewBox",[cx-w/2,cy-h/2,w,h].join(" "));
+      out.textContent="×"+(scale<10?+scale.toFixed(1):Math.round(scale));
+      plus.disabled=scale>=256;minus.disabled=scale<=1;
+      svg.querySelectorAll(".repere").forEach(p=>p.style.visibility=w<6?"hidden":"visible");
+    }
+    function camera(x,y,s){
+      scale=clamp(s,1,256);
+      w=fw/scale;h=fh/scale;
+      cx=limit(x,w/2,-180.8,180.8);cy=limit(y,h/2,-120,72);
+      if(!raf)raf=requestAnimationFrame(paint);
+    }
+    function fit(){
+      const ratio=svg.clientWidth/svg.clientHeight;
+      if(!ratio||!Number.isFinite(ratio))return;
+      fw=Math.max(362,192*ratio);fh=fw/ratio;
+      const [x,y,a,b]=atlasRegions[select.value]||cadreCarte(c.iso,ratio);
+      camera(x+a/2,y+b/2,Math.min(fw/a,fh/b));
+    }
+    select.onchange=fit;
+    reset.onclick=()=>{select.selectedIndex=0;fit()};
+    minus.onclick=()=>camera(cx,cy,scale/1.7);
+    plus.onclick=()=>camera(cx,cy,scale*1.7);
+    expand.onclick=()=>{
+      const on=box.classList.toggle("grand");
+      expand.textContent=on?"×":"⛶";expand.setAttribute("aria-label",on?"Réduire la carte":"Agrandir la carte");
+    };
+    fit();
+    atlasObserver=new ResizeObserver(()=>{
+      const ratio=svg.clientWidth/svg.clientHeight;
+      if(!ratio||!Number.isFinite(ratio))return;
+      if(scale<=1.01||!fw)return fit();
+      const oldW=w;
+      fw=Math.max(362,192*ratio);fh=fw/ratio;
+      camera(cx,cy,fw/oldW);
+    });
+    atlasObserver.observe(svg);
+    function move(p,q,factor){
+      const r=svg.getBoundingClientRect(),ns=clamp(scale*factor,1,256);
+      const dx=a=>(a.x-r.left)/r.width-.5,dy=a=>(a.y-r.top)/r.height-.5;
+      camera(cx+dx(p)*w-dx(q)*fw/ns,cy+dy(p)*h-dy(q)*fh/ns,ns);
+    }
+    svg.addEventListener("wheel",e=>{
+      e.preventDefault();move(e,e,Math.exp(-clamp(e.deltaY*(e.deltaMode?18:1),-200,200)*.0035));
+    },{passive:false});
+    const fingers=new Map();
+    let dragged=false,start;
+    const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+    const center=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+    svg.onpointerdown=e=>{
+      if(e.button!==0)return;
+      e.preventDefault();
+      if(!fingers.size){start=e;dragged=false}else dragged=true;
+      svg.setPointerCapture(e.pointerId);
+      fingers.set(e.pointerId,e);
+    };
+    svg.onpointermove=e=>{
+      if(!fingers.has(e.pointerId))return;
+      if(!dragged&&dist(e,start)<6)return;
+      dragged=true;
+      const prev=fingers.get(e.pointerId),other=[...fingers.values()].find(p=>p.pointerId!==e.pointerId);
+      if(other)move(center(prev,other),center(e,other),dist(e,other)/Math.max(1,dist(prev,other)));
+      else move(prev,e,1);
+      fingers.set(e.pointerId,e);
+    };
+    svg.onpointercancel=svg.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))dragged=true};
+    svg.onpointerup=e=>{
+      if(!fingers.delete(e.pointerId)||dragged||fingers.size||dist(start,e)>7||!send||figee||!monTour)return;
+      const p=document.elementFromPoint(e.clientX,e.clientY)?.closest("path[data-iso]");
+      if(!p||!svg.contains(p))return;
+      pending?.classList.remove("clic");pending=p;p.classList.add("clic");
+      send.disabled=false;send.textContent="Valider ma réponse";
+      hint.textContent="Zone en bleu · Touche une autre zone pour changer";
+    };
+    if(!cl && monTour && !figee){
+      const answer=document.createElement("button");
+      answer.className="atlas-return";answer.textContent="Écrire ma réponse";
+      answer.onclick=()=>{expand.click();$("#saisie").focus()};
+      box.append(answer);
+    }
+    if(send)send.onclick=()=>{
+      if(!pending||$("#gelvoile")||figee||!monTour||c!==carteCourante||Date.now()>=finManche)return;
+      figee=true;dernierClic=pending.dataset.iso;
+      send.disabled=true;send.textContent="Réponse envoyée";
+      hint.textContent="Pince pour zoomer · Glisse pour explorer";
+      svg.classList.remove("cliquable");
+      if(box.classList.contains("grand"))expand.click();
+      envoyer({type:"reponse",texte:dernierClic});
+    };
   });
 }
-document.addEventListener("click", e => {
-  const p = e.target.closest(".carte-svg.cliquable path");
-  if (!p || figee || !monTour) return;
-  figee = true;
-  dernierClic = p.dataset.iso;
-  p.classList.add("clic");
-  p.closest("svg").classList.remove("cliquable");
-  envoyer({type:"reponse", texte: p.dataset.iso});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")document.querySelector(".atlas-live.grand .atlas-tools button:last-child")?.click();
 });
+
+
+
 
 // --- Recap de fin : revoir toutes les questions posees ---
 function questionRecap(q){
