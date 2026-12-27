@@ -124,7 +124,7 @@ function end(){
  <h2>${win?'★'.repeat(s.spy?1:s.stars):'—'}</h2>
  ${s.traitor?'Saboteur · '+esc(s.traitor):''}
  <p>${win?L('Archives débloquées dans ton carnet.','Archives unlocked in your journal.'):L('Le téléphone sonne à nouveau…','The phone rings again…')}</p>
- ${btn(L('Retour','Back'),'leave()','primary')}<h3>Top 5</h3><div id="board">${ranks()}</div></article>`
+ ${btn(L('Retour','Back'),'leave()','primary')}${win&&!s.spy?`<a style="display:block;color:#ffca87;padding:16px 0" target="_blank" rel="noopener" href="https://breakthecodedz.com/yacine.html?utm_medium=referral&utm_source=escape_virtuel&utm_campaign=hotel">${clock(s.elapsed)} · ${L('Prochain défi à Draria','Next challenge in Draria')} — Le Bureau du Détective ↗</a>`:''}<h3>Top 5</h3><div id="board">${ranks()}</div></article>`
  sessionStorage.removeItem('h404')
 }
 landing()
