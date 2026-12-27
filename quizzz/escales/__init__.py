@@ -10,11 +10,15 @@ scores=[]
 limits={'solo':(1,1),'coop':(2,6),'spy':(3,6),'race':(4,10)}
 def install(app):
     from .bank import router as bank_router
+    from .metro import router as metro_router
+    app.include_router(metro_router)
+    from .abyss import router as abyss_router
+    app.include_router(abyss_router)
     app.include_router(bank_router)
     app.include_router(router)
     app.mount('/escales',StaticFiles(directory=Path(__file__).parent/'public',html=True))
 
-def finish(r,t,now):
+def finish(r,t,now,scores=scores):
     r['winner']=t
     r['end']=now
     if t>=0:
@@ -92,6 +96,11 @@ def clues(out,r,g):
 
 @router.post('/api/escales')
 async def play(msg:dict):
+    return run_room(msg,rooms,scores,steps,voyage,puzzle,clues)
+
+def run_room(msg,rooms,scores,steps,voyage,puzzle,clues):
+    def stage(g):
+        return next((x for x in steps if x not in g['bag']),'end')
     now=time.time()
     for c in list(rooms):
         if rooms[c]['until']<now:del rooms[c]
@@ -153,11 +162,11 @@ async def play(msg:dict):
                 else:k=puzzle(r,g,op,v)
                 if k:
                     g['bag'].add(k)
-                    if k=='win':finish(r,t,now)
+                    if k=='win':finish(r,t,now,scores)
                 else:
                     if 'wrong' not in out:p['next']=now+0.65
                     out['wrong']=True
-    if 'end' not in r and all(not left(a) for a in r['groups']):finish(r,-1,now)
+    if 'end' not in r and all(not left(a) for a in r['groups']):finish(r,-1,now,scores)
     b=g['bag']
     out.update(left=round(left(g),1),bag=sorted(b),spy=spy,hints=g['hints'],dark=max(0,g['dark']-now),
         stage=stage(g),progress=[len(a['bag']) for a in r['groups']],uses=r.get('uses',0),cool=max(0,r.get('cool',0)-now))
