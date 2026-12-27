@@ -120,7 +120,7 @@ function end(){
  <h2>${win?'★'.repeat(s.spy?1:s.stars):'—'}</h2>
  ${s.traitor?'Saboteur · '+esc(s.traitor):''}
  <p>${win?L('Le journal du matin est dans ton carnet.','Read the morning headlines in your journal.'):L('La relève vient de prendre son poste.','The next shift is here.')}</p>
- ${btn(L('Retour','Back'),'leave()','primary')}<h3>Top 5</h3><div id="board">${ranks()}</div></article>`
+ ${btn(L('Retour','Back'),'leave()','primary')}${win&&!s.spy?`<a style="display:block;color:#ffca87;padding:16px 0" target="_blank" rel="noopener" href="https://breakthecodedz.com/prison.html?utm_medium=referral&utm_source=escape_virtuel&utm_campaign=bank">${clock(s.elapsed)} · ${L('Prochain défi à Draria','Next challenge in Draria')} — La Prison ↗</a>`:''}<h3>Top 5</h3><div id="board">${ranks()}</div></article>`
  sessionStorage.removeItem('bank')
 }
 landing()
