@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SMCKXKRRE4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SMCKXKRRE4');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Break the Quiz</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0C0C0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Break the Quiz">
+<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/pwa/favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nuit:#0C0C0C;
+  --surface:#1A1916;
+  --surface-haut:#282622;
+  --signal:#FF6B00;
+  --juste:#46D6A6;
+  --rate:#FF5A52;
+  --doux:#9A9488;
+  --clair:#FFFFFF;
+  --display:'Bricolage Grotesque', system-ui, sans-serif;
+  --wordmark:'Bebas Neue', 'Bricolage Grotesque', system-ui, sans-serif;
+  --corps:system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--nuit); color:var(--clair); font-family:var(--corps);
+  min-height:100vh; display:flex; justify-content:center;
+  padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+#app{width:100%; max-width:480px}
+.ecran{display:none} .ecran.actif{display:block}
+
+h1{font-family:var(--wordmark); font-size:66px; font-weight:400; letter-spacing:.02em;
+  line-height:.9; text-transform:uppercase}
+h1 span{color:var(--signal)}
+.sous{color:var(--doux); font-size:15px; margin-top:10px; margin-bottom:28px}
+
+/* --- marque Break the Quiz (style logo : lettrage creux + loupe orange) --- */
+.entete{margin-bottom:22px}
+.loupe{width:74px; height:74px; display:block; margin-bottom:14px}
+.marque{font-family:var(--wordmark); text-transform:uppercase;
+  line-height:.82; letter-spacing:.03em; user-select:none}
+.marque .l{display:block; font-size:96px; color:transparent;
+  -webkit-text-stroke:2px var(--clair); }
+.marque .l.or{color:var(--signal); -webkit-text-stroke:0}
+@media (max-width:380px){ .marque .l{font-size:78px} }
+
+label{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.1em;
+  color:var(--doux); margin-bottom:8px}
+input[type=text]{
+  width:100%; padding:15px 16px; font-size:17px; font-family:var(--corps);
+  background:var(--surface); border:2px solid transparent; border-radius:14px;
+  color:var(--clair); outline:none;
+}
+input[type=text]:focus{border-color:var(--signal)}
+input::placeholder{color:#5B5788}
+
+button{
+  width:100%; padding:16px; font-size:16px; font-weight:600; font-family:var(--corps);
+  background:var(--signal); color:#140A00; border:none; border-radius:14px;
+  cursor:pointer; margin-top:12px;
+}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.4; cursor:default}
+button.discret{background:var(--surface-haut); color:var(--clair)}
+button.mini{width:auto; padding:9px 14px; font-size:13px; margin:0}
+
+.bloc{margin-bottom:26px}
+.sep{display:flex; align-items:center; gap:12px; color:var(--doux);
+  font-size:12px; margin:26px 0; text-transform:uppercase; letter-spacing:.1em}
+.sep::before,.sep::after{content:''; flex:1; height:1px; background:var(--surface-haut)}
+
+/* --- salon --- */
+.code{
+  font-family:var(--wordmark); font-size:60px; font-weight:400;
+  letter-spacing:.22em; text-align:center; color:var(--signal);
+  background:var(--surface); border-radius:18px; padding:22px 0 18px; margin-bottom:6px;
+}
+.code-aide{text-align:center; color:var(--doux); font-size:13px; margin-bottom:26px}
+
+.jetons{display:flex; flex-wrap:wrap; gap:8px}
+.jeton{
+  padding:9px 14px; border-radius:11px; background:var(--surface);
+  color:var(--doux); font-size:14px; cursor:pointer; user-select:none;
+  border:2px solid transparent;
+}
+.jeton.on{background:var(--surface-haut); color:var(--clair); border-color:var(--signal)}
+
+.joueur{
+  display:flex; align-items:center; gap:12px; padding:13px 16px;
+  background:var(--surface); border-radius:13px; margin-bottom:8px;
+}
+.joueur .nom{flex:1; font-weight:600}
+.joueur .pts{font-family:var(--wordmark); font-weight:400; font-size:26px; letter-spacing:.03em; color:var(--signal)}
+.joueur.absent{opacity:.4}
+.joueur.ok{background:linear-gradient(90deg,rgba(70,214,166,.22),var(--surface))}
+.rang{width:22px; color:var(--doux); font-size:13px; font-variant-numeric:tabular-nums}
+
+/* --- jeu : l'element signature --- */
+.compteur{text-align:center; margin:6px 0 22px}
+.compteur .valeur{
+  font-family:var(--wordmark); font-weight:400; font-size:88px; line-height:1;
+  color:var(--signal); font-variant-numeric:tabular-nums; letter-spacing:.02em;
+  transition:color .2s;
+}
+.compteur .valeur.fige{color:var(--juste)}
+.compteur .etiquette{
+  font-size:11px; text-transform:uppercase; letter-spacing:.16em;
+  color:var(--doux); margin-top:6px;
+}
+.barre{height:5px; background:var(--surface); border-radius:3px; overflow:hidden; margin-top:16px}
+.barre i{display:block; height:100%; width:100%; background:var(--signal);
+  transform-origin:left; transition:transform .1s linear, background .2s}
+.barre i.urgent{background:var(--rate)}
+.barre i.fige{background:var(--juste)}
+
+.meta{display:flex; justify-content:space-between; align-items:center;
+  color:var(--doux); font-size:12px; text-transform:uppercase; letter-spacing:.1em}
+.question{
+  font-family:var(--display); font-size:26px; font-weight:600; line-height:1.28;
+  margin:16px 0 24px; letter-spacing:-.01em;
+}
+#v-image{
+  width:100%; max-height:300px; object-fit:contain; border-radius:16px;
+  background:#fff; padding:10px; box-sizing:border-box; margin:4px 0 20px;
+}
+#saisie.faux{border-color:var(--rate); animation:secousse .3s}
+@keyframes secousse{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.flash{
+  padding:13px 16px; border-radius:13px; margin-bottom:10px; font-size:14px;
+  background:var(--surface);
+}
+.flash b{color:var(--signal)}
+
+/* --- fil des essais en direct --- */
+.essais-titre{font-size:11px; text-transform:uppercase; letter-spacing:.14em;
+  color:var(--doux); margin:20px 0 10px}
+.essais{display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto}
+.essai{padding:9px 13px; border-radius:11px; background:var(--surface);
+  font-size:14px; animation:apparait .2s ease-out}
+.essai .qui{color:var(--signal); font-weight:600}
+.essai .txt{color:var(--clair)}
+.essai.ok{background:linear-gradient(90deg,rgba(70,214,166,.20),var(--surface))}
+.essai.ok .quoi{color:var(--juste); font-weight:600}
+.essais-vide{color:var(--doux); font-size:13px}
+@keyframes apparait{from{opacity:0; transform:translateY(-4px)}to{opacity:1; transform:none}}
+
+.reponse-bloc{text-align:center; padding:26px 0}
+.reponse-bloc .quoi{color:var(--doux); font-size:12px; text-transform:uppercase; letter-spacing:.14em}
+.reponse-bloc .valeur{font-family:var(--display); font-size:34px; font-weight:800;
+  color:var(--juste); margin-top:8px}
+
+.pied{margin-top:22px; display:flex; justify-content:center}
+button.passer{margin-top:10px; padding:11px; font-size:14px; color:var(--doux)}
+.lien{background:none; border:none; color:var(--doux); font-size:13px;
+  text-decoration:underline; cursor:pointer; width:auto; padding:6px; margin:0}
+.erreur{background:rgba(255,107,107,.14); color:var(--rate); padding:13px 16px;
+  border-radius:13px; margin-bottom:14px; font-size:14px; display:none}
+
+/* --- podium anime --- */
+.podium{display:flex; align-items:flex-end; justify-content:center; gap:8px; margin:18px 0 22px}
+.marche{flex:1; max-width:130px; display:flex; flex-direction:column; align-items:center;
+  animation:monte .5s cubic-bezier(.2,.7,.3,1) both}
+.marche.p1{animation-delay:.35s} .marche.p2{animation-delay:.12s} .marche.p3{animation-delay:.55s}
+@keyframes monte{from{opacity:0; transform:translateY(34px)}to{opacity:1; transform:none}}
+.marche .tete{font-weight:600; font-size:14px; text-align:center; margin-bottom:6px;
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.marche .socle{width:100%; border-radius:13px 13px 0 0; background:var(--surface-haut);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:10px 4px}
+.marche .medaille{font-size:26px; line-height:1}
+.marche .sc{font-family:var(--wordmark); font-size:30px; letter-spacing:.03em; color:var(--signal)}
+.marche.p1 .socle{height:150px; background:linear-gradient(180deg,var(--signal),#B34C00)}
+.marche.p1 .sc{color:#140A00}
+.marche.p2 .socle{height:112px}
+.marche.p3 .socle{height:82px}
+.statcard{display:flex; align-items:center; gap:13px; background:var(--surface);
+  border-radius:13px; padding:12px 16px; margin-bottom:8px; font-size:14px; color:var(--doux)}
+.statcard .emo{font-size:24px; line-height:1}
+.statcard b{color:var(--clair); font-weight:600}
+.indice-mot{letter-spacing:.18em; font-family:var(--wordmark); font-size:22px; color:var(--signal)}
+
+/* --- reglages de partie --- */
+.param{display:flex; align-items:center; justify-content:space-between;
+  background:var(--surface); border-radius:12px; padding:10px 14px; margin-bottom:8px}
+.param .lib{color:var(--doux); font-size:14px}
+.param .ctrl{display:flex; align-items:center; gap:10px}
+.param .val{font-family:var(--wordmark); font-size:24px; color:var(--signal);
+  min-width:56px; text-align:center; letter-spacing:.02em}
+.step{width:34px; height:34px; padding:0; margin:0; border-radius:9px;
+  background:var(--surface-haut); color:var(--clair); font-size:20px; line-height:1}
+.param.ro .step{display:none}
+
+/* --- mode equipes --- */
+.eqban{display:flex; gap:10px; margin:4px 0 16px}
+.eqban .eq{flex:1; border-radius:13px; padding:12px 8px; text-align:center}
+.eqban .eq .n{font-size:11px; text-transform:uppercase; letter-spacing:.12em}
+.eqban .eq .s{font-family:var(--wordmark); font-size:38px; line-height:1; letter-spacing:.03em}
+.eqban .eqA{background:rgba(255,90,82,.16); color:#FF5A52}
+.eqban .eqB{background:rgba(74,144,217,.18); color:#4A90D9}
+.eqban .eq.gagne{outline:2px solid currentColor}
+.dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle}
+.dotA{background:#FF5A52} .dotB{background:#4A90D9}
+.choix-eq{display:flex; gap:8px}
+.choix-eq button{margin:0}
+.choix-eq .cA{background:#FF5A52; color:#fff}
+.choix-eq .cB{background:#4A90D9; color:#fff}
+.choix-eq button.off{opacity:.4}
+
+/* --- cartes de mode --- */
+.modes{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.mode-carte{
+  background:var(--surface); border:2px solid transparent; border-radius:16px;
+  padding:14px 14px 13px; cursor:pointer; user-select:none; position:relative;
+  transition:border-color .15s, background .15s, transform .1s}
+.mode-carte:active{transform:scale(.98)}
+.mode-carte .ic{font-size:26px; line-height:1}
+.mode-carte .ti{font-family:var(--wordmark); font-size:23px; letter-spacing:.04em;
+  margin-top:6px; color:var(--clair)}
+.mode-carte .de{font-size:12px; color:var(--doux); margin-top:3px; line-height:1.3}
+.mode-carte.on{border-color:var(--signal); background:var(--surface-haut)}
+.mode-carte.on .ti{color:var(--signal)}
+.mode-carte.ro{cursor:default}
+.mode-carte .check{position:absolute; top:10px; right:12px; color:var(--signal);
+  font-weight:700; opacity:0}
+.mode-carte.on .check{opacity:1}
+
+/* --- pouvoirs en jeu --- */
+.pouvoirs{margin-top:14px; background:var(--surface); border-radius:15px; padding:12px}
+.pouvoirs .barre-p{display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:10px}
+.pouvoirs .titre-p{font-size:12px; text-transform:uppercase; letter-spacing:.12em;
+  color:var(--doux)}
+.pouvoirs .charges{font-family:var(--wordmark); font-size:15px; letter-spacing:.08em;
+  color:var(--signal)}
+.pouvoirs .charges .vide{color:var(--surface-haut)}
+.pv-grille{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.pv{background:var(--surface-haut); border:none; border-radius:12px; padding:10px 4px;
+  cursor:pointer; color:var(--clair); display:flex; flex-direction:column;
+  align-items:center; gap:3px; width:auto; margin:0}
+.pv .pe{font-size:20px} .pv .pn{font-size:10px; color:var(--doux)}
+.pv:disabled{opacity:.35; cursor:not-allowed}
+.pv.pret{outline:2px solid rgba(255,107,0,.5)}
+.pv.recharge{position:relative; overflow:hidden}
+
+/* --- vies (survie) + coop --- */
+.coeurs{letter-spacing:1px}
+.coeurs .mort{filter:grayscale(1) opacity(.35)}
+.eliminebox{background:rgba(255,90,82,.14); color:var(--rate); border-radius:13px;
+  padding:12px 16px; margin-top:14px; font-size:14px; text-align:center}
+.coopbar{background:var(--surface); border-radius:14px; padding:12px 14px; margin-bottom:14px}
+.coopbar .lib{font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--doux);
+  display:flex; justify-content:space-between}
+.coopbar .piste{height:12px; background:var(--surface-haut); border-radius:7px; overflow:hidden;
+  margin-top:8px}
+.coopbar .piste i{display:block; height:100%; background:linear-gradient(90deg,var(--juste),var(--signal));
+  transition:width .4s}
+.gelvoile{position:fixed; inset:0; background:rgba(74,144,217,.22);
+  backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center;
+  z-index:50; color:#cfe4ff; font-family:var(--wordmark); font-size:40px; letter-spacing:.05em}
+.entete-mode{font-family:var(--wordmark); font-size:34px; letter-spacing:.04em;
+  text-align:center; margin-bottom:12px}
+.tourban{background:var(--surface); border-radius:13px; padding:11px 14px;
+  margin-bottom:12px; text-align:center; font-size:15px; color:var(--clair)}
+.tourban b{color:var(--signal)}
+.bracket{display:flex; flex-direction:column; gap:9px; margin:10px 0}
+.duel{display:flex; align-items:center; gap:10px; background:var(--surface);
+  border-radius:13px; padding:12px 14px}
+.duel .vs{font-family:var(--wordmark); color:var(--doux); font-size:15px}
+.duel .n1,.duel .n2{flex:1; font-weight:600}
+.duel .n2{text-align:right}
+.duel .gagne{color:var(--juste)}
+.duel .perd{color:var(--doux); text-decoration:line-through; opacity:.6}
+.bye{background:var(--surface); border-radius:11px; padding:9px 14px;
+  color:var(--doux); font-size:13px}
+
+.mise-box{background:var(--surface); border-radius:16px; padding:16px 14px; margin-bottom:14px}
+.mise-solde{text-align:center; font-size:16px; margin-bottom:12px; color:var(--clair)}
+.mise-solde b{color:var(--signal); font-family:var(--wordmark); font-size:22px}
+.mise-grille{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.mise-btn{background:var(--surface-haut); border:2px solid transparent; border-radius:13px;
+  padding:12px 10px; color:var(--clair); cursor:pointer; font-size:14px; font-weight:600;
+  display:flex; flex-direction:column; align-items:center; gap:3px; transition:.12s}
+.mise-btn span{font-size:12px; color:var(--doux); font-weight:400}
+.mise-btn:active{transform:scale(.97)}
+.mise-btn.choisi{border-color:var(--signal); background:rgba(90,169,230,.12)}
+.mise-btn.choisi span{color:var(--signal)}
+.mise-libre{display:flex; gap:8px; margin-top:10px}
+.mise-libre input{flex:1; background:var(--surface-haut); border:none; border-radius:11px;
+  padding:11px 12px; color:var(--clair); font-size:15px}
+.mise-btn.petit{flex-direction:row; padding:11px 18px}
+.mise-info{text-align:center; font-size:12px; color:var(--doux); margin-top:11px}
+.mise-info.ok{color:var(--juste)}
+.qd-res{display:flex; flex-direction:column; gap:8px}
+.qd-ligne{display:flex; align-items:center; gap:8px; background:var(--surface);
+  border-radius:13px; padding:11px 14px; font-size:14px}
+.qd-ligne .qd-nom{flex:1; font-weight:600}
+.qd-ligne .qd-mise{color:var(--doux); font-size:12px}
+.qd-ligne .qd-delta{font-family:var(--wordmark); font-size:17px; min-width:52px; text-align:right}
+.qd-ligne .qd-score{min-width:64px; text-align:right; color:var(--clair)}
+.qd-ligne.gagne .qd-delta{color:var(--juste)}
+.qd-ligne.perd .qd-delta{color:var(--rate)}
+.qd-ligne.neutre{opacity:.7}
+
+/* --- avatars --- */
+.avatars{display:grid; grid-template-columns:repeat(8,1fr); gap:6px}
+.av{background:var(--surface); border:2px solid transparent; border-radius:11px;
+  font-size:22px; line-height:1; padding:8px 0; text-align:center; cursor:pointer; user-select:none}
+.av.on{border-color:var(--signal); background:var(--surface-haut)}
+.ava{margin-right:6px}
+
+/* --- accueil : solo + defi --- */
+.duo{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+.duo button{margin:0}
+.defi-carte{margin-top:12px; background:var(--surface); border:2px solid var(--signal);
+  border-radius:16px; padding:14px 16px; cursor:pointer; display:flex; align-items:center; gap:14px}
+.defi-carte .ic{font-size:30px; line-height:1}
+.defi-carte .ti{font-family:var(--wordmark); font-size:24px; letter-spacing:.04em; color:var(--signal)}
+.defi-carte .de{font-size:13px; color:var(--doux); margin-top:2px}
+.defi-carte.fait{border-color:var(--surface-haut)}
+.defi-carte.fait .ti{color:var(--juste)}
+.revision-carte{border-color:#8B7CF6}
+.revision-carte .ti{color:#B3A8FF}
+.revision-carte.fait{border-color:var(--surface-haut); cursor:default}
+.revision-carte.fait .ti{color:var(--doux)}
+.recap-note{font-size:13px; color:var(--doux); text-align:center; margin:4px 8px 0}
+.installer{display:none; margin-top:18px}
+.version{margin-top:22px; text-align:center; font-size:11px; color:#5E5A52; letter-spacing:.06em}
+.ios-aide{display:none; margin-top:14px; font-size:13px; color:var(--doux); text-align:center;
+  background:var(--surface); border-radius:12px; padding:11px 14px}
+
+/* --- interrupteurs (reglages) --- */
+.interr{width:50px; height:28px; border-radius:15px; background:var(--surface-haut);
+  position:relative; cursor:pointer; flex:none; transition:background .15s}
+.interr::after{content:''; position:absolute; top:3px; left:3px; width:22px; height:22px;
+  border-radius:50%; background:var(--doux); transition:transform .15s, background .15s}
+.interr.on{background:rgba(255,107,0,.35)}
+.interr.on::after{transform:translateX(22px); background:var(--signal)}
+.param.ro .interr{cursor:default}
+.param .sous-lib{display:block; font-size:11px; color:#6d685e; margin-top:2px}
+
+/* --- questions speciales --- */
+.badge-type{display:inline-block; font-size:11px; text-transform:uppercase; letter-spacing:.12em;
+  color:#140A00; background:var(--signal); border-radius:7px; padding:4px 8px; margin-bottom:-6px}
+.duel-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
+.duel-opts button{margin:0; padding:18px 10px; font-size:16px; line-height:1.25;
+  background:var(--surface-haut); color:var(--clair); border:2px solid transparent}
+.duel-opts button:not(:disabled):hover{border-color:var(--signal)}
+.duel-opts button.choisi{border-color:var(--signal)}
+.duel-opts .ou{display:none}
+.citez-info{font-size:13px; color:var(--doux); margin:-8px 0 12px}
+/* quiz sonore */
+.audio-zone{display:flex; flex-direction:column; align-items:center; gap:8px; margin:4px 0 16px}
+button.audio-btn{width:auto; padding:16px 26px; font-size:18px; border-radius:40px}
+.audio-onde{font-size:30px; letter-spacing:4px; opacity:.35}
+.audio-onde.joue{opacity:1; animation:onde 1s ease-in-out infinite}
+@keyframes onde{50%{transform:scaleY(1.25)}}
+/* chronologie */
+.chrono-liste{display:flex; flex-direction:column; gap:8px; margin:0 0 12px}
+.chrono-liste button{margin:0; display:flex; align-items:center; gap:12px; text-align:left;
+  padding:13px 14px; font-size:15px; line-height:1.3; background:var(--surface-haut); color:var(--clair);
+  border:2px solid transparent}
+.chrono-liste button .rg{flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  background:var(--surface); color:var(--doux); font-weight:800; font-size:14px}
+.chrono-liste button.pris{border-color:var(--signal)}
+.chrono-liste button.pris .rg{background:var(--signal); color:#140A00}
+.chrono-actions{display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-bottom:14px}
+.chrono-actions button{margin:0}
+.chrono-indic{font-size:12px; color:var(--doux); margin:-4px 0 8px}
+/* carte du monde */
+.carte-box{--mer:#0d2430;position:relative;background:#141b1e;border:1px solid #34434a;border-radius:18px;overflow:hidden;margin:0 0 14px}
+.carte-svg{display:block;width:100%;aspect-ratio:1.58;background:radial-gradient(ellipse at 45% 44%,#183b47,var(--mer) 79%);user-select:none}
+.atlas-live .carte-svg{touch-action:none;cursor:grab;aspect-ratio:1.38;max-height:48dvh;outline-offset:-4px}
+.carte-svg path{fill:#7fa7a5;stroke:#0c2730;stroke-linejoin:round;stroke-width:.68;fill-rule:evenodd;vector-effect:non-scaling-stroke;pointer-events:visibleFill}
+.carte-svg path:nth-child(3n){fill:#96b5aa}
+.carte-svg path:nth-child(3n+1){fill:#82a6a0}
+.carte-svg .grille{fill:none;stroke:#b9e7e8;stroke-opacity:.105;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.carte-svg .equateur{stroke-dasharray:6 6;stroke-opacity:.3}
+.carte-svg.cliquable path{cursor:crosshair}
+@media(hover:hover){.carte-svg.cliquable path:hover{fill:#d5e9df}}
+.carte-svg path.hl,.carte-svg path.hl:hover{fill:#ff760d;stroke:#ffdc91;stroke-width:1.25}
+.carte-svg path.clic,.carte-svg path.clic:hover{fill:#44aaff;stroke:white;stroke-width:1.4}
+.carte-svg path.faux{fill:#ff625e;stroke:#ffb898;stroke-width:1.3}
+.carte-svg circle.repere{fill:none;stroke:#ffac4c;stroke-width:2;pointer-events:none;vector-effect:non-scaling-stroke}
+.carte-aide{font:500 13px/1.35 var(--corps);color:#bed1d4;text-align:center;padding:9px 8px}
+.atlas-tools{display:flex;align-items:center;gap:5px;padding:7px;background:#161d20;border-bottom:1px solid #35474d}
+.atlas-tools select,.atlas-tools button{border:1px solid #415158;border-radius:10px;background:#233238;color:white;min-height:41px;font:700 14px var(--corps);padding:0 7px;margin:0;width:auto;box-shadow:none;text-transform:none;letter-spacing:0}
+.atlas-tools select{min-width:0;flex:1;font-size:16px}
+.atlas-tools button{font-size:23px;min-width:40px;cursor:pointer}
+.atlas-tools output{min-width:43px;text-align:center;color:#88ead2;font:700 14px var(--corps)}
+.atlas-tools button:disabled{opacity:.37;cursor:default}
+.atlas-live button.atlas-send{width:calc(100% - 16px);margin:0 8px 9px;padding:12px;border-radius:11px;font:700 16px var(--corps);letter-spacing:0;text-transform:none;box-shadow:none}
+.atlas-live button.atlas-send:disabled{background:#25353a;color:#a8bac0;opacity:1}
+.atlas-live .atlas-title{display:none}
+.atlas-live.grand{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;margin:0;border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom));background:var(--nuit)}
+.atlas-live.grand .atlas-title{display:flex;justify-content:space-between;align-items:center;padding:7px 15px;font:700 17px var(--corps);gap:8px}
+.atlas-title strong{white-space:nowrap;color:#ffae56}
+.atlas-live.grand .carte-svg{flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+body:has(.atlas-live.grand){overflow:hidden}
+@media(max-width:380px){.atlas-tools{gap:3px;padding:5px}.atlas-tools button{min-width:35px}.atlas-tools output{min-width:37px}}
+
+#ec-jeu:has(.atlas-live) .compteur{margin:6px 0 11px}
+#ec-jeu:has(.atlas-live) .compteur .valeur{font-size:36px;display:inline-block;vertical-align:middle}
+#ec-jeu:has(.atlas-live) .compteur .etiquette{display:inline-block;margin:0 0 0 9px;vertical-align:middle}
+#ec-jeu:has(.atlas-live) .barre{margin-top:6px}
+#ec-jeu:has(.atlas-live) .question{font-size:22px;margin:9px 0 12px}
+#ec-jeu:has(.atlas-live) .badge-type{font-size:11px}
+@media(min-width:700px){#app:has(#ec-jeu.actif .atlas-live){max-width:820px}}
+.atlas-tools select{text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){.atlas-tools select{font-size:14px;padding:0 4px}.atlas-tools button{min-width:36px}}
+@media(max-height:700px){.atlas-live:not(.grand) .carte-svg{max-height:36dvh}}
+#gelvoile{z-index:6001}
+@media(max-width:365px){.atlas-tools output{display:none}}
+.atlas-live:not(.grand) .atlas-return{display:none}
+.atlas-live button.atlas-return{width:calc(100% - 16px);margin:0 8px 9px;padding:12px;border-radius:11px;font:700 16px var(--corps);letter-spacing:0;text-transform:none;box-shadow:none}
+
+/* plus proche */
+.estimations{display:flex; flex-direction:column; gap:6px; margin-top:12px; text-align:left}
+.estimations div{display:flex; justify-content:space-between; gap:10px; background:var(--surface);
+  border-radius:10px; padding:8px 12px; font-size:14px}
+.estimations b{color:var(--juste)}
+.montre-ban{font-size:14px; color:var(--doux); text-align:center; margin-bottom:6px}
+.montre-ban b{color:var(--signal); font-size:18px}
+.pris-liste{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+.pris{background:rgba(70,214,166,.14); color:var(--juste); border-radius:9px; padding:6px 10px;
+  font-size:13px}
+.pris b{color:var(--clair); font-weight:600}
+#v-image{transition:filter .25s linear}
+.cadre-img{overflow:hidden; border-radius:16px; margin:4px 0 20px}
+.cadre-img #v-image{margin:0}
+.cadre-img{position:relative}
+.cadre-img.charge{min-height:180px; background:#fff}
+.cadre-img.charge::after{content:""; position:absolute; left:50%; top:50%; width:34px; height:34px;
+  margin:-17px 0 0 -17px; border-radius:50%; border:3px solid #ddd; border-top-color:#999;
+  animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#reco{position:fixed; top:0; left:0; right:0; z-index:999; display:none; text-align:center;
+  background:#E8A33D; color:#1a1a1a; font-size:13px; font-weight:600; padding:7px 10px}
+
+/* --- rebus emojis --- */
+.rebus-type{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.14em;
+  color:var(--doux); font-weight:600; margin-bottom:8px}
+.rebus{display:block; font-size:58px; line-height:1.2; letter-spacing:6px; text-align:center;
+  word-break:break-word; margin:6px 0 4px}
+@media (max-width:380px){ .rebus{font-size:46px} }
+
+/* --- reactions --- */
+.reacts{display:none; position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom)); z-index:40; gap:4px;
+  background:rgba(26,25,22,.92); border-radius:16px; padding:6px; backdrop-filter:blur(6px)}
+.reacts button{width:42px; height:42px; padding:0; margin:0; font-size:22px; line-height:1;
+  background:transparent; border-radius:11px}
+.reacts button:active{background:var(--surface-haut)}
+.flotte{position:fixed; bottom:70px; z-index:45; pointer-events:none; text-align:center;
+  animation:flotte 2.4s ease-out forwards}
+.flotte .e{font-size:38px; line-height:1}
+.flotte .n{font-size:11px; color:var(--clair); background:rgba(0,0,0,.55); border-radius:6px;
+  padding:2px 6px; margin-top:2px; white-space:nowrap}
+@keyframes flotte{0%{opacity:0; transform:translateY(0) scale(.6)}
+  12%{opacity:1; transform:translateY(-30px) scale(1.1)}
+  100%{opacity:0; transform:translateY(-320px) scale(1)}}
+body.avec-reacts #app{padding-bottom:64px}
+
+/* --- signalement --- */
+.signal-menu{display:none; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px}
+.signal-menu button{width:auto; margin:0; padding:9px 13px; font-size:13px;
+  background:var(--surface); color:var(--clair)}
+
+/* --- defi du jour --- */
+.defi-titre{font-family:var(--wordmark); font-size:46px; letter-spacing:.03em; text-align:center;
+  line-height:1}
+.defi-titre span{color:var(--signal)}
+.defi-score{text-align:center; color:var(--doux); margin:6px 0 18px}
+.defi-score b{color:var(--clair); font-size:20px}
+.defi-grille{display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:18px}
+.defi-grille span{width:26px; height:26px; border-radius:6px; display:block;
+  animation:apparait .3s ease-out both}
+.defi-grille .vite{background:var(--signal)}
+.defi-grille .ok{background:#F5C542}
+.defi-grille .rate{background:var(--surface-haut)}
+.defi-legende{display:flex; justify-content:center; gap:14px; font-size:12px; color:var(--doux);
+  margin-bottom:16px}
+.defi-legende i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px;
+  vertical-align:-1px}
+/* recap de fin : revoir les questions */
+.recap{margin:18px 0 6px}
+.recap-titre{font-family:var(--display); font-weight:800; font-size:17px; margin:0 2px 10px;
+  display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.recap-titre small{font-family:var(--corps); font-weight:400; font-size:13px; color:var(--doux)}
+.rq{display:flex; gap:12px; background:var(--surface); border-radius:14px; padding:12px;
+  margin-bottom:8px; border-left:4px solid var(--surface-haut); text-align:left}
+.rq.ok{border-left-color:var(--juste)} .rq.ko{border-left-color:var(--rate)}
+.rq img{width:64px; height:64px; object-fit:cover; border-radius:10px; flex:none; background:var(--surface-haut)}
+.rq .corps{min-width:0; flex:1}
+.rq .num{font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.08em}
+.rq .qq{font-size:14px; line-height:1.35; margin:3px 0 6px; overflow-wrap:anywhere}
+.rq .qq .em{font-size:26px; letter-spacing:3px}
+.rq .bonne{font-weight:700; color:var(--juste); overflow-wrap:anywhere}
+.rq .ta{font-size:13px; color:var(--doux); margin-top:3px; overflow-wrap:anywhere}
+.rq .ta s{color:var(--rate)}
+.rq .plus{display:inline-block; margin-top:6px; font-size:12px; color:var(--signal); text-decoration:none}
+.rq .marque{flex:none; font-size:18px; line-height:1; color:var(--rate)}
+.rq.ok .marque{color:var(--juste)}
+button.recap-btn{margin-top:14px}
+button.rev-btn{background:#8B7CF6; color:#fff}
+.defi-prochain{text-align:center; font-size:13px; color:var(--doux); margin-top:14px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+<style>#alerte-m{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:9999;background:#962c44;color:white;border-radius:15px;padding:16px;width:min(90%,390px)}
+#ec-mission{color:#f6f7ff;background:radial-gradient(ellipse at top right,#243a52,transparent 65%),#101628;border:1px solid #334461;border-radius:24px;padding:20px;overflow-wrap:anywhere}
+#ec-mission header{display:flex;align-items:center;justify-content:space-between;color:#87f4da;letter-spacing:2px;font-weight:800;font-size:12px}
+#ec-mission time{font:700 21px monospace;color:#ffda75}
+#ec-mission h2{font-size:26px;margin:18px 0 10px;color:white}
+#ec-mission p{line-height:1.45;margin:10px 0;color:#d2dcef}
+#ec-mission img{width:100%;height:clamp(125px,27vh,280px);object-fit:contain;background:#080e1c;border-radius:16px}
+#ec-mission article,#ec-mission details{background:#223049;padding:13px;border-radius:12px;margin:8px 0;border-left:3px solid #72e6d1}
+#ec-mission summary{cursor:pointer;font-weight:bold}
+#ec-mission button{margin:7px 0;padding:13px;font-size:16px}
+#ec-mission button.alt{background:#283754;color:#e7efff;border:1px solid #475878;box-shadow:none}
+#ec-mission input{margin-top:8px;background:#101628;color:white;border:1px solid #647596}
+#ec-mission input[inputmode=numeric]{text-align:center;letter-spacing:6px;font:700 24px monospace}
+#ec-mission .butin{display:flex;gap:7px;margin:12px 0}
+#ec-mission .butin b{flex:1;background:#091223;border-radius:10px;color:#ffda75;text-align:center;font:700 22px monospace;padding:10px 0}
+#ec-mission .butin small{display:block;font-size:10px;color:#abc1dc;margin-bottom:4px}
+#ec-mission.braquage{--or:#ffad56;--led:#66ebc0;padding:14px;background:linear-gradient(120deg,#212322,#101112 60%);border:1px solid #43433e;box-shadow:inset 0 1px #ffffff19;border-radius:20px}
+#ec-mission.braquage header{position:sticky;top:4px;z-index:3;background:#111312f7;padding:4px 9px;border:1px solid #444640;border-radius:12px;color:var(--or);letter-spacing:1px;font:700 11px monospace;gap:4px}
+#ec-mission.braquage time{font:700 clamp(23px,7vw,32px) monospace;color:var(--or);text-shadow:0 0 15px #ff92004d}
+#ec-mission.braquage button.son{width:auto;padding:10px;margin:0;border-radius:8px;background:#30312e;color:white;font:700 12px system-ui;box-shadow:none;text-transform:none}
+#ec-mission.braquage.urgence{--or:#ff7566;border-color:#b54536}
+#ec-mission.urgence header{animation:alarme 1.6s ease-in-out infinite}
+@keyframes alarme{50%{box-shadow:0 0 14px #ec331c70}}
+#ec-mission.braquage .console{display:flex;align-items:center;gap:12px;margin:12px 0;background:radial-gradient(circle at 12% 50%,#454641,transparent 44%),repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 6px),#191b1b;padding:9px;border:1px solid #3e403a;border-radius:15px}
+.console svg{width:30%;max-width:108px;flex:none;overflow:visible}
+.console section{flex:1;min-width:0}
+#ec-mission.braquage h2{font:800 clamp(21px,6vw,28px)/1.04 var(--display);letter-spacing:-.6px;margin:6px 0 10px}
+.console small,.indiceprive{font:700 11px monospace;letter-spacing:1px;color:var(--or)}
+.verrous{display:flex;gap:5px}
+.verrous i{height:6px;flex:1;background:#414443;border-radius:2px}
+.verrous i.ok{background:var(--led);box-shadow:0 0 9px #66ebc049}
+.verrous i.encours{background:var(--or)}
+.roue{transform-origin:60px 60px;transform:rotate(var(--angle))}
+.deverrouille .roue{animation:tour 1.25s cubic-bezier(.19,.76,.24,1)}
+@keyframes tour{from{transform:rotate(calc(var(--angle) - 270deg))}65%{transform:rotate(calc(var(--angle) + 16deg))}}
+.porte{transform-origin:14px 60px}
+.gagne .porte{animation:porte 1.3s .65s both}
+@keyframes porte{to{transform:perspective(220px) rotateY(-76deg)}}
+#ec-mission.braquage p{font-size:15px;color:#e2ded4;line-height:1.4}
+#ec-mission.braquage article,#ec-mission.braquage details{background:#292a27;border-color:var(--or);padding:11px 12px}
+#ec-mission.braquage article{font-weight:650}
+#ec-mission.braquage .butin b{background:#0b0d0c;border:1px solid #393c37;padding:6px 0;color:var(--led)}
+#ec-mission.braquage .butin small{color:#bbbcb3}
+#ec-mission.braquage button.alt{background:#292a27;border-color:#484a46}
+#ec-mission.braquage input{background:#0b0d0c;border-color:#656961;color:var(--or);padding:10px}
+#ec-mission.braquage input:focus{border-color:var(--or)}
+#ec-mission.braquage .retour{color:var(--led);font-weight:700}
+#ec-mission.braquage .refus{color:#ff8978}
+.refus+form input{animation:refus .28s}
+@keyframes refus{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){#ec-mission.braquage *{animation:none!important}.gagne .porte{transform:scaleX(.2)}}
+#app:has(#ec-mission.actif){min-width:0} #ec-mission.braquage input{width:100%;border-radius:12px} #ec-mission.braquage input::placeholder{color:#a29b88} @media(max-width:350px){#ec-mission.braquage{padding:10px}#ec-mission.braquage header{padding:4px 6px}}
+#ec-mission.fete{background:linear-gradient(140deg,#292520,#151412 65%);border-color:#433f39;padding:18px}
+#ec-mission.fete header{color:#ffad69;font-size:17px;letter-spacing:0;font-family:var(--display);gap:8px}
+#ec-mission.fete time{white-space:nowrap}
+#ec-mission.fete small{display:block;margin:18px 0 8px;color:#f2b57b;font:700 12px monospace;letter-spacing:1px}
+#ec-mission.fete h2{font:800 24px/1.15 var(--display)}
+#ec-mission.fete p{color:#e1dcd3;font-size:15px}
+#ec-mission.fete article{background:#35332e;border-color:#68d8b7}
+#ec-mission.fete input{width:100%;font-size:17px;color:white;background:#100f0d;border:1px solid #786858;padding:14px;border-radius:12px}
+#ec-mission.fete button.alt{white-space:normal;overflow-wrap:anywhere;background:#302e2b;border-color:#514d45;text-transform:none}
+.fete .rang{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff21;padding:11px 0;gap:10px}
+.fete strong{color:#69e5bc;white-space:nowrap}
+#app:has(.fete.actif){min-width:0}
+.ana-lettres{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px auto;max-width:410px}
+.ana-lettres button{padding:0;margin:0;min-width:0;border:0;display:grid;place-items:center;width:clamp(29px,8.5vw,39px);height:1.4em;color:#24170c;background:#ffe1af;border-radius:7px;box-shadow:0 3px #cc8243;font:800 clamp(21px,6vw,28px)/1 var(--display)}
+.ana-aide{display:block;text-transform:none;font:500 13px/1.4 var(--corps);color:#d9c9b5;letter-spacing:0}
+.lettres-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+#ec-mission.fete .lettres-duo button{margin:0;font-size:24px;padding:18px}
+#ec-mission.fete header{flex-wrap:wrap}
+.sources-quiz{font-size:13px;line-height:1.5;color:#c6bfb3;text-align:center;margin-top:14px}.sources-quiz summary{cursor:pointer}.sources-quiz a{color:#ffb16e}.sources-quiz p{margin:10px 0}#choix-rapide:not([hidden]){display:flex;gap:8px}
+#choix-rapide select,#retablir-cats,#ana-actions button{padding:11px;border-radius:10px;font:600 15px var(--corps);margin:0;box-shadow:none}
+#choix-rapide select{color:white;background:#252420;border:1px solid #70675c;flex:1;min-width:0;font-size:16px}
+#retablir-cats,#ana-actions .effacer{width:auto;background:#302e29;color:#fff;border:1px solid #51493f}
+#etat-cats{margin:10px 0 14px;font-size:13px;line-height:1.45;color:#e5cdb6}
+#v-cats[hidden],#choix-rapide[hidden],#ana-actions[hidden],#saisie:disabled + #ana-actions{display:none}
+#ana-actions{display:flex;gap:9px;margin-top:8px}
+#ana-actions .envoyer{flex:1}
+.ana-lettres button:disabled{opacity:.28;box-shadow:none}
+.ana-lettres button{touch-action:manipulation;min-height:40px}
+</style><style>#ec-mission .souvenirs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:450px;margin:10px auto}
+#ec-mission .souvenirs div{display:grid;place-content:center;text-align:center;aspect-ratio:1;border:1px solid #50483c;border-radius:14px;background:#242421;font-size:clamp(24px,8vw,42px);line-height:1.25}
+#ec-mission .souvenirs span{font:700 12px monospace;color:#ffbe70}
+#ec-mission.fete button.placee{background:#193c35;color:#84ffd8;white-space:normal;text-transform:none;border:1px solid #50cfa4}
+#ec-mission.fete button:disabled{opacity:.4}
+</style></head>
+<body>
+<div id="reco">Connexion perdue… reconnexion en cours</div>
+<div id="app">
+
+  <!-- BARRE HAUT (code du salon + retour accueil) -->
+  <div id="topbar" style="display:none; align-items:center; justify-content:space-between; margin-bottom:16px; gap:12px">
+    <span id="v-code-mini" style="font-family:var(--wordmark); font-size:22px; letter-spacing:.14em; color:var(--signal)"></span>
+    <button id="b-home" class="mini discret" title="Revenir a l'accueil">&#8962; Accueil</button>
+  </div>
+
+  <!-- ACCUEIL -->
+  <div class="ecran actif" id="ec-accueil">
+    <div class="entete">
+      <svg class="loupe" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="40" cy="40" r="30" fill="#FF6B00"/>
+        <line x1="27" y1="42" x2="45" y2="26" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="40" cy="40" r="30" stroke="#FFFFFF" stroke-width="5"/>
+        <line x1="61" y1="61" x2="90" y2="90" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+      </svg>
+      <div class="marque">
+        <span class="l">Break</span>
+        <span class="l">The</span>
+        <span class="l or">Quiz</span>
+      </div>
+    </div>
+    <p class="sous">Un quiz entre amis. Chacun sur son telephone, tout le monde dans le meme salon. Le premier qui trouve marque le plus.</p>
+    <div id="err" class="erreur"></div>
+    <div class="bloc">
+      <label for="pseudo">Ton pseudo</label>
+      <input type="text" id="pseudo" maxlength="16" placeholder="Amine" autocomplete="off">
+    </div>
+    <div class="bloc">
+      <label>Ton avatar</label>
+      <div class="avatars" id="v-avatars"></div>
+    </div>
+    <button id="b-creer">Creer un salon</button>
+    <button onclick="location.href='/escales/'" style="background:linear-gradient(105deg,#361615,#171212);color:#ffcf94;border:1px solid #b47942">🗝️ Escape Game · 8 aventures</button>
+    <button class="discret" id="b-solo">🎯 Jouer seul</button>
+    <a style="display:block;text-align:center;color:#ffbf84;padding:8px;font-size:14px" href="https://breakthecodedz.com/experiences.html?utm_medium=referral&utm_source=breakthequiz&utm_campaign=accueil" target="_blank" rel="noopener">Escape game à Draria · Découvrir les salles ↗</a>
+    <div class="defi-carte" id="b-defi">
+      <div class="ic">📅</div>
+      <div><div class="ti" id="v-defi-ti">Défi du jour</div>
+      <div class="de" id="v-defi-de">10 questions, les mêmes pour tout le monde. Partage ton score !</div></div>
+    </div>
+    <div class="defi-carte revision-carte" id="b-revision" style="display:none">
+      <div class="ic">🧠</div>
+      <div><div class="ti" id="v-rev-ti">Réviser mes erreurs</div>
+      <div class="de" id="v-rev-de"></div></div>
+    </div>
+    <div class="sep">ou</div>
+    <div class="bloc">
+      <label for="code">Code du salon</label>
+      <input type="text" id="code" maxlength="4" placeholder="ABCD"
+             autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+    </div>
+    <button class="discret" id="b-rejoindre">Rejoindre</button>
+    <button class="discret installer" id="b-installer">📲 Installer l'appli sur mon téléphone</button>
+    <p class="version" id="v-version"></p><details class="sources-quiz"><summary>Photos des stades et dinosaures · Crédits</summary><p>Wikimedia Commons · Miniatures non retouchées. Chaque lien indique la source et sa licence.</p><p><a href="https://commons.wikimedia.org/wiki/File:Tyrannosaurus_Rex_Holotype.jpg" target="_blank" rel="noopener noreferrer">Photo 1 · ScottRobertAnselmo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Triceratops_herd_AM.jpg" target="_blank" rel="noopener noreferrer">Photo 2 · IJReid</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Journal.pone.0138352.g001A.jpg" target="_blank" rel="noopener noreferrer">Photo 3 · Susannah Maidment et al. &amp; Natural History Museum, London</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:CM_Diplodocus.jpg" target="_blank" rel="noopener noreferrer">Photo 4 · ScottRobertAnselmo</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:FSAC-KK-11888.jpg" target="_blank" rel="noopener noreferrer">Photo 5 · 3blindMies</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Ankylosaur_head_-_cast_-_Custer_County_Montana_-_Museum_of_the_Rockies_-_2013-07-08.jpg" target="_blank" rel="noopener noreferrer">Photo 6 · Tim Evanson</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Velociraptor_skeleton_white_background.jpg" target="_blank" rel="noopener noreferrer">Photo 7 · Eduard Solà Vázquez</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:WLA_hmns_Allosaurus_White_Background.jpg" target="_blank" rel="noopener noreferrer">Photo 8 · The_Wookies</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener noreferrer">CC BY 2.5</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Apatosaurus_louisae_-_CM.jpg" target="_blank" rel="noopener noreferrer">Photo 9 · AbstractionBlue</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Brontosaurus_excelsus_remount_in_the_Peabody_Museum.jpg" target="_blank" rel="noopener noreferrer">Photo 10 · Matthew Bellemare</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Archaeopteryx_lithographica_%28Berlin_specimen%29.jpg" target="_blank" rel="noopener noreferrer">Photo 11 · H. Raab (User: Vesta)</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Pachycephalosaurus_wyomingensis_ROM.jpg" target="_blank" rel="noopener noreferrer">Photo 12 · IJReid</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Deinonychus_cast.jpg" target="_blank" rel="noopener noreferrer">Photo 13 · AbstractionBlue</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Giganotosaurus_at_Fernbank.jpg" target="_blank" rel="noopener noreferrer">Photo 14 · Jonathan Chen</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Therizinosaurus_arms.jpg" target="_blank" rel="noopener noreferrer">Photo 15 · Yuya Tamai from Gifu, Japan</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Gallimimus_bullatus.001_-_Natural_History_Museum_of_London.JPG" target="_blank" rel="noopener noreferrer">Photo 16 · Fernando Losada Rodríguez</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Maiasaura_skeleton.jpg" target="_blank" rel="noopener noreferrer">Photo 17 · Meridas (Vladimír Socha)</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Andrewsi.jpg" target="_blank" rel="noopener noreferrer">Photo 18 · Tadek Kurpaski from London, Poland</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:StyracosaurCMN2.jpg" target="_blank" rel="noopener noreferrer">Photo 19 · LittleLazyLass</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:BYU_Utahraptor_skeletal_mount.jpg" target="_blank" rel="noopener noreferrer">Photo 20 · Jaren Wilkey</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Argentinosaurus_skeleton%2C_PLoS_ONE.png" target="_blank" rel="noopener noreferrer">Photo 21 · William Irvin Sellers, Lee Margetts, Rodolfo Aníbal Coria, Phillip Lars Manning</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener noreferrer">CC BY 2.5</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Amargasaurus_in_Prague_National_Museum.jpg" target="_blank" rel="noopener noreferrer">Photo 22 · Jan Helebrant</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Carnegie_Corythosaurus.jpg" target="_blank" rel="noopener noreferrer">Photo 23 · James Tiffin Jr.</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Ceratosaurus_mount_utah_museum_1.jpg" target="_blank" rel="noopener noreferrer">Photo 24 · Jens Lallensack</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Plateosaurus_Skelett_2.jpg" target="_blank" rel="noopener noreferrer">Photo 25 · FunkMonk</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Acrocanthosaurus_skeleton_%281%29.jpg" target="_blank" rel="noopener noreferrer">Photo 26 · Famille Wielosz-Caron</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Ultimate_Dinosaurs_Carcharodontosaurus.jpg" target="_blank" rel="noopener noreferrer">Photo 27 · Matthew Deery</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Nigersaurus_mount.jpg" target="_blank" rel="noopener noreferrer">Photo 28 · Kabacchi</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Deinocheirus_mount.jpg" target="_blank" rel="noopener noreferrer">Photo 29 · ケラトプスユウタ</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Paris_Parc_des_Princes_1.jpg" target="_blank" rel="noopener noreferrer">Photo 30 · Валерий Дед</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:London_Wembley.jpg" target="_blank" rel="noopener noreferrer">Photo 31 · Arne Müseler</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:2023_07_31_arne_mueseler_00060-Verbessert-RR_%2853106651455%29.jpg" target="_blank" rel="noopener noreferrer">Photo 32 · Arne Müseler from Salzburg, AT</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Liverpool_anfield_road_stadium.jpg" target="_blank" rel="noopener noreferrer">Photo 33 · Arne Müseler</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:London_Emirates_Stadium_arsenal.jpg" target="_blank" rel="noopener noreferrer">Photo 34 · Arne Müseler</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:London_Stamford_Bridge.jpg" target="_blank" rel="noopener noreferrer">Photo 35 · Arne Müseler</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:City_of_Manchester_Stadium_2023_cropped.jpg" target="_blank" rel="noopener noreferrer">Photo 36 · Arne Müseler, cropped by Blackcat</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Estadio_Santiago_Bernab%C3%A9u_-_Real_Madrid-Real_Sociedad.jpg" target="_blank" rel="noopener noreferrer">Photo 37 · Badefa</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Camp_Nou_aerial.jpg" target="_blank" rel="noopener noreferrer">Photo 38 · Oh-Barcelona.com from Barcelona, Spain</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Atleti_vs_Villarreal_-_September_2025.jpg" target="_blank" rel="noopener noreferrer">Photo 39 · Elwin594</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Stadio_Meazza_2021_3.jpg" target="_blank" rel="noopener noreferrer">Photo 40 · Prelvini</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Stadio_Olimpico_2024.jpg" target="_blank" rel="noopener noreferrer">Photo 41 · Messapi, cropped by Blackcat</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Allianz_Arena_2008-02-09.jpg" target="_blank" rel="noopener noreferrer">Photo 42 · 2015 Michael 2015</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Signal_iduna_park_stadium_dortmund_4.jpg" target="_blank" rel="noopener noreferrer">Photo 43 · Arne Müseler / www.arne-mueseler.com</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Maracana_2022.jpg" target="_blank" rel="noopener noreferrer">Photo 44 · Arne Müseler / www.arne-mueseler.com</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_Alberto_J._Armando_%22La_Bombonera%22_01.jpg" target="_blank" rel="noopener noreferrer">Photo 45 · ProtoplasmaKid</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_Azteca_-_2026_-_02.jpg" target="_blank" rel="noopener noreferrer">Photo 46 · ProtoplasmaKid</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Ibrox_Stadium%2C_Rangers_FC_%28cropped%29.jpg" target="_blank" rel="noopener noreferrer">Photo 47 · Lesterhobbes764</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Stade_5_Juillet_1962.jpg" target="_blank" rel="noopener noreferrer">Photo 48 · Billal Haddadi</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Nelson_Mandela_Stadium.jpg" target="_blank" rel="noopener noreferrer">Photo 49 · Fan of the page</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Stade_de_Oran.jpg" target="_blank" rel="noopener noreferrer">Photo 50 · Abdelka37</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Mohammed_V_stadium.jpg" target="_blank" rel="noopener noreferrer">Photo 51 · DRONE PROD-CINE MAROC</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Mozambique-Tunisia_match_2009.jpg" target="_blank" rel="noopener noreferrer">Photo 52 · khaled abdelmoumen</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:2017_AFL_Grand_Final_panorama_during_national_anthem.jpg" target="_blank" rel="noopener noreferrer">Photo 53 · Flickerd</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Arlington_June_2020_4_%28AT%26T_Stadium%29.jpg" target="_blank" rel="noopener noreferrer">Photo 54 · Michael Barera</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Stade_de_la_Meinau_-_Vue_depuis_les_gradins_-_pelouse_%281%29.jpg" target="_blank" rel="noopener noreferrer">Photo 55 · Gzen92</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Lille_vs_PSG_2019_-_Stade_Pierre_Mauroy.jpg" target="_blank" rel="noopener noreferrer">Photo 56 · Liondartois</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Matmut_stadium_de_gerland.jpg" target="_blank" rel="noopener noreferrer">Photo 57 · Cessna69</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Stade_Bollaert_Delelis.JPG" target="_blank" rel="noopener noreferrer">Photo 58 · Liondartois</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Match_ASSE_x_OL_-_Stade_Geoffroy-Guichard_-_6_octobre_2019_-_St_%C3%89tienne_Loire_5.jpg" target="_blank" rel="noopener noreferrer">Photo 59 · Chabe01</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Panoramio_-_V%26A_Dudush_-_stade_Louis_II.jpg" target="_blank" rel="noopener noreferrer">Photo 60 · V&amp;A Dudush</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Mestalla_Stadium_Valencia_vs_Villarreal_2026.7.jpg" target="_blank" rel="noopener noreferrer">Photo 61 · Byxelized</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Newcastle_st-james-park_stadium.jpg" target="_blank" rel="noopener noreferrer">Photo 62 · Arne Müseler</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Estadio_mas_monumental.jpg" target="_blank" rel="noopener noreferrer">Photo 63 · Dibumartinez23</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Dublin_aviva_stadium.jpg" target="_blank" rel="noopener noreferrer">Photo 64 · Arne Müseler</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 de</a></p><p><a href="https://commons.wikimedia.org/wiki/File:Principality_Stadium_May_3%2C_2016.jpg" target="_blank" rel="noopener noreferrer">Photo 65 · Clint Budd from About 15 miles North of Swansea, Wales</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></p></details>
+    <div class="ios-aide" id="v-ios-aide">📲 Pour installer l'appli sur iPhone : touche <b>Partager</b> puis <b>Sur l'écran d'accueil</b>.</div>
+  </div>
+
+  <!-- SALON -->
+  <div id="alerte-m" role="alert" hidden></div>
+  <div class="ecran" id="ec-mission"></div>
+  <div class="ecran" id="ec-salon">
+    <div id="v-code-zone">
+      <div class="code" id="v-code">----</div>
+      <p class="code-aide">Partage ce code pour qu'ils te rejoignent</p>
+    </div>
+    <div id="v-solo-tete" style="display:none" class="entete-mode">🎯 Partie solo</div>
+    <div class="bloc">
+      <label for="une-cat">Catégories</label>
+      <div id="choix-rapide">
+        <select id="une-cat" aria-label="Jouer avec une seule catégorie"></select>
+        <button id="retablir-cats" type="button">Par défaut</button>
+      </div>
+      <p id="etat-cats" aria-live="polite"></p>
+      <div class="jetons" id="v-cats"></div>
+    </div>
+    <div class="bloc">
+      <label>Difficulte</label>
+      <div class="jetons" id="v-difs"></div>
+    </div>
+    <div class="bloc">
+      <label>Mode de jeu</label>
+      <div class="modes" id="v-modes"></div>
+      <div id="v-equipe-choix" style="display:none; margin-top:12px"></div>
+    </div>
+    <div class="bloc" hidden id="prefs-fete"></div>
+    <div class="bloc">
+      <label>Reglages de la partie</label>
+      <div id="v-params"></div>
+    </div>
+    <div class="bloc" id="v-joueurs-bloc">
+      <label>Joueurs</label>
+      <div id="v-joueurs"></div>
+    </div>
+    <button id="b-demarrer">Lancer la partie</button>
+    <p class="code-aide" id="v-attente" style="margin-top:14px"></p>
+  </div>
+
+  <!-- JEU -->
+  <div class="ecran" id="ec-jeu">
+    <div class="meta">
+      <span id="v-cat"></span>
+      <span id="v-num"></span>
+    </div>
+    <div id="v-eq-jeu"></div>
+    <div id="v-coop"></div>
+    <div id="v-tour"></div>
+    <div class="compteur">
+      <div class="valeur" id="v-pts">10</div>
+      <div class="etiquette" id="v-pts-txt">points en jeu</div>
+      <div class="barre"><i id="v-barre"></i></div>
+    </div>
+    <div id="v-badge"></div>
+    <p class="question" id="v-question"></p>
+    <div class="cadre-img"><img id="v-image" alt="" style="display:none"></div>
+    <div id="v-citez"></div>
+    <div id="v-duel"></div>
+    <div id="v-audio"></div>
+    <div id="v-chrono"></div>
+    <div id="v-carte"></div>
+    <input type="text" id="saisie" placeholder="Ta reponse" autocomplete="off"
+           autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div id="ana-actions" hidden>
+      <button type="button" class="effacer" id="ana-retour" aria-label="Effacer la dernière lettre">⌫</button>
+      <button type="button" class="effacer" id="ana-reset">Effacer</button>
+      <button type="button" class="envoyer" id="ana-ok">Valider</button>
+    </div>
+    <button class="discret passer" id="b-passer" style="display:none">⏭ Passer cette question</button>
+    <div class="pouvoirs" id="v-pouvoirs" style="display:none"></div>
+    <div id="v-elimine"></div>
+    <div id="v-flash" style="margin-top:16px"></div>
+    <div class="essais-titre">Reponses des joueurs</div>
+    <div class="essais" id="v-essais"></div>
+    <div class="pied" style="flex-direction:column; align-items:center">
+      <button class="lien" id="b-signaler">Signaler cette question</button>
+      <div class="signal-menu" id="v-signal-menu">
+        <button data-raison="reponse">❌ Mauvaise réponse</button>
+        <button data-raison="image">🖼️ Image cassée / pas claire</button>
+        <button data-raison="question">❓ Question pas claire</button>
+        <button data-raison="autre">Autre</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRE DEUX MANCHES -->
+  <div class="ecran" id="ec-pause">
+    <div class="reponse-bloc" id="v-reponse-bloc">
+      <div class="quoi">La reponse etait</div>
+      <div class="valeur" id="v-reponse"></div>
+      <div id="v-trouvees" style="margin-top:12px"></div>
+    </div>
+    <div id="v-eq-pause"></div>
+    <div id="v-scores"></div>
+  </div>
+
+  <!-- FIN -->
+  <div class="ecran" id="ec-fin">
+    <div id="v-defi-fin" style="display:none"></div>
+    <div id="v-fin-normale">
+      <div id="v-eq-fin"></div>
+      <div class="podium" id="v-podium"></div>
+      <div id="v-stats" style="margin-bottom:18px"></div>
+      <p class="sous" id="v-classement-titre">Classement final</p>
+      <div id="v-classement"></div>
+    </div>
+    <div id="v-recap"></div>
+    <button id="b-rejouer">Rejouer</button>
+    <button class="discret" id="b-fin-accueil" style="display:none">Retour à l'accueil</button>
+  </div>
+
+</div>
+
+<!-- reactions emoji (parties a plusieurs) -->
+<div class="reacts" id="v-reacts"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const CATS = {algerie:"Algerie", football:"Football", nba:"NBA", sport:"Sport",
+  anime:"Anime", film:"Film", series:"Series", culture_g:"Culture G", geographie:"Geographie",
+  histoire:"Histoire", physique:"Physique", musique:"Musique",
+  animaux:"Animaux", voitures:"Voitures", jeuxvideo:"Jeux vidéo", logos:"Logos", drapeaux:"Drapeaux",
+  aliments:"Aliments", langues:"Langues", corps:"Corps humain",
+  cuisine:"Cuisine du monde", espace:"Espace", races:"Chiens & chats",
+  nature:"Nature", jeuxsociete:"Jeux de société",
+  monuments:"Monuments", tableaux:"Tableaux", instruments:"Instruments",
+  emojis:"Rébus émojis", anagrammes:"🔀 Anagrammes", dinosaures:"🦖 Dinosaures", stades:"🏟️ Stades", pieges:"🪤 Questions pièges", sons:"Sons 🔊"};
+const DIFS = {facile:"Facile", moyen:"Moyen", difficile:"Difficile"};
+
+const MODES = {
+  basique: {t:"Basique", e:"🎯", d:"Le classique. Premier au score cible gagne."},
+  pouvoirs:{t:"Pouvoirs", e:"🃏", d:"Comme le basique, mais on gagne des cartes de pouvoir : indice, gel, ×2, passe."},
+  equipes: {t:"Équipes", e:"🔴🔵", d:"Rouge contre Bleu, score commun."},
+  survie:  {t:"Survie", e:"❤️", d:"3 vies. Rate une manche, perds une vie. Dernier en vie gagne."},
+  blitz:   {t:"Blitz", e:"⚡", d:"Chrono ultra court, 20 manches rapides."},
+  coop:    {t:"Coop", e:"🤝", d:"Tous ensemble contre le chrono, un seul score."},
+  chacun:  {t:"Chacun son tour", e:"🎤", d:"Un joueur répond à la fois, à tour de rôle."},
+  tournoi: {t:"Tournoi", e:"🏆", d:"Duels 1v1 à élimination directe jusqu'au champion."},
+  bombe:   {t:"Bombe", e:"💣", d:"Patate chaude : réponds vite et refile la bombe. Celui qui l'a quand elle explose perd une vie."},
+  contrat:{t:"Le Contrat",e:"📜",d:"2–10 joueurs · Trouve la réponse et réussis ta mission secrète pour gagner un bonus."},
+  plafond:{t:"Ni trop, ni trop peu",e:"⚖️",d:"2–10 joueurs · Donne l’estimation la plus proche sans dépasser."},
+  expert:{t:"Le Faux Expert",e:"🧐",d:"3–10 joueurs · Chacun défend à voix haute une réponse imposée. Aux autres de démasquer le mensonge !"},
+  plusmoins:{t:"Plus ou Moins",e:"↕️",d:"1–10 joueurs · Dix comparaisons dans un thème parmi 20. Enchaîne les bonnes réponses pour passer de 5 à 10 puis 15 points."},
+  memoire:{t:"Mémoire de poisson",e:"🐠",d:"1–10 joueurs · Observe 16 symboles pendant 15, 12 puis 9 secondes. Trois questions par grille."},
+  ordre:{t:"Le Juste Ordre",e:"🔢",d:"1–10 joueurs · Classe quatre éléments du plus petit au plus grand. 20 thèmes disponibles, bonus de vitesse."},
+  dilemme:{t:"Le Dilemme",e:"🦂",d:"2–10 joueurs · Réponds en secret, puis coopère ou trahis. Les partenaires tournent à chaque manche."},
+  interdit:{t:"Le Mot interdit",e:"🤐",d:"3–10 joueurs · Décris ton mot à voix haute sans prononcer les cinq mots interdits. 500 cartes, un arbitre tournant."},
+  confiance:{t:"Fais-moi confiance",e:"🎧",d:"2–10 joueurs · L’un lit la question, les autres les choix. Parlez-vous ! Équipes tournantes, scores individuels."},
+  bluff:{t:"Le Bluff",e:"🤥",d:"3–10 joueurs · Invente une réponse et piège les autres."},
+  encheres:{t:"Les Enchères",e:"🔨",d:"2–10 joueurs · Annonce combien de réponses tu peux citer en 30 s."},
+  telepathie:{t:"Télépathie",e:"🧠",d:"2–10 joueurs · Écris la même réponse que tes amis."},
+  rare:{t:"La réponse rare",e:"💎",d:"2–10 joueurs · Trouve une bonne réponse que personne d’autre ne donne."},
+  auteur:{t:"Qui a répondu ça ?",e:"💬",d:"3–10 joueurs · Retrouve l’auteur de chaque réponse anonyme."},
+  imposteur:{t:"L’Imposteur", e:"🎭", d:"3–8 joueurs · Deux photos d’animaux, un intrus. Donnez un mot et votez !"},
+  escape:{t:"Escape Quiz", e:"🔐", d:"2–8 joueurs · Ouvrez cinq serrures ensemble en 15 minutes."},
+  sabotage:{t:"Escape infiltré", e:"🕵️", d:"3–8 joueurs · Même coffre, mais un traître veut vous faire perdre."},
+  quittedouble:{t:"Quitte ou double", e:"🎲", d:"Mise tes points avant chaque question. Bonne réponse : tu gagnes ta mise. Ratée : tu la perds."},
+  sonore:  {t:"Quiz sonore", e:"🔊", d:"Écoute et devine : cris d'animaux, hymnes nationaux, instruments. Monte le son !"},
+  chronologie:{t:"Chronologie", e:"📅", d:"Remets 4 événements dans l'ordre, du plus ancien au plus récent. Un seul essai."},
+  proche:  {t:"Plus proche gagne", e:"📏", d:"Une année, une hauteur, une distance… Donne ton estimation : le plus proche marque le plus."},
+  carte:   {t:"Carte du monde", e:"🗺️", d:"Nomme le pays en orange ou sélectionne une zone puis valide. Zoom et déplacement libres."},
+  montre:  {t:"Contre-la-montre", e:"⏱️", d:"60 secondes pour trouver un maximum de réponses. Bats ton record !"},
+};
+// Quels reglages sont pertinents selon le mode
+const PARAMS_MODE = {
+  basique:["duree","objectif","manches_max"],
+  pouvoirs:["duree","objectif","manches_max"],
+  equipes:["duree","objectif","manches_max"],
+  survie: ["duree"],
+  blitz:  [],
+  coop:   ["duree","objectif","manches_max"],
+  chacun: ["duree","objectif","manches_max"],
+  tournoi:["duree"],
+  bombe:  [],
+  quittedouble:["duree","manches_max"],
+  sonore:["duree","objectif","manches_max"],
+  chronologie:["objectif","manches_max"],
+  proche:["objectif","manches_max"],
+  carte:["duree","objectif","manches_max"],
+  montre:[],
+};
+const MODES_SOLO = ["plusmoins","memoire","ordre","basique","blitz","survie","quittedouble","sonore","chronologie","proche","carte","montre"];
+const AVATARS = ["🦊","🐼","🐯","🦁","🐸","🐵","🐙","🦄","🐺","🐲","🦉","🐧",
+  "👽","🤖","🥷","🧙","🧛","🤠","😎","🤡","👻","💀","🎃","🍉"];
+const REACTIONS = ["😂","🔥","😱","👏","🤯","😭"];
+const POUVOIRS = {
+  indice:{e:"🔎", n:"Indice"}, gel:{e:"❄️", n:"Gel"},
+  double:{e:"✖️2", n:"Double"}, skip:{e:"⏭️", n:"Passe"},
+};
+
+let ws, jeton, jeSuisHote = false, monPseudo = "";
+let cats = Object.keys(CATS).filter(k => k !== "sons"), difs = Object.keys(DIFS);
+let tickeur = null, finManche = 0, dureeManche = 20, figee = false;
+let regl = {duree:20, objectif:100, manches_max:0};
+let equipesOn = false, scoresEqCourant = null;
+let modeCourant = "basique";
+let mesCharges = 0, monElimine = false, gelTimer = null, doubleArme = false;
+let cooldownJusqua = 0, monTour = true, miseFaite = false;
+let soloCourant = false, defiCourant = null, revisionCourant = false, flouOn = false, specialesOn = true;
+let qtypeCourant = "normal", flouManche = false, debutManche = 0;
+let avatarsPseudo = {};
+let monAvatar = "";
+try { monAvatar = localStorage.getItem("avatar") || ""; } catch(e) {}
+if (!AVATARS.includes(monAvatar)) monAvatar = AVATARS[Math.floor(Math.random()*AVATARS.length)];
+
+// --- Defi du jour : date d'Alger (UTC+1) et numero ---
+function dateDefi(){ return new Date(Date.now() + 3600e3).toISOString().slice(0,10); }
+function numeroDefi(){
+  return Math.round((Date.parse(dateDefi()) - Date.parse("2026-11-01")) / 864e5);
+}
+function lireDefi(){
+  try { return JSON.parse(localStorage.getItem("defi_" + dateDefi()) || "null"); }
+  catch(e){ return null; }
+}
+function ecrireDefi(r){
+  try { localStorage.setItem("defi_" + dateDefi(), JSON.stringify(r)); } catch(e) {}
+}
+
+function banniereEquipes(sc, gagnant){
+  if (!sc) return "";
+  const eq = (k,nom) => `<div class="eq eq${k} ${gagnant===k?"gagne":""}">
+    <div class="n">${nom}</div><div class="s">${sc[k]}</div></div>`;
+  return `<div class="eqban">${eq("A","Rouge")}${eq("B","Bleu")}</div>`;
+}
+function eqDepuisJoueurs(js){
+  if (!equipesOn) return null;
+  const s = {A:0, B:0};
+  js.forEach(j => { if (j.equipe) s[j.equipe] += j.score; });
+  return s;
+}
+
+// Un jeton stable permet de retrouver sa place apres une coupure reseau.
+jeton = localStorage.getItem("jeton");
+if (!jeton) { jeton = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem("jeton", jeton); }
+$("#pseudo").value = localStorage.getItem("pseudo") || "";
+
+function ecran(id){
+  if(id!=="jeu")document.querySelector(".atlas-live.grand")?.classList.remove("grand");
+  if(id!=="mission" && $("#ec-mission").classList.contains("actif")){
+    silenceCoffre();
+    $("#ec-mission").removeAttribute("data-cle");
+  }
+  document.querySelectorAll(".ecran").forEach(e => e.classList.remove("actif"));
+  $("#ec-" + id).classList.add("actif");
+  $("#topbar").style.display = (id === "accueil") ? "none" : "flex";
+  majReacts();
+}
+function erreur(txt){
+  const e = $("#err"); e.textContent = txt; e.style.display = "block";
+  setTimeout(() => e.style.display = "none", 4000);
+}
+// --- Connexion au serveur : reconnexion automatique + battement de coeur ---
+// Un telephone perd souvent la connexion sans s'en rendre compte (wifi qui
+// change, ecran en veille, 4G faible). On verifie toutes les 8 s que le serveur
+// repond ; sinon on se reconnecte tout seul et on recupere la manche en cours.
+let derniereReception = 0, tentativesReco = 0, minuteurReco = null, autoReco = false;
+let fileAttente = [];      // reponses tapees pendant une coupure, renvoyees a la reconnexion
+function envoyer(o){
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return; }
+  if (o && o.type === "reponse") fileAttente.push({o, t: Date.now()});
+}
+function enJeuOuSalon(){ return !$("#ec-accueil").classList.contains("actif"); }
+function bandeauReco(on){ $("#reco").style.display = on ? "block" : "none"; }
+
+function connecter(action, opts){
+  opts = opts || {};
+  monPseudo = $("#pseudo").value.trim();
+  if (!monPseudo) return erreur("Choisis un pseudo d'abord.");
+  localStorage.setItem("pseudo", monPseudo);
+  soloCourant = !!(opts.solo || opts.defi || opts.revision);
+  defiCourant = opts.defi ? {numero: numeroDefi()} : null;
+  revisionCourant = !!opts.revision;
+  autoReco = false; tentativesReco = 0; fileAttente = [];
+  ouvrirWs(action, opts);
+}
+
+function ouvrirWs(action, opts){
+  clearTimeout(minuteurReco);
+  try { if (ws) { ws.onclose = null; ws.onmessage = null; ws.close(); } } catch(e) {}
+  const p = location.protocol === "https:" ? "wss" : "ws";
+  const sock = new WebSocket(`${p}://${location.host}/ws`);
+  ws = sock;
+  derniereReception = Date.now();
+  sock.onopen = () => {
+    derniereReception = Date.now();
+    sock.send(JSON.stringify({type:action, pseudo:monPseudo, jeton, avatar:monAvatar,
+                              code:$("#code").value.trim().toUpperCase(),
+                              solo:!!opts.solo, defi:!!opts.defi,
+                              revision: opts.revision || undefined}));
+  };
+  sock.onmessage = e => {
+    if (ws !== sock) return;
+    derniereReception = Date.now();
+    let m; try { m = JSON.parse(e.data); } catch(err) { return; }
+    recevoir(m);
+  };
+  sock.onclose = () => { if (ws === sock) planifierReco(); };
+}
+
+function planifierReco(delai){
+  if (!enJeuOuSalon()) { bandeauReco(false); return; }
+  bandeauReco(true);
+  clearTimeout(minuteurReco);
+  const d = delai != null ? delai : Math.min(8000, 700 * Math.pow(2, tentativesReco));
+  tentativesReco++;
+  minuteurReco = setTimeout(reconnecter, d);
+}
+function reconnecter(){
+  minuteurReco = null;
+  if (!enJeuOuSalon() || !$("#code").value.trim()) return;
+  autoReco = true;
+  ouvrirWs("rejoindre", {});
+}
+// Battement de coeur : ping toutes les 8 s, et si rien n'arrive pendant 20 s
+// la connexion est consideree morte (meme si le telephone croit qu'elle vit).
+setInterval(() => {
+  if (!ws || !enJeuOuSalon()) return;
+  if (ws.readyState === 1){
+    try { ws.send('{"type":"ping"}'); } catch(e) {}
+    if (Date.now() - derniereReception > 20000){
+      try { ws.onclose = null; ws.close(); } catch(e) {}
+      planifierReco(0);
+    }
+  } else if (ws.readyState === 3 && !minuteurReco) planifierReco();
+}, 8000);
+// Retour sur l'appli (ecran rallume, changement d'appli) ou retour du reseau.
+function verifierConnexion(){
+  if (!ws || !enJeuOuSalon()) return;
+  if (ws.readyState !== 1 || Date.now() - derniereReception > 12000){
+    tentativesReco = 0; planifierReco(0);
+  } else { try { ws.send('{"type":"ping"}'); } catch(e) {} }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) verifierConnexion(); });
+window.addEventListener("online", () => { tentativesReco = 0; planifierReco(0); });
+window.addEventListener("pageshow", verifierConnexion);
+
+// Prechargement des images/sons de la question suivante pendant la pause.
+const prechargees = {};
+function precharger(url, audio){
+  if (url && !prechargees[url]){
+    const im = new Image(); im.decoding = "async"; im.src = url; prechargees[url] = im;
+  }
+  if (audio && !prechargees[audio]){
+    try { const a = new Audio(); a.preload = "auto"; a.src = audio; prechargees[audio] = a; } catch(e) {}
+  }
+}
+// Affiche l'image de la manche : l'ancienne disparait tout de suite (plus
+// jamais "bloque sur l'ancienne photo"), une roue tourne pendant le
+// chargement, et on reessaie automatiquement si le chargement echoue.
+let imageDemandee = "";
+function afficherImage(url){
+  const img = $("#v-image"), cadre = img.parentElement;
+  imageDemandee = url || "";
+  img.onload = img.onerror = null;
+  img.removeAttribute("src");
+  img.style.display = "none";
+  cadre.classList.remove("charge");
+  if (!url){ cadre.style.display = "none"; return; }
+  cadre.style.display = "block";
+  cadre.classList.add("charge");
+  let essais = 0;
+  img.onload = () => {
+    if (imageDemandee !== url) return;
+    cadre.classList.remove("charge"); img.style.display = "block";
+  };
+  img.onerror = () => {
+    if (imageDemandee !== url || essais >= 3) { if (imageDemandee === url) cadre.classList.remove("charge"); return; }
+    essais++;
+    setTimeout(() => {
+      if (imageDemandee !== url) return;
+      img.src = url + (url.includes("?") ? "&" : "?") + "r=" + essais;
+    }, 600 * essais);
+  };
+  img.src = url;
+  if (img.complete && img.naturalWidth) img.onload();
+}
+
+let alerteTimer, horlogeMission;
+function signalMission(txt){
+  const a=$("#alerte-m");
+  a.textContent=txt; a.hidden=false;
+  clearTimeout(alerteTimer);
+  alerteTimer=setTimeout(()=>a.hidden=true,3500);
+}
+let audioCoffre, sonCoffre=false, secondeCoffre=-1;
+function noteCoffre(hz,longueur,volume=.045,debut=0,finHz=hz){
+  const a=audioCoffre;
+  if(!sonCoffre || !a || a.state!=="running" || document.hidden)return;
+  const t=a.currentTime+debut, o=a.createOscillator(), g=a.createGain();
+  o.type="triangle";
+  o.frequency.setValueAtTime(hz,t);
+  o.frequency.exponentialRampToValueAtTime(finHz,t+longueur);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(volume,t+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,t+longueur);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+longueur+.01);
+}
+function silenceCoffre(){
+  clearInterval(horlogeMission);
+  sonCoffre=false;
+  if(audioCoffre)audioCoffre.close().catch(()=>{});
+  audioCoffre=null;
+}
+function commandeSon(h){
+  const b=document.createElement("button");b.className="son";h.append(b);
+  function maj(){b.textContent=sonCoffre?"Son ON":"Son OFF";b.setAttribute("aria-pressed",String(sonCoffre))}
+  maj();
+  b.onclick=async()=>{
+    try{
+      if(sonCoffre){sonCoffre=false;await audioCoffre.suspend()}
+      else{
+        audioCoffre??=new (window.AudioContext||window.webkitAudioContext)();
+        await audioCoffre.resume();sonCoffre=true;
+        noteCoffre(440,.16);noteCoffre(660,.24,.04,.1);
+      }
+    }catch{sonCoffre=false;signalMission("Son indisponible sur cet appareil.")}
+    maj();
+  };
+}
+function rythmeCoffre(s,zone){
+  zone.classList.toggle("urgence",s<=60);
+  if(secondeCoffre===s || s<=0)return;
+  secondeCoffre=s;
+  if(s%8===0 && s>30){
+    noteCoffre(110,2.4,.026,0,82);
+    noteCoffre(165,1.6,.018,.5,123);
+  }
+  if(s<=60 || s%4===0)noteCoffre(180,.13,.07,0,65);
+  if(s<=30)noteCoffre(180,.12,.055,.24,68);
+  if(s<=10)noteCoffre(780,.15,.035,.5);
+}
+function cadranCoffre(zone,m,changement,erreur){
+  const n=m.etape??m.resolus, victoire=n===5, fin=m.phase==="fin";
+  const bloc=document.createElement("div");
+  bloc.className="console"+(changement?" deverrouille":"")+(victoire?" gagne":"");
+  bloc.style.setProperty("--angle",n*72+"deg");
+  bloc.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">
+  <defs><linearGradient id="acier" x2=".7" y2="1"><stop stop-color="#f5f1dc"/><stop offset=".32" stop-color="#737871"/><stop offset=".65" stop-color="#303431"/><stop offset="1" stop-color="#b3b7aa"/></linearGradient></defs>
+  <circle cx="60" cy="60" r="57" stroke="#080a09" stroke-width="4" fill="url(#acier)"/>
+  <circle cx="60" cy="60" r="49" fill="#091511"/>
+  <path d="M35 60l17 17 33-37" fill="none" stroke="#66ebc0" stroke-width="7"/>
+  <g class="porte"><circle cx="60" cy="60" r="48" fill="#1d211f" stroke="#101211" stroke-width="4"/>
+  <circle cx="60" cy="60" r="42" stroke="#c3c4b5" stroke-width="6" stroke-dasharray="1 3.398" fill="none"/>
+  <g class="roue"><circle cx="60" cy="60" r="33" fill="url(#acier)" stroke="#030504" stroke-width="3"/>
+  <circle cx="60" cy="60" r="26" fill="#1b201e" stroke="#474d47" stroke-width="3"/>
+  <path d="M60 60V28M60 60l27 16M60 60L33 76" stroke="url(#acier)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="12" fill="url(#acier)" stroke="#090c0a" stroke-width="3"/>
+  <circle cx="60" cy="28" r="4" fill="var(--or)"/></g>
+  <path d="M54 9h12l-6 10z" fill="var(--or)"/></g>
+  <rect x="4" y="38" width="10" height="44" rx="3" fill="url(#acier)" stroke="#161817"/></svg>
+  <section><small></small><h2></h2><div class="verrous"></div></section>`;
+  bloc.querySelector("small").textContent=fin?n+" / 5 SERRURES":"SERRURE 0"+(n+1)+" / 05";
+  bloc.querySelector("h2").textContent=fin?(victoire?"Accès autorisé":"Accès verrouillé"):m.titre;
+  for(let i=0;i<5;i++){
+    const v=document.createElement("i");v.className=i<n?"ok":i===n&&!fin?"encours":"";
+    bloc.querySelector(".verrous").append(v);
+  }
+  zone.append(bloc);
+  if(erreur || (fin&&!victoire)){
+    noteCoffre(290,.38,.085,0,95);noteCoffre(190,.45,.06,.26,76);
+  }else if(changement){
+    noteCoffre(280,.14,.09,0,53);
+    noteCoffre(140,.23,.09,.21,45);
+    (victoire?[330,415,494,660,988]:[494,740]).forEach((f,i)=>noteCoffre(f,.5,.055,.35+i*.13));
+  }
+}
+
+function afficherFete(m){
+  const z=$("#ec-mission"),old=z.querySelector("input"),same=z.dataset.cle===m.cle;
+  const focus=same && old && document.activeElement===old;
+  if(audioCoffre)silenceCoffre();
+  clearInterval(horlogeMission);
+  z.className="ecran fete";
+  z.dataset.cle=m.cle;
+  z.replaceChildren();
+  ecran("mission");
+  if(!same)window.scrollTo(0,0);
+  const add=(tag,txt,parent=z)=>{
+    const x=document.createElement(tag);x.textContent=txt;parent.append(x);return x;
+  };
+  const send=(op,val="")=>envoyer({type:"mission",cle:m.cle,op,val});
+  const btn=(txt,fn,alt=false)=>{
+    const b=add("button",txt);b.onclick=fn;if(alt)b.className="alt";
+  };
+  const info=t=>add("p",t);
+  const meta=MODES[m.mode], fin=m.phase==="fin";
+  const head=add("header",meta.e+" "+meta.t);
+  if(!fin){
+    const clock=add("time","",head),end=Date.now()+m.reste*1000;
+    const tick=()=>{
+      let s=Math.max(0,Math.ceil((end-Date.now())/1000));
+      clock.textContent=s+" s";
+      clock.style.color=s<=5?"#ff866d":"#ffcf78";
+    };
+    tick();horlogeMission=setInterval(tick,250);
+  }
+  add("small","MANCHE "+m.numero+" / "+m.total+"   ·   "+m.points[m.moi]+" PTS");
+  function form(label,action,op="texte"){
+    const f=add("form",""),x=add("input","",f);
+    x.placeholder=label;x.autocomplete="off";x.required=true;x.maxLength=120;
+    x.setAttribute("aria-label",label);
+    if(op==="mise"){x.inputMode="numeric";x.pattern="[0-9]+";}
+    if(same && old)x.value=old.value;
+    add("button",action,f).type="submit";
+    f.onsubmit=e=>{
+      e.preventDefault();send(op,x.value);
+      if(m.phase==="defi" || m.phase==="interdit"){x.value="";x.focus()}
+    };
+    if(focus)x.focus({preventScroll:true});
+  }
+  if(fin || m.phase==="bilan"){
+    const ordre=m.noms.map((_,i)=>i).sort((a,b)=>m.points[b]-m.points[a]);
+    const premiers=ordre.filter(i=>m.points[i]===m.points[ordre[0]]);
+    add("h2",fin?(premiers.length===1?"🏆 "+m.noms[premiers[0]]:"Égalité en tête !"):"Résultats");
+    if(!fin){
+      info(m.question);
+      m.bilan.filter(Boolean).forEach(t=>add("article",t));
+    }
+    add("small","CLASSEMENT");
+    ordre.forEach(i=>{
+      const row=add("div",m.noms[i]+(i===m.moi?" (toi)":""));
+      row.className="rang";
+      add("strong",(!fin && m.gains[i]?"+"+m.gains[i]+"  ·  ":"")+m.points[i]+" pts",row);
+    });
+    if(fin){
+      btn("Rejouer",()=>envoyer({type:"demarrer"}));
+      btn("Retour du groupe au salon",()=>envoyer({type:"retour"}),true);
+    }else info(m.numero===m.total?"Classement final à la fin du chrono.":"La prochaine manche démarre à la fin du chrono.");
+    return;
+  }
+  add("h2",m.question);
+  const jouer=v=>send("jouer",String(v));
+  const choix=options=>{
+    if(m.envoye)add("article","Réponse enregistrée · "+m.nb+" / "+m.noms.length);
+    else options.forEach((x,i)=>btn(x,()=>jouer(i),true));
+  };
+  if(m.phase==="expert"){
+    if(m.chef===m.moi){
+      add("small","CONFIDENTIEL · À TOI DE PARLER");
+      info("La vraie réponse est "+m.vrai+".");
+      add("article",(m.vrai===m.defense?"Dis la vérité":"Bluffe")+" · Défends « "+m.defense+" »");
+      info("Présente cette réponse comme vraie et justifie-la. +5 points par joueur trompé.");
+      info(m.nb+" vote(s) sur "+(m.noms.length-1));
+    }else{
+      add("article",m.noms[m.chef]+" prend la parole");
+      info("Écoute sa réponse avant de voter. +10 points si tu vois juste.");
+      if(m.envoye)info("Vote secret enregistré.");
+      else choix(["Dit la vérité","Bluffe"]);
+    }
+    return;
+  }
+  if(m.phase==="plusmoins"){
+    add("article",m.ref);
+    info("Pour « "+m.cible+" », la valeur est-elle plus grande ou plus petite ?");
+    add("small","BONNE RÉPONSE · +"+Math.min(15,(m.serie+1)*5)+" PTS");
+    choix(["↓ Moins","↑ Plus"]);
+    return;
+  }
+  if(m.phase==="observer"){
+    info("Retiens les symboles, leurs positions, leurs voisins et les familles qui reviennent.");
+    const grid=add("div","");grid.className="souvenirs";
+    m.grille.forEach((v,i)=>{
+      const c=add("div",v,grid);
+      add("span","ABCD"[Math.floor(i/4)]+(i%4+1),c);
+    });
+    return;
+  }
+  if(m.phase==="souvenir"){
+    add("small","QUESTION "+m.etape+" / 3 · +5 PTS");
+    choix(m.options);
+    return;
+  }
+  if(m.phase==="ordre"){
+    if(m.envoye){info("Ordre enregistré · "+m.nb+" / "+m.noms.length);return;}
+    info("Touche les éléments du plus petit au plus grand, ou du plus ancien au plus récent. Retouche un élément pour le retirer.");
+    const zone=add("div",""), ordre=same?JSON.parse(z.dataset.tri||"[]"):[];
+    function dessiner(){
+      z.dataset.tri=JSON.stringify(ordre);
+      zone.replaceChildren();
+      m.options.forEach((v,i)=>{
+        const p=ordre.indexOf(i),b=add("button",(p<0?"○":(p+1)+".")+"  "+v,zone);
+        b.className=p<0?"alt":"placee";
+        b.onclick=()=>{if(p<0)ordre.push(i);else ordre.splice(p,1);dessiner()};
+      });
+      const ok=add("button","Valider mon ordre",zone);
+      ok.disabled=ordre.length!==4;
+      ok.onclick=()=>jouer(ordre.join(""));
+    }
+    dessiner();
+    info("+3 par position correcte. Ordre parfait en moins de 5 s, +5 bonus puis un point de moins toutes les 5 s.");
+    return;
+  }
+  if(m.mode==="dilemme"){
+    add("article","Avec "+m.equipe.filter(i=>i!==m.moi).map(i=>m.noms[i]).join(" et "));
+    if(m.phase==="duelprive"){
+      info("Réponds en secret. Seuls deux partenaires ayant trouvé peuvent marquer ensemble.");
+      choix(m.options);
+    }else{
+      info("Deux bonnes réponses requises par duo. Coopération mutuelle +10 chacun. Trahison solitaire +20 pour le traître. Deux trahisons, zéro.");
+      if(m.equipe.length===3)info("Trio · ton choix vaut pour tes deux partenaires. Chaque duel rapporte la moitié des points.");
+      choix(["Coopérer","Trahir"]);
+    }
+    return;
+  }
+  if(m.mode==="interdit"){
+    const arbitre=m.moi===m.juge;
+    if(m.mot){
+      add("small",arbitre?"ARBITRE · SURVEILLE LES INDICES":"À TOI DE FAIRE DEVINER");
+      add("article",m.mot[0].split("/")[0]);
+      info("Interdit de dire le mot, ses traductions ou ces cinq indices");
+      add("article","🚫 "+m.mot.slice(1).join(" · "));
+    }else info(m.noms[m.chef]+" décrit le mot. "+m.noms[m.juge]+" arbitre.");
+    if(m.phase==="arbitrage"){
+      info(m.noms[m.gagnant]+" a trouvé ! Validation automatique à la fin du chrono.");
+      if(arbitre)btn("Valider",()=>send("ok"));
+    }else if(!m.mot){
+      info("Premier à trouver et meneur +10 chacun. Essais illimités.");
+      if(m.essai)info("Essaie encore · "+m.essai);
+      form("Ta proposition","Deviner");
+    }
+    if(arbitre)btn("Signaler une faute et annuler la manche",()=>send("faute"),true);
+    return;
+  }
+
+
+  if(m.phase==="contrat"){
+    add("small","TON CONTRAT SECRET · +5 PTS");
+    add("article",m.secret);
+    info("Bonne réponse +10 pts · Un seul essai. Les temps sont comptés à la réception par le serveur.");
+    if(m.envoye)info(m.reussi?"Bonne réponse ! Bonus révélé à la fin.":"Réponse incorrecte. Attends le bilan.");
+    else{
+      form("Ta réponse","Valider ma réponse");
+      if(m.aide)add("article","Indice · "+m.aide);
+      else btn("Voir l’indice",()=>send("indice"),true);
+    }
+    info(m.trouves+" bonne(s) réponse(s) · "+m.nb+" / "+m.noms.length+" ont joué");
+    return;
+  }
+  if(m.phase==="plafond"){
+    info("Vise juste sans dépasser ! La meilleure estimation inférieure ou égale à la réponse rapporte 10 points. Les ex æquo gagnent ensemble.");
+    if(m.envoye)add("article","Ton estimation · "+String(m.estimation).replace(".",",")+" "+m.unite);
+    else{
+      form("Estimation"+(m.unite?" en "+m.unite:""),"Valider mon estimation");
+      info("Un seul essai. Sépare les milliers par une espace et les décimales par une virgule.");
+    }
+    info(m.nb+" / "+m.noms.length+" estimations");
+    return;
+  }
+  if(m.phase==="confiance"){
+    const lecteur=m.equipe[0],chef=lecteur===m.moi;
+    add("small",m.equipe.length===3?"TON TRIO":"TON BINÔME");
+    add("article",m.equipe.map(i=>i===m.moi?"Toi":m.noms[i]).join(" + "));
+    if(m.envoye)info("Choix enregistré ! Résultat en fin de manche.");
+    else if(chef){
+      info("Lis ta question à voix haute. Écoute les propositions de ton équipe, puis choisis la bonne lettre. Un seul essai, +10 points chacun.");
+      const grille=add("div","");grille.className="lettres-duo";
+      for(let j=0;j<4;j++){
+        const b=add("button","ABCD"[j],grille);
+        b.onclick=()=>send("lettre",j);
+      }
+    }else{
+      info("Écoute la question de "+m.noms[lecteur]+". Lis chaque lettre et sa proposition à voix haute. Ton partenaire valide pour l’équipe. +10 points chacun si vous trouvez.");
+      for(const [j,t] of m.choix)add("article","ABCD"[j]+" · "+t);
+      if(m.equipe.length===3)info("Le troisième joueur possède les deux autres lettres.");
+    }
+    info(m.nb+" / "+m.groupes+" équipes ont répondu");
+    return;
+  }
+
+  if(m.phase==="saisie"){
+    info({
+      bluff:"Invente une fausse réponse crédible. Chaque joueur que tu pièges te rapporte 5 points. Tu voteras ensuite pour la vérité (+10).",
+      rare:"Donne une seule réponse correcte. Si personne d’autre ne la donne, tu gagnes 10 points. Les synonymes reconnus comptent ensemble.",
+      telepathie:"Pense comme les autres ! Si vous êtes trois à écrire la même réponse, chacun gagne 3 points. Une réponse isolée vaut 0. Accents et majuscules ignorés.",
+      auteur:"Réponds sans te nommer. Le groupe devinera qui a écrit quoi. Les noms seront révélés en fin de manche. Tu peux passer et voter quand même."
+    }[m.mode]);
+    if(!m.envoye){
+      form(m.mode==="bluff"?"Ton bluff":"Ta réponse","Valider en secret");
+      btn("Passer cette question",()=>send("passer"),true);
+    }else add("article",m.texte?"Réponse enregistrée ✓":"Question passée");
+    info(m.nb+" / "+m.noms.length+" joueurs prêts");
+  }else if(m.phase==="choix"){
+    if(m.mode==="auteur"){
+      add("small","RÉPONSE "+m.position+" / "+m.nombre);
+      add("article","« "+m.citation+" »");
+      if(m.aMoi){info("C’est ta réponse. Garde ton sérieux pendant le vote !");return}
+      info("Qui a écrit ça ? +10 points si tu trouves.");
+    }else info("Trouve la vraie réponse pour 10 points. Ton propre bluff est masqué.");
+    if(m.envoye)add("article","Vote enregistré ✓");
+    else m.options.forEach(([j,t])=>btn(t,()=>send("vote",j),true));
+    info(m.nb+" vote(s) enregistré(s)");
+  }else if(m.phase==="offre"){
+    info("Combien de réponses peux-tu donner en 30 secondes ? Le plus offrant joue seul. S’il réussit, il gagne 10 points. Sinon, chacun de ses adversaires gagne 10 points.");
+    add("article",m.mise?m.noms[m.meneur]+" annonce "+m.mise:"À toi d’ouvrir les enchères !");
+    if(m.sorti)info("Tu as passé pour cette manche.");
+    else if(m.meneur===m.moi)info("Tu tiens la meilleure offre. Prépare tes réponses !");
+    else{
+      form("De "+(m.mise+1)+" à "+m.maxi,"Annoncer","mise");
+      btn("Me retirer de l’enchère",()=>send("passer"),true);
+    }
+    info(m.abandons+" retrait(s) · Les dernières offres laissent au moins 6 s pour réagir.");
+  }else{
+    add("article",m.noms[m.meneur]+" · "+m.pris.length+" / "+m.mise);
+    if(m.meneur===m.moi){
+      info("Une réponse à la fois. Appuie sur Entrée après chaque réponse.");
+      form("Ta réponse","Valider");
+    }else info("Suivez le défi en direct !");
+    info(m.pris.join(" · "));
+  }
+}
+
+function missionVue(m){
+  $("#ec-mission").classList.remove("fete");
+  const zone=$("#ec-mission"), ancien=zone.querySelector("input");
+  const meme=zone.dataset.cle===m.cle;
+  const coffre=m.phase==="coffre" || (m.phase==="fin" && !m.photos);
+  const ouverture=coffre && !meme && (m.etape>0 || m.resolus===5);
+  const rate=meme && m.erreurs>Number(zone.dataset.erreurs);
+  zone.dataset.erreurs=m.erreurs??0;
+  zone.classList.toggle("braquage",coffre);
+  zone.classList.remove("urgence");
+  if(!coffre && audioCoffre)silenceCoffre();
+  const focus=meme && ancien && document.activeElement===ancien;
+  const voteOuvert=meme && zone.querySelector("#accusation[open]");
+  const secretOuvert=meme && zone.querySelector("#secret[open]");
+  const photo=meme && zone.querySelector("img");
+  zone.dataset.cle=m.cle;
+  zone.replaceChildren();
+  ecran("mission");
+  if(!meme) window.scrollTo(0,0);
+  const node=(tag,txt,parent=zone)=>{
+    const x=document.createElement(tag); x.textContent=txt; parent.append(x);return x;
+  };
+  const p=t=>node("p",t), titre=t=>node("h2",t);
+  const bouton=(txt,fn,parent=zone,alt=false)=>{
+    const b=node("button",txt,parent); b.type="button"; b.onclick=fn;
+    if(alt)b.className="alt";
+  };
+  const agir=(op,val)=>envoyer({type:"mission",cle:m.cle,op,val});
+  function saisir(op,label,txt){
+    const form=node("form",""), input=node("input","",form);
+    input.placeholder=label;input.required=true;input.autocomplete="off";
+    input.setAttribute("aria-label",label);
+    input.maxLength=op==="code"?4:op==="mot"?24:60;
+    if(op==="code"){input.inputMode="numeric";input.pattern="[0-9]{4}";}
+    if(meme && ancien)input.value=ancien.value;
+    node("button",txt,form).type="submit";
+    if(op==="code")input.addEventListener("input",()=>{
+      input.value=input.value.replace(/[^0-9]/g,"");
+      if(input.value)noteCoffre(580,.06,.026,0,320);
+    });
+    form.onsubmit=e=>{e.preventDefault();agir(op,input.value);input.value="";};
+    if(focus)input.focus({preventScroll:true});
+  }
+  function votes(parent){
+    m.noms.forEach((n,i)=>{
+      if(i!==m.moi)bouton((m.vote===i?"✓ ":"")+n,()=>agir("vote",i),parent,m.vote!==i);
+    });
+  }
+  clearInterval(horlogeMission);
+  if(m.phase==="fin"){
+    if(coffre){
+      cadranCoffre(zone,m,ouverture,false);
+      p(m.resultat);
+    }else titre(m.resultat);
+    if(m.espion!=null)node("article",(m.photos?"Imposteur":"Traître")+" · "+m.noms[m.espion]);
+    if(m.photos){
+      p("Groupe · "+m.photos[0]+"  /  Intrus · "+m.photos[1]);
+      for(const [i,j] of Object.entries(m.votes))p(m.noms[i]+" → "+m.noms[j]);
+    }else{
+
+      if(m.resolus<5)p("Le code manquant était "+m.solution+".");
+    }
+    bouton("Rejouer",()=>envoyer({type:"demarrer"}));
+    bouton("Retour du groupe au salon",()=>envoyer({type:"retour"}),zone,true);
+    return;
+  }
+  const h=node("header",m.phase==="coffre"?m.danger?"INFILTRÉ":"BRAQUAGE":"L’IMPOSTEUR");
+  const t=node("time","",h), fin=Date.now()+m.reste*1000;
+  if(coffre)commandeSon(h);
+  function tick(){
+    const s=Math.max(0,Math.ceil((fin-Date.now())/1000));
+    if(coffre)rythmeCoffre(s,zone);
+    t.textContent=[Math.floor(s/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");
+  }
+  tick();horlogeMission=setInterval(tick,300);
+  function role(texte){
+    const d=node("details","");d.id="secret";d.open=!!secretOuvert;
+    node("summary","Voir mon rôle en privé",d);node("p",texte,d);
+  }
+  if(m.phase==="coffre"){
+    cadranCoffre(zone,m,ouverture,rate);
+    if(ouverture)node("p","Serrure ouverte · Jeton "+m.jetons[m.etape-1]+" récupéré").className="retour";
+    if(m.danger)role(m.traitre?"Tu es le traître. Donne de fausses pistes pour faire expirer le chrono.":"Tu es dans l’équipe. Un traître peut mentir sur ses indices.");
+    const ligne=node("div",""); ligne.className="butin";
+    for(let i=0;i<4;i++){
+      const b=node("b","",ligne);node("small","TIR. "+(i+1),b);b.append(m.jetons[i]??"·");
+    }
+    p(m.regle);
+    if(m.exclu!=null)p(m.noms[m.exclu]+" hors jeu. Indices redistribués.");
+    if(m.exclu===m.moi){p("Tu peux suivre la partie en spectateur.");return;}
+    node("div","INDICES PRIVÉS · À PARTAGER À VOIX HAUTE").className="indiceprive";
+    m.cartes.forEach(c=>node("article",c));
+    if(rate){
+      const avis=node("p","Code refusé · −10 secondes");
+      avis.className="retour refus";avis.setAttribute("role","alert");
+    }
+    saisir("code","0000","Ouvrir la serrure");
+    p("Erreur −10 s et 10 s d’attente pour toi · "+m.erreurs+" essai(s) raté(s)");
+    if(m.aide)node("article",m.aide);
+    else bouton("Indice collectif  ·  −30 s",()=>agir("aide"),zone,true);
+    if(m.danger && m.exclu==null){
+      const d=node("details","");d.id="accusation";d.open=!!voteOuvert;
+      node("summary","Suspecter un joueur · "+m.nbVotes+" vote(s)",d);
+      node("p","Une seule exclusion définitive à "+(Math.floor(m.noms.length/2)+1)+" voix. Vote modifiable.",d);
+      votes(d);
+    }
+    return;
+  }
+  if(m.phase==="chance"){
+    titre("Dernière chance");
+    if(m.traitre){p("Quel animal voyait le groupe ? Un seul essai.");saisir("chance","Animal","Valider");}
+    else p("Vous avez trouvé ! L’imposteur peut encore deviner votre animal.");
+  }else{
+    titre(m.phase==="mot"?"Un mot, un indice":"Qui a l’autre photo ?");
+    role(m.traitre?"Tu es l’imposteur. Ta photo est différente. Fonde-toi dans le groupe !":"Tu vois l’animal du groupe. Démasque l’imposteur.");
+    const img=photo||node("img","");
+    if(photo)zone.append(img);
+    else{
+      img.alt="Ton animal · "+m.animal;
+      let essais=0;
+      img.onerror=()=>{if(++essais<3)setTimeout(()=>img.src=m.image,1000);else img.alt="Photo indisponible · Ton animal : "+m.animal;};
+      img.src=m.image;
+    }
+    if(m.phase==="mot"){
+      p("Décris ton animal en un mot sans le nommer. Les indices seront révélés ensemble.");
+      if(!m.donne)saisir("mot","Ton indice","Envoyer mon mot");
+      p(m.nb+" / "+m.noms.length+" indices envoyés");
+      return;
+    }
+    p("Discutez puis votez. Le vote se ferme dès que tous ont choisi. Une égalité favorise l’imposteur.");
+  }
+  m.noms.forEach((n,i)=>node("article",n+"  —  "+(m.mots[i]||"Sans indice")));
+  if(m.phase==="vote"){p(m.nbVotes+" / "+m.noms.length+" votes");votes(zone);}
+}
+
+function recevoir(m){
+  if(m.type==="fete")return afficherFete(m);
+  if(m.type==="mission") return missionVue(m);
+  if(m.type==="alerte") return signalMission(m.message);
+  if (m.type === "pong") return;
+  if (m.type === "erreur"){
+    if (autoReco && /aucun salon/i.test(m.message || "")){
+      // La partie n'existe plus (serveur redemarre) : retour a l'accueil.
+      autoReco = false; bandeauReco(false); clearTimeout(minuteurReco);
+      try { if (ws){ ws.onclose = null; ws.close(); } } catch(e) {}
+      ecran("accueil"); majCarteDefi();
+      return erreur("La partie n'existe plus, désolé ! Crée ou rejoins un nouveau salon.");
+    }
+    return erreur(m.message);
+  }
+  if (m.type === "precharger") return precharger(m.image, m.audio);
+  if (m.type === "reaction") return flotter(m);
+
+  if (m.type === "entre"){
+    const etaitReco = autoReco;
+    autoReco = false; tentativesReco = 0; bandeauReco(false);
+    // Reponses tapees pendant la coupure (moins de 10 s) : on les renvoie.
+    const maintenant = Date.now();
+    fileAttente.filter(x => maintenant - x.t < 10000).forEach(x => envoyer(x.o));
+    fileAttente = [];
+    soloCourant = !!m.solo;
+    if (m.defi) defiCourant = m.defi;
+    if (m.revision) revisionCourant = true;
+    $("#v-code").textContent = m.code;
+    $("#v-code-mini").textContent = titreBarre(m.code);
+    $("#code").value = m.code;
+    $("#v-code-zone").style.display = soloCourant ? "none" : "block";
+    $("#v-solo-tete").style.display = (soloCourant && !defiCourant && !revisionCourant) ? "block" : "none";
+    $("#v-joueurs-bloc").style.display = soloCourant ? "none" : "block";
+    majReacts();
+    // Si on revient en pleine partie, on reste sur l'ecran de jeu : le serveur
+    // renvoie juste apres la manche en cours.
+    const surFin = $("#ec-fin").classList.contains("actif");
+    if (!defiCourant && !revisionCourant){
+      if (!m.etat || m.etat === "salon" || !etaitReco && !["manche","pause"].includes(m.etat)
+          || (m.etat === "fini" && !surFin)) ecran("salon");
+    }
+  }
+
+  if (m.type === "salon"){
+    if (m.code) $("#v-code-mini").textContent = titreBarre(m.code);
+    if (typeof m.flou === "boolean") flouOn = m.flou;
+    if (typeof m.speciales === "boolean") specialesOn = m.speciales;
+    retenirAvatars(m.joueurs);
+    const moi = m.joueurs.find(j => j.pseudo === monPseudo);
+    jeSuisHote = moi ? moi.hote : false;
+    configFete=m.configFete; cats = m.categories; difs = m.difficultes;
+    if (m.duree) regl.duree = m.duree;
+    if (m.objectif) regl.objectif = m.objectif;
+    if (typeof m.manches_max === "number") regl.manches_max = m.manches_max;
+    equipesOn = !!m.equipes;
+    if (m.mode) modeCourant = m.mode;
+    if(modeCourant==="carte")chargerCarte();
+    dessinerJetons();
+    dessinerModes();
+    dessinerParams();
+    const choix = $("#v-equipe-choix");
+    if (modeCourant === "equipes"){
+      const moi2 = m.joueurs.find(j => j.pseudo === monPseudo);
+      const mine = moi2 ? moi2.equipe : null;
+      choix.style.display = "block";
+      choix.innerHTML = `<label>Ton équipe</label><div class="choix-eq">
+        <button class="cA ${mine==='A'?'':'off'}" data-eq="A">Rouge</button>
+        <button class="cB ${mine==='B'?'':'off'}" data-eq="B">Bleu</button></div>`;
+    } else { choix.style.display = "none"; }
+    $("#v-joueurs").innerHTML = m.joueurs.map(ligneJoueur).join("");
+    $("#b-demarrer").style.display = jeSuisHote ? "block" : "none";
+    $("#v-attente").textContent = jeSuisHote
+      ? descrFin()
+      : "En attente que l'hote lance la partie.";
+    if (m.etat === "salon" && modeCourant !== "defi") ecran("salon");
+  }
+
+  if (m.type === "manche"){
+    figee = false; doubleArme = false;
+    if (m.mode) modeCourant = m.mode;
+    if(modeCourant==="carte")chargerCarte();
+    finirGel();
+    dureeManche = m.duree;
+    finManche = Date.now() + Math.max(0, m.duree - (m.ecoule || 0)) * 1000;
+    $("#v-cat").textContent = (CATS[m.categorie]||m.categorie) + " / " + m.difficulte;
+    $("#v-num").textContent = m.total ? `Question ${m.numero}/${m.total}` : "Manche " + m.numero;
+    const bp = $("#b-passer");
+    bp.style.display = (soloCourant && !defiCourant) ? "block" : "none";
+    bp.disabled = false;
+    afficherQuestion(m.question, m.categorie);
+    qtypeCourant = m.qtype || "normal";
+    debutManche = Date.now() - (m.ecoule || 0) * 1000;
+    flouManche = !!m.flou;
+    const img = $("#v-image");
+    img.style.filter = flouManche ? "blur(26px)" : "none";
+    afficherImage(m.image);
+    // Questions speciales
+    const BADGES = {citez:"Citez-en un", duel:"Duel · un seul essai", chrono:"Chronologie · un seul essai",
+      nombre:"Plus proche gagne · une seule réponse",
+      carte:(m.carte && m.carte.mode === "cliquer") ? "Carte · une seule validation" : "Carte du monde"};
+    $("#v-badge").innerHTML = BADGES[qtypeCourant] ? `<span class="badge-type">${BADGES[qtypeCourant]}</span>`
+      : (m.audio ? '<span class="badge-type">Quiz sonore 🔊</span>' : "");
+    $("#v-citez").innerHTML = qtypeCourant === "citez"
+      ? `<div class="citez-info">${m.nb_reponses} réponses possibles. Chaque réponse ne peut être prise qu'une fois : sois plus rapide que les autres !</div>
+         <div class="pris-liste" id="v-pris"></div>` : "";
+    if (qtypeCourant === "citez") (m.pris||[]).forEach(([r,p]) => ajouterPris(r,p));
+    $("#v-duel").innerHTML = (qtypeCourant === "duel" && m.options)
+      ? `<div class="duel-opts">${m.options.map(o =>
+          `<button class="duel-btn" data-opt="${echap(o)}">${echap(o)}</button>`).join("")}</div>` : "";
+    renderAudio(m.audio);
+    renderChrono(qtypeCourant === "chrono" ? m.items : null);
+    renderCarte(qtypeCourant === "carte" ? m.carte : null);
+    if (m.numero === 1) bonnesMontre = 0;
+    $("#v-signal-menu").style.display = "none";
+    $("#b-signaler").style.display = "";
+    $("#v-flash").innerHTML = "";
+    $("#v-essais").innerHTML = '<div class="essais-vide">Les essais de tout le monde s\'affichent ici.</div>';
+    $("#saisie").value = "";
+    $("#v-pts").classList.remove("fige");
+    $("#v-barre").classList.remove("fige","urgent");
+    $("#v-pts-txt").textContent = qtypeCourant === "nombre" ? "jusqu'à 12 pts selon ta précision"
+      : (modeCourant === "montre" ? "secondes restantes" : "points en jeu");
+    $("#v-eq-jeu").innerHTML = equipesOn
+      ? banniereEquipes(scoresEqCourant || {A:0,B:0}) : "";
+    // Tour (chacun) / duel (tournoi) : qui peut repondre ?
+    monTour = !monElimine;
+    let banner = "";
+    if (modeCourant === "chacun"){
+      monTour = (m.tour === monPseudo) && !monElimine;
+      banner = monTour ? "🎤 <b>À toi de jouer !</b>"
+                       : `🎤 Au tour de <b>${m.tour || "?"}</b>`;
+    } else if (modeCourant === "bombe"){
+      monTour = (m.tour === monPseudo) && !monElimine;
+      banner = monTour ? "💣 <b>Vite, réponds et refile la bombe !</b>"
+                       : `💣 La bombe est chez <b>${m.tour || "?"}</b>…`;
+    } else if (modeCourant === "tournoi" && m.match){
+      const inMatch = m.match.includes(monPseudo);
+      monTour = inMatch && !monElimine;
+      const sc = m.match_score ? ` (${m.match_score[0]}–${m.match_score[1]})` : "";
+      banner = `🏆 <b>${m.match[0]}</b> vs <b>${m.match[1]}</b>${sc}`
+             + (inMatch ? " — à toi !" : " — spectateur");
+    }
+    if (modeCourant === "montre")
+      banner = `<div class="montre-ban">⏱️ Contre-la-montre · <b id="v-montre-n">${bonnesMontre}</b> bonne${bonnesMontre>1?"s":""} réponse${bonnesMontre>1?"s":""}</div>`;
+    $("#v-tour").innerHTML = banner ? (modeCourant === "montre" ? banner : `<div class="tourban">${banner}</div>`) : "";
+    ecran("jeu");
+    majEcranMode();
+    $("#saisie").placeholder = !monTour ? $("#saisie").placeholder
+      : (qtypeCourant === "duel" ? "Touche un bouton ou tape ta réponse"
+      : (qtypeCourant === "citez" ? "Une réponse que personne n'a prise"
+      : (qtypeCourant === "nombre" ? "Ton estimation" + (m.unite ? " (en " + m.unite + ")" : "") + " puis Entrée"
+      : (qtypeCourant === "carte" ? "Nom du pays" : "Ta reponse"))));
+    const sansSaisie = qtypeCourant === "chrono" || (qtypeCourant === "carte" && m.carte && m.carte.mode === "cliquer");
+    $("#saisie").style.display = sansSaisie ? "none" : "";
+    $("#saisie").inputMode = qtypeCourant === "nombre" ? "decimal" : "text";
+    document.querySelectorAll(".duel-btn").forEach(b => b.disabled = !monTour);
+    if (monTour && qtypeCourant !== "duel" && !sansSaisie){
+      if((m.categorie==="anagrammes"||qtypeCourant==="carte") && matchMedia("(pointer: coarse)").matches){
+        $("#saisie").blur();window.scrollTo(0,0);
+      }else $("#saisie").focus();
+    }
+    lancerTick();
+    if (m.deja_trouve || m.deja_bloque){
+      // Retour apres une coupure : on garde ce qui etait deja joue.
+      figee = true; $("#saisie").disabled = true;
+      document.querySelectorAll(".duel-btn").forEach(b => b.disabled = true);
+      $("#v-pts").textContent = m.deja_trouve ? "✓" : "✗";
+      $("#v-pts").classList.add("fige");
+      $("#v-pts-txt").textContent = m.deja_trouve ? "déjà trouvé" : "déjà répondu";
+      $("#v-barre").classList.add("fige");
+    }
+  }
+
+  if (m.type === "rate"){
+    const s = $("#saisie");
+    s.classList.add("faux");
+    if($("#ana-actions").hidden || document.activeElement===s)s.select();
+    setTimeout(() => s.classList.remove("faux"), 320);
+  }
+
+  if (m.type === "deja_pris"){
+    const s = $("#saisie");
+    s.classList.add("faux"); s.select();
+    setTimeout(() => s.classList.remove("faux"), 320);
+    toast(`« ${m.texte} » est déjà pris par ${m.par} !`);
+  }
+
+  if (m.type === "chrono_rate" || m.type === "carte_rate"){
+    figee = true;
+    document.querySelectorAll(".chrono-liste button, .chrono-actions button").forEach(b => b.disabled = true);
+    const c = document.querySelector(".carte-svg path.clic");
+    if (c){ c.classList.remove("clic"); c.classList.add("faux"); }
+    $("#v-pts").textContent = "✗";
+    $("#v-pts").classList.remove("fige");
+    $("#v-pts-txt").textContent = m.type === "chrono_rate" ? "mauvais ordre — un seul essai" : "raté — un seul essai";
+  }
+
+  if (m.type === "estimation_ok"){
+    figee = true;
+    $("#saisie").disabled = true;
+    $("#v-pts").textContent = "🔒";
+    $("#v-pts").classList.add("fige");
+    $("#v-pts-txt").textContent = "estimation envoyée : " + fmtNb(m.valeur);
+    $("#v-barre").classList.add("fige");
+  }
+
+  if (m.type === "duel_rate"){
+    figee = true;
+    $("#saisie").disabled = true;
+    document.querySelectorAll(".duel-btn").forEach(b => b.disabled = true);
+    $("#v-pts").textContent = "✗";
+    $("#v-pts").classList.remove("fige");
+    $("#v-pts-txt").textContent = "raté — un seul essai sur un duel";
+    if (flouManche) $("#v-image").style.filter = "none";
+  }
+
+  if (m.type === "trouve"){
+    figee = true; doubleArme = false;
+    const c = document.querySelector(".carte-svg path.clic");
+    if (c){ c.classList.remove("clic"); c.classList.add("hl"); }
+    if (modeCourant === "montre"){
+      bonnesMontre++;
+      const n = $("#v-montre-n"); if (n) n.textContent = bonnesMontre;
+    }
+    $("#saisie").disabled = true;
+    document.querySelectorAll(".duel-btn").forEach(b => b.disabled = true);
+    if (flouManche) $("#v-image").style.filter = "none";
+    $("#v-pts").textContent = "+" + m.points;
+    $("#v-pts").classList.add("fige");
+    $("#v-pts-txt").textContent = (m.double ? "×2 ! " : "")
+      + (m.premier ? "trouvé en premier" : "trouvé");
+    $("#v-barre").classList.add("fige");
+    dessinerPouvoirs();
+  }
+
+  if (m.type === "essai"){
+    const box = $("#v-essais");
+    const vide = box.querySelector(".essais-vide");
+    if (vide) vide.remove();
+    const d = document.createElement("div");
+    const qui = document.createElement("span");
+    qui.className = "qui"; qui.textContent = (avatarsPseudo[m.pseudo] ? avatarsPseudo[m.pseudo] + " " : "") + m.pseudo;
+    d.appendChild(qui);
+    if (m.bon){
+      d.className = "essai ok";
+      const q = document.createElement("span");
+      q.className = "quoi"; q.textContent = m.texte ? ` a pris : ${m.texte} ✔` : " a trouve ✔";
+      d.appendChild(q);
+      if (m.texte) ajouterPris(m.texte, m.pseudo);
+    } else if (m.bloque){
+      d.className = "essai";
+      const t = document.createElement("span");
+      t.className = "txt"; t.textContent = " s'est trompé ✗";
+      d.appendChild(t);
+    } else {
+      d.className = "essai";
+      const t = document.createElement("span");
+      t.className = "txt"; t.textContent = " : " + m.texte;
+      d.appendChild(t);
+    }
+    box.prepend(d);
+    while (box.children.length > 40) box.lastChild.remove();
+  }
+
+  if (m.type === "quelquun_a_trouve"){
+    // Le fil des essais annonce deja "a trouve". Ici on ne garde que
+    // l'info de temps restant quand quelqu'un trouve en premier.
+    if (m.premier){
+      const f = document.createElement("div");
+      f.className = "flash";
+      f.innerHTML = `<b>${m.pseudo}</b> a trouve en premier. Il reste ${m.fin_dans} s.`;
+      $("#v-flash").prepend(f);
+      if (!figee) finManche = Date.now() + m.fin_dans * 1000;
+    }
+    if (m.joueurs){
+      majMoi(m.joueurs);
+      if (equipesOn){
+        scoresEqCourant = eqDepuisJoueurs(m.joueurs);
+        $("#v-eq-jeu").innerHTML = banniereEquipes(scoresEqCourant);
+      }
+      if (modeCourant === "coop"){
+        const tot = m.joueurs.reduce((s,j)=>s+j.score,0);
+        majCoop(tot);
+      }
+    }
+  }
+
+  if (m.type === "indice"){
+    const f = document.createElement("div");
+    f.className = "flash";
+    f.innerHTML = `Indice : <span class="indice-mot">${m.indice}</span>`;
+    $("#v-flash").prepend(f);
+  }
+
+  if (m.type === "gele_debut") debutGel(m.duree, m.par);
+  if (m.type === "gele"){ /* essai ignore : voile deja affiche */ }
+  if (m.type === "charge_gagnee"){ mesCharges = m.charges;
+    toast("⚡ Charge de pouvoir gagnée"); dessinerPouvoirs(); }
+  if (m.type === "pouvoir_ok"){ mesCharges = m.charges;
+    cooldownJusqua = Date.now() + 8000;
+    if (m.pouvoir === "double") doubleArme = true;
+    if (m.pouvoir === "skip"){ figee = true; $("#saisie").disabled = true;
+      $("#v-pts-txt").textContent = "manche passée"; }
+    dessinerPouvoirs(); }
+  if (m.type === "pouvoir_refuse") toast(m.raison || "Pouvoir pas prêt (recharge / pas de charge)");
+  if (m.type === "pouvoir_joue" && m.pseudo !== monPseudo){
+    const p = POUVOIRS[m.pouvoir] || {n:m.pouvoir, e:""};
+    const f = document.createElement("div"); f.className = "flash";
+    f.innerHTML = `<b>${m.pseudo}</b> a utilisé ${p.n} ${p.e}`;
+    $("#v-flash").prepend(f);
+  }
+
+  if (m.type === "fin_manche"){
+    clearInterval(tickeur); finirGel();
+    majMoi(m.joueurs);
+    $("#v-reponse-bloc").style.display = "block";
+    $("#v-reponse").textContent = m.reponse;
+    $("#v-reponse").style.fontSize = m.qtype === "citez" ? "18px" : (m.qtype === "chrono" ? "15px" : "");
+    $("#v-reponse").style.lineHeight = m.qtype === "chrono" ? "1.5" : "";
+    $("#v-reponse-bloc .quoi").textContent = m.qtype === "citez" ? "Il y avait par exemple"
+      : (m.qtype === "chrono" ? "Le bon ordre" : "La reponse etait");
+    if (m.qtype === "chrono") $("#v-reponse").innerHTML = echap(m.reponse).split(" → ").join("<br>↓<br>");
+    let tr = (m.trouvees && m.trouvees.length)
+      ? `<div class="pris-liste" style="justify-content:center">${m.trouvees.map(([r,p]) =>
+          `<span class="pris"><b>${echap(p)}</b> · ${echap(r)}</span>`).join("")}</div>` : "";
+    if (m.estimations)
+      tr += m.estimations.length ? `<div class="estimations">${m.estimations.map(([p,v,pts,top]) =>
+          `<div><span>${top ? "🥇 " : ""}${echap(p)} : ${fmtNb(v)}
+            <small style="color:var(--doux)">(écart : ${fmtNb(Math.abs(v - (m.valeur ?? v)))})</small></span><b>+${pts}</b></div>`).join("")}</div>`
+        : `<div class="estimations"><div><span>Personne n'a répondu</span></div></div>`;
+    if (m.carte_iso && carteData){
+      const rate = dernierClic && dernierClic !== m.carte_iso;
+      tr += `<div class="carte-box" style="margin-top:12px">${svgCarte({hl: m.carte_iso, faux: rate ? dernierClic : null,
+        zoom: rate ? [m.carte_iso, dernierClic] : m.carte_iso})}</div>`
+        + (rate ? `<p class="recap-note">En rouge, ton choix · En orange, la bonne réponse</p>` : "");
+    }
+    if (m.audio && audioCourant)
+      tr += `<button class="discret audio-btn" style="margin-top:12px" id="b-reecouter">🔁 Réécouter</button>`;
+    $("#v-trouvees").innerHTML = tr;
+    const br = $("#b-reecouter");
+    if (br) br.onclick = () => { if (audioCourant){ audioCourant.currentTime = 0; audioCourant.play().catch(()=>{}); } };
+    if (m.scores_equipes) scoresEqCourant = m.scores_equipes;
+    $("#v-eq-pause").innerHTML = banniereEquipes(m.scores_equipes);
+    let extra = "";
+    if (m.mode === "coop" && typeof m.collectif === "number")
+      extra += `<div class="coopbar"><div class="lib"><span>Score de l'équipe</span>
+        <span>${m.collectif} / ${regl.objectif}</span></div>
+        <div class="piste"><i style="width:${Math.min(100, m.collectif/regl.objectif*100)}%"></i></div></div>`;
+    if (m.elimines && m.elimines.length)
+      extra += `<div class="eliminebox">☠️ Éliminé${m.elimines.length>1?"s":""} : ${m.elimines.join(", ")}</div>`;
+    $("#v-scores").innerHTML = extra + m.joueurs.map(ligneJoueur).join("");
+    ecran("pause");
+  }
+
+  if (m.type === "tournoi_tour"){
+    clearInterval(tickeur); finirGel();
+    $("#v-reponse-bloc").style.display = "none";
+    $("#v-eq-pause").innerHTML = `<div class="entete-mode">🏆 Tournoi — Tour ${m.tour}</div>`;
+    let h = `<div class="bracket">`;
+    h += (m.paires||[]).map(p => `<div class="duel"><span class="n1">${p[0]}</span>
+       <span class="vs">VS</span><span class="n2">${p[1]}</span></div>`).join("");
+    h += (m.byes||[]).map(b => `<div class="bye">${b} passe au tour suivant (bye)</div>`).join("");
+    $("#v-scores").innerHTML = h + `</div>`;
+    ecran("pause");
+  }
+
+  if (m.type === "tournoi_match_fin"){
+    clearInterval(tickeur); finirGel();
+    $("#v-reponse-bloc").style.display = "none";
+    $("#v-eq-pause").innerHTML = `<div class="entete-mode">✅ ${m.gagnant} l'emporte !</div>`;
+    $("#v-scores").innerHTML = `<div class="duel">
+      <span class="n1 ${m.noms[0]===m.gagnant?"gagne":"perd"}">${m.noms[0]}</span>
+      <span class="vs">${m.score[0]}–${m.score[1]}</span>
+      <span class="n2 ${m.noms[1]===m.gagnant?"gagne":"perd"}">${m.noms[1]}</span></div>`;
+    ecran("pause");
+  }
+
+  if (m.type === "bombe_explose"){
+    clearInterval(tickeur); finirGel(); majMoi(m.joueurs);
+    $("#v-reponse-bloc").style.display = "none";
+    const sort = m.elimine ? " est éliminé ☠️" : ` perd une vie (${m.vies} restante${m.vies>1?"s":""})`;
+    $("#v-eq-pause").innerHTML = `<div class="entete-mode">💥 ${m.pseudo}${sort}</div>`;
+    $("#v-scores").innerHTML = (m.joueurs||[]).map(ligneJoueur).join("");
+    ecran("pause");
+  }
+
+  if (m.type === "mise_debut"){
+    clearInterval(tickeur); finirGel(); figee = false; miseFaite = false;
+    const moi = (m.joueurs||[]).find(j => j.pseudo === monPseudo);
+    const solde = moi ? moi.score : 0;
+    $("#v-reponse-bloc").style.display = "none";
+    $("#v-eq-pause").innerHTML = `<div class="entete-mode">🎲 Mise ${m.manche}/${m.manches_max}</div>`;
+    let ui;
+    if (solde <= 0){
+      ui = `<div class="mise-box"><div class="mise-solde">Tu n'as plus de points 😬</div>
+        <div class="mise-info">Tu regardes cette manche.</div></div>`;
+    } else {
+      const opts = [
+        {l:"Petite", v:Math.max(1, Math.round(solde*0.25))},
+        {l:"Moyenne", v:Math.max(1, Math.round(solde*0.5))},
+        {l:"Grosse", v:Math.max(1, Math.round(solde*0.75))},
+        {l:"Tapis", v:solde},
+      ];
+      ui = `<div class="mise-box">
+        <div class="mise-solde">Ton capital : <b>${solde}</b> pts</div>
+        <div class="mise-grille">` +
+        opts.map(o => `<button class="mise-btn" data-mise="${o.v}">${o.l}<span>${o.v} pts</span></button>`).join("") +
+        `</div>
+        <div class="mise-libre">
+          <input id="mise-input" type="number" min="0" max="${solde}" placeholder="Montant libre">
+          <button class="mise-btn petit" data-mise="input">OK</button>
+        </div>
+        <div id="mise-etat" class="mise-info">Sans choix : mise = 0 (tu ne risques rien, tu ne gagnes rien).</div>
+      </div>`;
+    }
+    $("#v-scores").innerHTML = ui + (m.joueurs||[]).map(ligneJoueur).join("");
+    ecran("pause");
+  }
+
+  if (m.type === "qd_resultat"){
+    clearInterval(tickeur); finirGel(); majMoi(m.joueurs);
+    $("#v-reponse-bloc").style.display = "block";  // garde la réponse révélée
+    $("#v-eq-pause").innerHTML = `<div class="entete-mode">🎲 Résultat des mises</div>`;
+    const lignes = (m.details||[]).map(d => {
+      const cls = d.mise === 0 ? "neutre" : (d.trouve ? "gagne" : "perd");
+      const signe = d.delta > 0 ? `+${d.delta}` : (d.delta < 0 ? `${d.delta}` : "±0");
+      return `<div class="qd-ligne ${cls}"><span class="qd-nom">${d.pseudo}</span>
+        <span class="qd-mise">misé ${d.mise}</span>
+        <span class="qd-delta">${signe}</span>
+        <span class="qd-score">${d.score} pts</span></div>`;
+    }).join("");
+    $("#v-scores").innerHTML = `<div class="qd-res">${lignes}</div>`;
+    ecran("pause");
+  }
+
+  if (m.type === "fin_partie"){
+    clearInterval(tickeur); finirGel();
+    const j = m.joueurs;
+    retenirAvatars(j);
+    arreterAudio();
+    const bilanErr = noterErreurs(m.recap);
+    if (m.defi){
+      const moi = j.find(x => x.pseudo === monPseudo) || j[0];
+      const r = {numero:m.defi.numero, grille:m.defi.grille, trouves:m.defi.trouves,
+                 total:m.defi.total, score: moi ? moi.score : 0, date: m.defi.date,
+                 recap: m.recap || []};
+      ecrireDefi(r);
+      afficherDefi(r);
+      return;
+    }
+    $("#v-defi-fin").style.display = "none";
+    $("#v-fin-normale").style.display = "block";
+    $("#b-fin-accueil").style.display = soloCourant ? "block" : "none";
+    $("#v-classement-titre").style.display = soloCourant ? "none" : "block";
+    $("#v-classement").style.display = soloCourant ? "none" : "block";
+    let gEq = null;
+    if (m.scores_equipes){
+      const s = m.scores_equipes;
+      gEq = s.A === s.B ? null : (s.A > s.B ? "A" : "B");
+    }
+    let tete = banniereEquipes(m.scores_equipes, gEq);
+    if (m.mode === "tournoi")
+      tete = `<div class="entete-mode">🏆 ${m.champion ? m.champion + " remporte le tournoi !" : "Tournoi terminé"}</div>`;
+    else if (m.mode === "bombe")
+      tete = `<div class="entete-mode">🏆 ${m.survivant ? m.survivant + " survit à la bombe !" : "Personne ne survit"}</div>`;
+    else if (m.mode === "survie" && m.solo)
+      tete = `<div class="entete-mode">❤️ Tu as tenu ${m.manches} manche${m.manches>1?"s":""}</div>`;
+    else if (m.mode === "survie")
+      tete = `<div class="entete-mode">🏆 ${m.survivant ? m.survivant + " survit !" : "Personne ne survit"}</div>`;
+    else if (m.mode === "montre" && m.montre){
+      const n = (m.montre.bonnes || {})[monPseudo] || 0;
+      let rec = 0; try { rec = +localStorage.getItem("record_montre") || 0; } catch(e) {}
+      const nouveau = n > rec;
+      if (nouveau){ try { localStorage.setItem("record_montre", n); } catch(e) {} }
+      tete = `<div class="entete-mode">⏱️ ${n} bonne${n>1?"s":""} réponse${n>1?"s":""} en ${m.montre.duree} s</div>`
+        + `<p class="recap-note">${nouveau ? "🏆 Nouveau record !" : "Ton record : " + rec}</p>`;
+    }
+    else if (m.mode === "revision"){
+      const ok = (m.recap||[]).filter(q => ((q.joueurs||{})[monPseudo]||{}).trouve).length;
+      tete = `<div class="entete-mode">🧠 Révision : ${ok}/${(m.recap||[]).length} retrouvées</div>`
+        + (bilanErr.effacees ? `<p class="recap-note">✨ ${bilanErr.effacees} question${bilanErr.effacees>1?"s":""} maîtrisée${bilanErr.effacees>1?"s":""} : effacée${bilanErr.effacees>1?"s":""} de ta liste</p>` : "")
+        + (bilanErr.passees ? `<p class="recap-note">⏭ ${bilanErr.passees} question${bilanErr.passees>1?"s":""} passée${bilanErr.passees>1?"s":""} : retirée${bilanErr.passees>1?"s":""} de ta liste</p>` : "");
+    }
+    else if (m.mode === "coop")
+      tete = m.coop_reussi
+        ? `<div class="entete-mode" style="color:var(--juste)">🎉 Objectif atteint ! ${m.collectif} pts</div>`
+        : `<div class="entete-mode" style="color:var(--rate)">😬 Raté : ${m.collectif} / ${regl.objectif}</div>`;
+    $("#v-eq-fin").innerHTML = tete;
+    // Podium : 2e a gauche, 1er au milieu, 3e a droite.
+    const ordre = [j[1], j[0], j[2]];
+    const cls = ["p2","p1","p3"], med = ["🥈","🥇","🥉"];
+    $("#v-podium").innerHTML = ordre.map((p,i) => p ?
+      `<div class="marche ${cls[i]}"><div class="tete">${p.avatar ? p.avatar + " " : ""}${p.pseudo}</div>
+        <div class="socle"><div class="medaille">${med[i]}</div>
+        <div class="sc">${p.score}</div></div></div>` : "").join("");
+    // Stats rigolotes.
+    let s = "";
+    const st = m.stats || {};
+    if (st.plus_rapide) s += statcard("⚡","Réponse la plus rapide",
+      `${st.plus_rapide.pseudo} en ${st.plus_rapide.temps}s`);
+    if (st.roi_premier) s += statcard("🥇","Le plus souvent premier",
+      `${st.roi_premier.pseudo} · ${st.roi_premier.n}×`);
+    if (st.colles) s += statcard("🙈","Questions où personne n'a trouvé", `${st.colles}`);
+    $("#v-stats").innerHTML = s;
+    if (revisionCourant){ $("#v-podium").innerHTML = ""; $("#v-stats").innerHTML = ""; }
+    $("#v-classement").innerHTML = j.map(ligneJoueur).join("");
+    $("#b-rejouer").style.display = "block";   // n'importe qui peut relancer
+    $("#b-rejouer").textContent = "Rejouer";
+    if (revisionCourant){
+      const n = erreursDues(lireErreurs()).length;
+      $("#b-rejouer").textContent = `🧠 Réviser encore (${n})`;
+      $("#b-rejouer").style.display = n ? "block" : "none";
+    }
+    afficherRecap(m.recap, soloCourant);
+    ecran("fin");
+  }
+}
+
+function statcard(emo, titre, valeur){
+  return `<div class="statcard"><span class="emo">${emo}</span>
+    <div>${titre}<br><b>${valeur}</b></div></div>`;
+}
+
+function ligneJoueur(j, i){
+  const mort = j.elimine;
+  const cls = "joueur" + (j.connecte ? "" : " absent") + (j.trouve ? " ok" : "")
+    + (mort ? " absent" : "");
+  const dot = j.equipe ? `<span class="dot dot${j.equipe}"></span>` : "";
+  let coeurs = "";
+  if ((modeCourant === "survie" || modeCourant === "bombe") && typeof j.vies === "number"){
+    if (mort){ coeurs = ` <span class="coeurs">☠️</span>`; }
+    else {
+      let h = "";
+      for (let k = 0; k < 3; k++) h += `<span class="${k < j.vies ? "" : "mort"}">❤️</span>`;
+      coeurs = ` <span class="coeurs">${h}</span>`;
+    }
+  }
+  return `<div class="${cls}"><span class="rang">${i+1}</span>
+    <span class="nom">${dot}${j.avatar ? `<span class="ava">${j.avatar}</span>` : ""}${j.pseudo}${coeurs}</span><span class="pts">${j.score}</span></div>`;
+}
+
+const menuCategorie=$("#une-cat");
+menuCategorie.add(new Option("Une seule catégorie…",""));
+for(const [k,t] of Object.entries(CATS).sort((a,b)=>a[0].localeCompare(b[0],"fr"))){
+  menuCategorie.add(new Option(t,k));
+}
+function choisirCategories(liste){
+  if(!jeSuisHote || !liste.length)return;
+  cats=liste;
+  dessinerJetons();
+  envoyer({type:"reglages",categories:cats,difficultes:difs});
+}
+menuCategorie.onchange=()=>{
+  if(menuCategorie.value)choisirCategories([menuCategorie.value]);
+};
+$("#retablir-cats").onclick=()=>choisirCategories(Object.keys(CATS).filter(k=>k!=="sons"));
+function dessinerJetons(){
+  const fixe=["sonore","chronologie","carte","proche"].includes(modeCourant);
+  menuCategorie.value=cats.length===1?cats[0]:"";
+  $("#choix-rapide").hidden=!jeSuisHote || fixe;
+  $("#v-cats").hidden=fixe;
+  $("#etat-cats").textContent=fixe?"Ce mode impose ses questions. Choisis Basique pour jouer avec les catégories de ton choix.":
+    (cats.length===1?"Uniquement "+CATS[cats[0]]:cats.length+" catégories sélectionnées")+
+    (jeSuisHote?" · Orange = active. Touche une catégorie pour l’ajouter ou la retirer.":"");
+  $("#v-cats").innerHTML = Object.entries(CATS).map(([k,v]) =>
+    `<span class="jeton ${cats.includes(k)?"on":""}" data-c="${k}">${v}</span>`).join("");
+  $("#v-difs").innerHTML = Object.entries(DIFS).map(([k,v]) =>
+    `<span class="jeton ${difs.includes(k)?"on":""}" data-d="${k}">${v}</span>`).join("");
+}
+
+let configFete=null;
+function prefsFete(){
+ const box=$("#prefs-fete"),cfg=configFete;
+ box.hidden=!cfg;
+ if(!cfg)return;
+ const {nb,choix,counts,noms}=cfg, keys=Object.keys(counts);
+ const label=k=>noms[k]||CATS[k]||k;
+ keys.sort((a,b)=>label(a).localeCompare(label(b),"fr"));
+ const count=choix.reduce((n,k)=>n+counts[k],0);
+ const ordre=modeCourant==="ordre";
+ box.innerHTML='<label>Nombre de manches</label><div class="param"><span>Manches</span><div class="ctrl"></div></div><label style="margin-top:18px">Catégories</label>';
+ function send(change){envoyer({type:"optionsFete",mode:modeCourant,...change})}
+ function select(parent,title,options,value,fn){
+  const s=document.createElement("select");
+  s.setAttribute("aria-label",title);
+  s.style.cssText="color:white;background:#252420;border:1px solid #70675c;border-radius:10px;padding:10px;font-size:16px;max-width:100%;min-width:0";
+  for(const [k,v] of options)s.add(new Option(v,k));
+  s.value=value;s.onchange=()=>fn(s.value);parent.append(s);
+ }
+ const ctrl=box.querySelector(".ctrl");
+ if(jeSuisHote)select(ctrl,"Nombre de manches",Array.from({length:46},(_,i)=>[i+5,i+5]),nb,v=>send({nb:Number(v)}));
+ else ctrl.textContent=nb;
+ if(jeSuisHote){
+  select(box,"Choix rapide",[["","Une seule catégorie…"],["*","Toutes les catégories"],...keys.map(k=>[k,label(k)])],choix.length===1?choix[0]:"",v=>{if(v)send({choix:v==="*"?keys:[v]})});
+ }
+ const status=document.createElement("p");
+ status.style.cssText="font-size:14px;color:#cec8bd;margin:12px 0;line-height:1.5";
+ status.textContent=choix.length+" / "+keys.length+" catégories · "+(ordre?"4 éléments par manche":count+" sujet"+(count>1?"s":"")+" disponible"+(count>1?"s":""));
+ const besoin=nb*(modeCourant==="confiance"?Math.max(1,Math.floor(configFete.actifs/2)):1);
+ if(!ordre && count<besoin)status.textContent+=" · Après épuisement, certains sujets reviendront.";
+ box.append(status);
+ const list=document.createElement("div");list.onclick=e=>e.stopPropagation();list.className="jetons";box.append(list);
+ for(const k of keys){
+  const active=choix.includes(k),b=document.createElement("button");
+  b.className="jeton"+(active?" on":"");b.textContent=label(k);
+  b.style.cssText="width:auto;margin:0;box-shadow:none;text-transform:none;white-space:normal";
+  b.setAttribute("aria-pressed",active);b.disabled=!jeSuisHote||(active&&choix.length===1);
+  b.onclick=()=>send({choix:active?choix.filter(v=>v!==k):[...choix,k]});
+  list.append(b);
+ }
+}
+
+function dessinerParams(){
+  prefsFete();
+  const libs = {duree:"Chrono",
+    objectif: modeCourant === "coop" ? "Objectif commun" : "Score cible",
+    manches_max:"Nb de manches"};
+  const special = ["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance","expert","plusmoins","memoire","ordre","dilemme","interdit"].includes(modeCourant);
+  for(const id of ["v-cats","v-difs","v-params"]) $("#"+id).closest(".bloc").hidden=special;
+  if(special) return;
+  const keys = PARAMS_MODE[modeCourant] || Object.keys(libs);
+  const ro = jeSuisHote ? "" : "ro";
+  const toggles = `
+    <div class="param ${ro}"><span class="lib">🌫️ Images floues
+        <span class="sous-lib">L'image se précise petit à petit</span></span>
+      <div class="interr ${flouOn?"on":""}" data-t="flou" role="switch" aria-checked="${flouOn}"></div></div>
+    <div class="param ${ro}"><span class="lib">✨ Questions spéciales
+        <span class="sous-lib">Citez-en un, duels, chronologie, plus proche, carte</span></span>
+      <div class="interr ${specialesOn?"on":""}" data-t="speciales" role="switch" aria-checked="${specialesOn}"></div></div>`;
+  if (!keys.length){
+    $("#v-params").innerHTML = `<div class="param ro"><span class="lib">Réglages automatiques pour ce mode ⚡</span></div>` + toggles;
+    return;
+  }
+  const rows = keys.map(k => [k, libs[k]]);
+  const val = k => (k === "manches_max" && !regl.manches_max) ? "∞"
+    : regl[k] + (k === "duree" ? " s" : "");
+  $("#v-params").innerHTML = rows.map(([k,lib]) =>
+    `<div class="param ${jeSuisHote ? "" : "ro"}"><span class="lib">${lib}</span>
+      <div class="ctrl">
+        <button class="step" data-k="${k}" data-op="-">−</button>
+        <span class="val">${val(k)}</span>
+        <button class="step" data-k="${k}" data-op="+">+</button>
+      </div></div>`).join("") + toggles;
+}
+
+function dessinerModes(){
+  const liste = Object.entries(MODES).filter(([k]) => !soloCourant || MODES_SOLO.includes(k));
+  $("#v-modes").innerHTML = liste.map(([k,v]) =>
+    `<div class="mode-carte ${modeCourant===k?"on":""} ${jeSuisHote?"":"ro"}" data-mode="${k}">
+       <span class="check">✓</span>
+       <div class="ic">${v.e}</div>
+       <div class="ti">${v.t}</div>
+       <div class="de">${v.d}</div>
+     </div>`).join("");
+}
+
+function descrFin(){
+  if(["escape","sabotage","imposteur","bluff","encheres","telepathie","rare","auteur","contrat","plafond","confiance","expert","plusmoins","memoire","ordre","dilemme","interdit"].includes(modeCourant)) return MODES[modeCourant].d;
+  if (modeCourant === "survie") return "Dernier joueur en vie gagne (3 vies chacun).";
+  if (modeCourant === "montre") return "60 secondes chrono : un maximum de bonnes réponses. Passe celles que tu ne sais pas !";
+  if (modeCourant === "sonore") return "Monte le son 🔊 " + (regl.manches_max ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);
+  if (modeCourant === "blitz")  return "Chrono court, 20 manches. Le plus de points gagne.";
+  if (modeCourant === "coop")   return `Objectif commun : ${regl.objectif} points ensemble.`;
+  if (modeCourant === "tournoi") return "Duels 1v1 à élimination directe. Il faut au moins 2 joueurs.";
+  if (modeCourant === "bombe") return "Patate chaude : réponds vite et refile la bombe. Dernier en vie gagne (2 joueurs min).";
+  if (modeCourant === "pouvoirs")
+    return "Comme le basique + cartes de pouvoir (3 bonnes réponses = 1 carte). " + (regl.manches_max
+      ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);
+  if (modeCourant === "quittedouble")
+    return `Mise avant chaque question, ${regl.manches_max || 10} manches. Départ : 100 pts. Le plus gros capital gagne.`;
+  if (modeCourant === "chacun")
+    return "Chacun répond à son tour. " + (regl.manches_max
+      ? `${regl.manches_max} manches.` : `Premier à ${regl.objectif} points.`);
+  return regl.manches_max ? `Partie en ${regl.manches_max} manches.`
+                          : `Premier à ${regl.objectif} points.`;
+}
+
+function majMoi(js){
+  if (!js) return;
+  const moi = js.find(j => j.pseudo === monPseudo);
+  if (!moi) return;
+  if (typeof moi.charges === "number") mesCharges = moi.charges;
+  const avant = monElimine;
+  monElimine = !!moi.elimine;
+  if (monElimine !== avant && $("#ec-jeu").classList.contains("actif")) majEcranMode();
+}
+
+function dessinerPouvoirs(){
+  const box = $("#v-pouvoirs");
+  if (!$("#ec-jeu").classList.contains("actif") || modeCourant !== "pouvoirs"
+      || !monTour){
+    box.style.display = "none"; return;
+  }
+  box.style.display = "block";
+  const dispo = mesCharges > 0 && !figee && !monElimine && monTour
+    && Date.now() >= cooldownJusqua;
+  const pastilles = [0,1,2].map(i =>
+    `<span class="${i < mesCharges ? "" : "vide"}">◆</span>`).join("");
+  const btns = Object.entries(POUVOIRS).map(([k,v]) =>
+    `<button class="pv ${dispo?"pret":""}" data-pv="${k}" ${dispo?"":"disabled"}>
+       <span class="pe">${v.e}</span><span class="pn">${v.n}</span></button>`).join("");
+  box.innerHTML = `<div class="barre-p"><span class="titre-p">Pouvoirs</span>
+      <span class="charges">${pastilles}</span></div>
+      <div class="pv-grille">${btns}</div>`;
+}
+
+function majEcranMode(){
+  $("#v-coop").innerHTML = (modeCourant === "coop")
+    ? `<div class="coopbar"><div class="lib"><span>Objectif équipe</span>
+       <span id="v-coop-txt">0 / ${regl.objectif}</span></div>
+       <div class="piste"><i id="v-coop-jauge" style="width:0%"></i></div></div>` : "";
+  $("#v-elimine").innerHTML = monElimine
+    ? `<div class="eliminebox">☠️ Tu es éliminé — tu regardes en spectateur.</div>` : "";
+  const s = $("#saisie");
+  s.disabled = !monTour;
+  s.placeholder = monTour ? "Ta reponse"
+    : (monElimine ? "Éliminé"
+       : (modeCourant === "chacun" ? "Ce n'est pas ton tour" : "Spectateur"));
+  dessinerPouvoirs();
+}
+
+function majCoop(tot){
+  const t = $("#v-coop-txt"), g = $("#v-coop-jauge");
+  if (t) t.textContent = `${tot} / ${regl.objectif}`;
+  if (g) g.style.width = Math.min(100, tot / regl.objectif * 100) + "%";
+}
+
+function debutGel(duree, par){
+  finirGel();
+  const v = document.createElement("div");
+  v.className = "gelvoile"; v.id = "gelvoile";
+  v.innerHTML = "❄️ Gelé " + duree + "s";
+  document.body.appendChild(v);
+  $("#saisie").disabled = true;
+  gelTimer = setTimeout(finirGel, duree * 1000);
+}
+function finirGel(){
+  if (gelTimer){ clearTimeout(gelTimer); gelTimer = null; }
+  const v = $("#gelvoile"); if (v) v.remove();
+  if (!monElimine && !figee && $("#ec-jeu").classList.contains("actif"))
+    $("#saisie").disabled = false;
+}
+
+function toast(txt){
+  const f = document.createElement("div");
+  f.className = "flash"; f.textContent = txt;
+  $("#v-flash").prepend(f);
+  setTimeout(() => f.remove(), 2600);
+}
+
+// Le compteur de points qui fond : c'est lui qui met la pression.
+function lancerTick(){
+  clearInterval(tickeur);
+  tickeur = setInterval(() => {
+    const reste = Math.max(0, (finManche - Date.now()) / 1000);
+    const atlasTemps=document.querySelector(".atlas-title strong");
+    if(atlasTemps)atlasTemps.textContent=Math.ceil(reste)+" s";
+    const part = 1 - Math.min(reste / dureeManche, 1);
+    $("#v-barre").style.transform = `scaleX(${Math.min(reste/dureeManche,1)})`;
+    if (!figee){
+      $("#v-pts").textContent = qtypeCourant === "nombre" ? "🎯"
+        : (modeCourant === "montre" ? Math.ceil(reste) : Math.max(1, Math.round(10 - 9 * part)));
+      $("#v-barre").classList.toggle("urgent", reste <= 5);
+      if (flouManche){
+        // Flou de 26px -> 0 sur les 80 % du chrono initial.
+        const t = (Date.now() - debutManche) / 1000;
+        const f = Math.max(0, 26 * (1 - t / (dureeManche * 0.8)));
+        $("#v-image").style.filter = f > 0.3 ? `blur(${f.toFixed(1)}px)` : "none";
+      }
+    }
+    if (reste <= 0) clearInterval(tickeur);
+  }, 100);
+}
+
+$("#b-creer").onclick = () => connecter("creer");
+$("#b-solo").onclick = () => connecter("creer", {solo:true});
+$("#b-defi").onclick = () => {
+  const r = lireDefi();
+  if (r){ afficherDefi(r); ecran("fin"); return; }
+  connecter("creer", {defi:true});
+};
+$("#b-fin-accueil").onclick = () => { arreterAudio(); ecran("accueil"); majCarteDefi();
+  clearTimeout(minuteurReco); bandeauReco(false); autoReco = false;
+  try { if (ws){ ws.onclose = null; ws.close(); } } catch (e) {} };
+$("#b-rejoindre").onclick = () => {
+  if ($("#code").value.trim().length !== 4) return erreur("Le code fait 4 lettres.");
+  connecter("rejoindre");
+};
+$("#b-demarrer").onclick = () => envoyer({type:"demarrer"});
+$("#b-passer").onclick = () => {
+  $("#b-passer").disabled = true;
+  envoyer({type:"passer"});
+};
+$("#b-rejouer").onclick = () => {
+  if (revisionCourant) return lancerRevision();
+  envoyer({type:"demarrer"});
+};
+$("#b-revision").onclick = () => lancerRevision();
+$("#b-home").onclick = () => {
+  // On repasse sur l'accueil AVANT de fermer : evite la reconnexion auto.
+  arreterAudio();
+  ecran("accueil"); majCarteDefi(); soloCourant = false; defiCourant = null;
+  revisionCourant = false; majReacts();
+  try { if (ws) ws.close(); } catch (e) {}
+};
+$("#b-signaler").onclick = () => {
+  const menu = $("#v-signal-menu");
+  menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("#v-signal-menu button");
+  if (!b) return;
+  envoyer({type:"signaler", raison:b.dataset.raison});
+  $("#v-signal-menu").style.display = "none";
+  $("#b-signaler").style.display = "none";
+  toast("Merci ! Question signalée 🚩");
+});
+// Duel : toucher une des deux propositions
+document.addEventListener("click", e => {
+  const b = e.target.closest(".duel-btn");
+  if (!b || b.disabled) return;
+  b.classList.add("choisi");
+  document.querySelectorAll(".duel-btn").forEach(x => x.disabled = true);
+  envoyer({type:"reponse", texte:b.dataset.opt});
+});
+// Interrupteurs (flou / questions speciales) — reserves a l'hote
+document.addEventListener("click", e => {
+  const t = e.target.closest(".interr");
+  if (!t || !jeSuisHote) return;
+  if (t.dataset.t === "flou") flouOn = !flouOn;
+  if (t.dataset.t === "speciales") specialesOn = !specialesOn;
+  dessinerParams();
+  envoyer({type:"reglages", categories:cats, difficultes:difs,
+    flou:flouOn, speciales:specialesOn});
+});
+// Avatars
+document.addEventListener("click", e => {
+  const a = e.target.closest(".av");
+  if (!a) return;
+  monAvatar = a.dataset.av;
+  try { localStorage.setItem("avatar", monAvatar); } catch(err) {}
+  dessinerAvatars();
+});
+// Reactions
+document.addEventListener("click", e => {
+  const b = e.target.closest(".reacts button");
+  if (!b) return;
+  envoyer({type:"reaction", emoji:b.dataset.e});
+});
+function suivreLettres(){
+  if($("#ana-actions").hidden)return;
+  const lettres=Array.from($("#saisie").value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+  for(const b of document.querySelectorAll(".ana-lettres button")){
+    const i=lettres.indexOf(b.textContent);
+    b.disabled=i>=0;
+    if(i>=0)lettres.splice(i,1);
+  }
+}
+function soumettreSaisie(){
+  const champ=$("#saisie");
+  if(champ.disabled || !champ.value.trim())return;
+  envoyer({type:"reponse",texte:champ.value});
+  champ.value="";
+  suivreLettres();
+}
+$("#saisie").addEventListener("keydown", e => {
+  if(e.key==="Enter" && !e.isComposing){e.preventDefault();soumettreSaisie();}
+});
+$("#saisie").addEventListener("input",suivreLettres);
+$("#v-question").addEventListener("click",e=>{
+  const b=e.target.closest(".ana-lettres button"),champ=$("#saisie");
+  if(!b || b.disabled || champ.disabled || figee)return;
+  champ.value+=b.textContent;
+  b.disabled=true;
+});
+$("#ana-retour").onclick=()=>{
+  const champ=$("#saisie");
+  champ.value=champ.value.slice(0,-1);suivreLettres();
+};
+$("#ana-reset").onclick=()=>{$("#saisie").value="";suivreLettres();};
+$("#ana-ok").onclick=soumettreSaisie;
+document.addEventListener("click", e => {
+  const j = e.target.closest(".jeton");
+  if (!j || !jeSuisHote) return;
+  const liste = j.dataset.c ? cats : difs;
+  const cle = j.dataset.c || j.dataset.d;
+  const i = liste.indexOf(cle);
+  if (i >= 0){ if (liste.length > 1) liste.splice(i,1); } else liste.push(cle);
+  dessinerJetons();
+  envoyer({type:"reglages", categories:cats, difficultes:difs});
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest(".step");
+  if (!b || !jeSuisHote) return;
+  const k = b.dataset.k, op = b.dataset.op === "+" ? 1 : -1;
+  const cfg = {duree:[5,10,40], objectif:[10,20,300], manches_max:[1,0,50]};
+  const [pas,mn,mx] = cfg[k];
+  regl[k] = Math.max(mn, Math.min(mx, regl[k] + op*pas));
+  dessinerParams();
+  envoyer({type:"reglages", categories:cats, difficultes:difs,
+    duree:regl.duree, objectif:regl.objectif, manches_max:regl.manches_max});
+});
+// Choix du mode (cartes) — reserve a l'hote
+document.addEventListener("click", e => {
+  const c = e.target.closest(".mode-carte");
+  if (!c || !jeSuisHote) return;
+  envoyer({type:"mode", mode:c.dataset.mode});
+});
+// Choix d'equipe (mode equipes)
+document.addEventListener("click", e => {
+  const b = e.target.closest(".choix-eq button");
+  if (b) envoyer({type:"choisir_equipe", equipe:b.dataset.eq});
+});
+// Utiliser un pouvoir
+document.addEventListener("click", e => {
+  const b = e.target.closest(".pv");
+  if (!b || b.disabled) return;
+  envoyer({type:"pouvoir", pouvoir:b.dataset.pv});
+  cooldownJusqua = Date.now() + 8000; dessinerPouvoirs();  // grise en attendant
+});
+// Miser (mode quitte ou double)
+document.addEventListener("click", e => {
+  const b = e.target.closest(".mise-btn");
+  if (!b) return;
+  let mise;
+  if (b.dataset.mise === "input"){
+    const inp = $("#mise-input");
+    mise = Math.max(0, Math.floor(Number(inp && inp.value) || 0));
+  } else {
+    mise = Math.max(0, parseInt(b.dataset.mise, 10) || 0);
+  }
+  envoyer({type:"miser", mise});
+  miseFaite = true;
+  document.querySelectorAll(".mise-btn").forEach(x => x.classList.remove("choisi"));
+  b.classList.add("choisi");
+  const et = $("#mise-etat");
+  if (et){ et.textContent = `Mise enregistrée : ${mise} pts. En attente des autres…`;
+    et.classList.add("ok"); }
+});
+// Rebus emojis : « Film : 🦁👑 » -> petit libelle + emojis en grand
+function afficherQuestion(texte, categorie){
+  const q = $("#v-question");
+  const i = texte.indexOf(" : ");
+  const anagramme=categorie==="anagrammes" && i>0;
+  $("#ana-actions").hidden=!anagramme;
+  if(anagramme){
+    const lettres=texte.slice(i+3).replace(/\s/g,"");
+    q.innerHTML='<span class="rebus-type">'+echap(texte.slice(0,i))+'</span>'
+      +'<span class="ana-lettres" lang="fr">'+Array.from(lettres,l=>'<button type="button">'+echap(l)+'</button>').join("")+'</span>'
+      +'<span class="ana-aide">Touche les lettres ou tape ta réponse en français ou en anglais, puis valide.</span>';
+  } else if (categorie === "emojis" && i > 0){
+    q.innerHTML = `<span class="rebus-type">${echap(texte.slice(0, i))} — devine !</span>`
+      + `<span class="rebus">${echap(texte.slice(i + 3))}</span>`;
+  } else {
+    q.textContent = texte;
+  }
+}
+function echap(t){
+  return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function titreBarre(code){
+  if (defiCourant) return "Défi #" + defiCourant.numero;
+  if (revisionCourant) return "Révision";
+  if (soloCourant) return "Solo";
+  return "Salon " + code;
+}
+function retenirAvatars(js){
+  (js||[]).forEach(j => { if (j.avatar) avatarsPseudo[j.pseudo] = j.avatar; });
+}
+function ajouterPris(rep, pseudo){
+  const box = $("#v-pris"); if (!box) return;
+  if ([...box.children].some(c => c.dataset.r === rep)) return;
+  const d = document.createElement("span");
+  d.className = "pris"; d.dataset.r = rep;
+  d.innerHTML = `<b>${echap(pseudo)}</b> · ${echap(rep)}`;
+  box.appendChild(d);
+}
+function dessinerAvatars(){
+  $("#v-avatars").innerHTML = AVATARS.map(a =>
+    `<span class="av ${a===monAvatar?"on":""}" data-av="${a}">${a}</span>`).join("");
+}
+function majReacts(){
+  const on = !!ws && !soloCourant && !$("#ec-accueil").classList.contains("actif");
+  $("#v-reacts").style.display = on ? "flex" : "none";
+  document.body.classList.toggle("avec-reacts", on);
+}
+function flotter(m){
+  const f = document.createElement("div");
+  f.className = "flotte";
+  f.style.left = (10 + Math.random() * 75) + "vw";
+  f.innerHTML = `<div class="e">${echap(m.emoji)}</div><div class="n">${echap((m.avatar||"") + " " + m.pseudo)}</div>`;
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 2500);
+}
+// --- Defi du jour ---
+function texteDefi(r){
+  const cases = r.grille.map(x => x === "vite" ? "🟧" : (x === "ok" ? "🟨" : "⬛")).join("");
+  return `Break the Quiz · Défi #${r.numero}\n${cases}\n${r.trouves}/${r.total} · ${r.score} pts\nbreakthequiz.com`;
+}
+function afficherDefi(r){
+  $("#v-fin-normale").style.display = "none";
+  $("#b-rejouer").style.display = "none";
+  $("#b-fin-accueil").style.display = "block";
+  const z = $("#v-defi-fin"); z.style.display = "block";
+  const cases = r.grille.map((x,i) => `<span class="${x}" style="animation-delay:${i*0.07}s"></span>`).join("");
+  z.innerHTML = `<div class="defi-titre">Défi <span>#${r.numero}</span></div>
+    <div class="defi-score"><b>${r.trouves}/${r.total}</b> trouvées · <b>${r.score}</b> pts</div>
+    <div class="defi-grille">${cases}</div>
+    <div class="defi-legende"><span><i style="background:var(--signal)"></i>rapide</span>
+      <span><i style="background:#F5C542"></i>trouvé</span>
+      <span><i style="background:var(--surface-haut)"></i>raté</span></div>
+    <button id="b-partager">📤 Partager mon score</button>
+    <p class="defi-prochain" id="v-prochain"></p>`;
+  $("#b-partager").onclick = async () => {
+    const t = texteDefi(r);
+    try {
+      if (navigator.share) { await navigator.share({text: t}); return; }
+    } catch(e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(t); toastFin("Copié ! Colle-le dans WhatsApp ou Insta 📋"); }
+    catch(e) { prompt("Copie ce texte :", t); }
+  };
+  majProchain();
+  afficherRecap(r.recap, true);
+  ecran("fin");
+  $("#v-code-mini").textContent = "Défi #" + r.numero;
+}
+// --- Nouveaux formats : son, chronologie, carte, estimation ---
+let bonnesMontre = 0;
+function fmtNb(v){ return Number(v).toLocaleString("fr-FR", {maximumFractionDigits: 3}); }
+
+let audioCourant = null;
+function arreterAudio(){
+  if (audioCourant){ try { audioCourant.pause(); } catch(e) {} audioCourant = null; }
+}
+function renderAudio(url){
+  arreterAudio();
+  const z = $("#v-audio");
+  if (!url){ z.innerHTML = ""; return; }
+  z.innerHTML = `<div class="audio-zone"><div class="audio-onde" id="v-onde">▮▮▮▮▮</div>
+    <button class="audio-btn" id="b-audio">▶ Écouter</button></div>`;
+  const a = new Audio(url);
+  a.preload = "auto";
+  audioCourant = a;
+  const onde = $("#v-onde"), b = $("#b-audio");
+  a.onplay = () => { onde.classList.add("joue"); b.textContent = "⏸ Pause"; };
+  a.onpause = a.onended = () => { onde.classList.remove("joue"); b.textContent = "🔁 Réécouter"; };
+  b.onclick = () => {
+    if (a.paused){ if (a.ended) a.currentTime = 0; a.play().catch(() => {}); }
+    else a.pause();
+  };
+  a.play().catch(() => {});      // lecture auto ; si le navigateur bloque, il reste le bouton
+}
+
+let chronoSel = [];
+function renderChrono(items){
+  const z = $("#v-chrono");
+  chronoSel = [];
+  if (!items){ z.innerHTML = ""; return; }
+  z.innerHTML = `<div class="chrono-indic">Touche les événements dans l'ordre : le plus ancien d'abord.</div>
+    <div class="chrono-liste">${items.map((t, i) =>
+      `<button data-ch="${i}"><span class="rg"></span><span>${echap(t)}</span></button>`).join("")}</div>
+    <div class="chrono-actions"><button class="discret" id="b-ch-reset">Effacer</button>
+      <button id="b-ch-ok" disabled>Valider l'ordre</button></div>`;
+}
+function majChrono(){
+  const btns = document.querySelectorAll(".chrono-liste button");
+  btns.forEach(b => {
+    const k = chronoSel.indexOf(+b.dataset.ch);
+    b.classList.toggle("pris", k >= 0);
+    b.querySelector(".rg").textContent = k >= 0 ? k + 1 : "";
+  });
+  const ok = $("#b-ch-ok");
+  if (ok) ok.disabled = figee || chronoSel.length !== btns.length;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".chrono-liste button");
+  if (b){
+    if (figee || !monTour) return;
+    const i = +b.dataset.ch, k = chronoSel.indexOf(i);
+    if (k >= 0) chronoSel.splice(k, 1); else chronoSel.push(i);
+    majChrono();
+    return;
+  }
+  if (e.target.closest("#b-ch-reset")){ if (!figee){ chronoSel = []; majChrono(); } return; }
+  if (e.target.closest("#b-ch-ok") && !figee){
+    figee = true;
+    document.querySelectorAll(".chrono-liste button, .chrono-actions button").forEach(x => x.disabled = true);
+    envoyer({type:"reponse", texte: chronoSel.join(",")});
+  }
+});
+
+let carteData=null,carteProm=null,carteCourante=null,dernierClic=null,atlasObserver;
+function chargerCarte(){
+  if(!carteProm)carteProm=fetch("/carte.json?v=atlas50-3").then(r=>{
+    if(!r.ok)throw Error("carte");
+    return r.json();
+  }).then(data=>{
+    if(!data["275"] || data["376"] || !data["732"])throw Error("version");
+    carteData=data;return data;
+  }).catch(()=>{carteProm=null;return null;});
+  return carteProm;
+}
+const atlasMonde=[-180,-120,360,192];
+const atlasRegions={
+ "Monde":atlasMonde,"Afrique":[-22,-45,79,86],"Maghreb":[-19,-43,46,24],
+ "Europe":[-13,-84,57,48],"Moyen-Orient":[24,-47,40,36],
+ "Asie":[25,-100,149,114],"Océanie":[109,-12,72,70],
+ "Amérique du Nord":[-170,-112,120,105],"Amérique du Sud":[-85,-17,54,85],
+ "Caraïbes":[-91,-29,35,22]
+};
+function cadreCarte(ids,ratio){
+  const zones=[].concat(ids||[]).filter(z=>carteData[z]).map(z=>carteData[z].b);
+  if(!zones.length)return atlasMonde;
+  const [l,t,r,b]=[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...zones.map(a=>a[i])));
+  const w=Math.min(360,Math.max(9,r-l,(b-t)*ratio)*(zones.length===1?1.95:1.22)),h=w/ratio;
+  return [(l+r-w)/2,(t+b-h)/2,w,h];
+}
+function svgCarte(o){
+  const vb=cadreCarte(o.zoom,1.58);
+  let grid="";
+  for(let x=-180;x<=180;x+=15)grid+="M"+x+" -121V76";
+  for(let lat=-75;lat<=75;lat+=15){
+    const y=-Math.asinh(Math.tan(lat*Math.PI/225))*225/Math.PI;
+    grid+="M-180 "+y+"H180";
+  }
+  const pays=Object.entries(carteData).map(([iso,p])=>
+    '<path data-iso="'+iso+'" d="'+p.d+'" class="'+(iso===o.hl?"hl":iso===o.faux?"faux":"")+'"/>').join("");
+  let pins="";
+  for(const iso of [o.hl,o.faux]){
+    if(!iso||!carteData[iso])continue;
+    const [l,t,r,b]=carteData[iso].b;
+    if(Math.max(r-l,b-t)<vb[2]*.066)
+      pins+='<circle class="repere" style="stroke:'+(iso===o.hl?"#ffac4c":"#ff6260")+'" cx="'+((l+r)/2)+'" cy="'+((t+b)/2)+'" r="'+vb[2]*.04+'"/>';
+  }
+  return '<svg aria-label="Carte du monde" class="carte-svg'+(o.cliquable?' cliquable':'')+'" viewBox="'+vb.join(' ')+'"><path class="grille" style="fill:none;stroke:#b9e7e8;pointer-events:none;stroke-width:1" d="'+grid+'"/><line class="grille equateur" x1="-180" x2="180" y1="0" y2="0"/>'+pays+pins+'</svg>';
+}
+function renderCarte(c){
+  atlasObserver?.disconnect();
+  carteCourante=c;dernierClic=null;
+  const z=$("#v-carte");
+  if(!c){z.replaceChildren();return}
+  z.innerHTML='<div class="carte-box"><div class="carte-aide">Chargement de la carte…</div></div>';
+  chargerCarte().then(data=>{
+    if(carteCourante!==c)return;
+    if(!data){
+      z.innerHTML='<button type="button">Recharger la carte</button>';
+      z.firstChild.onclick=()=>renderCarte(c);return;
+    }
+    const cl=c.mode==="cliquer",actif=cl&&!figee&&monTour;
+    const regions=(cl?[]:["Cible"]).concat(Object.keys(atlasRegions));
+    z.innerHTML='<div class="carte-box atlas-live"><div class="atlas-title"><span></span><strong></strong></div>'+
+      '<div class="atlas-tools"><select aria-label="Cadrage">'+regions.map(x=>'<option>'+x+'</option>').join("")+'</select>'+
+      '<button type="button" aria-label="Zoom arrière">−</button><output></output><button type="button" aria-label="Zoom avant">+</button>'+
+      '<button type="button" aria-label="Recentrer">↺</button><button type="button" aria-label="Agrandir la carte">⛶</button></div>'+
+      svgCarte(cl?{cliquable:actif}:{hl:c.iso,zoom:c.iso})+
+      '<div class="carte-aide">Pince pour zoomer · Glisse pour explorer</div>'+
+      (actif?'<button class="atlas-send" disabled>Choisis une zone sur la carte</button>':'')+'</div>';
+    const box=z.firstChild,svg=box.querySelector("svg"),select=box.querySelector("select"),out=box.querySelector("output"),
+      [minus,plus,reset,expand,send]=box.querySelectorAll("button"),hint=box.querySelector(".carte-aide");
+    box.querySelector(".atlas-title span").textContent=$("#v-question").textContent;
+    let cx=0,cy=0,scale=1,fw=0,fh=0,w=0,h=0,pending=null,raf=0;
+    const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
+    const limit=(v,half,min,max)=>2*half>=max-min?(min+max)/2:clamp(v,min+half,max-half);
+    function paint(){
+      raf=0;
+      svg.setAttribute("viewBox",[cx-w/2,cy-h/2,w,h].join(" "));
+      out.textContent="×"+(scale<10?+scale.toFixed(1):Math.round(scale));
+      plus.disabled=scale>=256;minus.disabled=scale<=1;
+      svg.querySelectorAll(".repere").forEach(p=>p.style.visibility=w<6?"hidden":"visible");
+    }
+    function camera(x,y,s){
+      scale=clamp(s,1,256);
+      w=fw/scale;h=fh/scale;
+      cx=limit(x,w/2,-180.8,180.8);cy=limit(y,h/2,-120,72);
+      if(!raf)raf=requestAnimationFrame(paint);
+    }
+    function fit(){
+      const ratio=svg.clientWidth/svg.clientHeight;
+      if(!ratio||!Number.isFinite(ratio))return;
+      fw=Math.max(362,192*ratio);fh=fw/ratio;
+      const [x,y,a,b]=atlasRegions[select.value]||cadreCarte(c.iso,ratio);
+      camera(x+a/2,y+b/2,Math.min(fw/a,fh/b));
+    }
+    select.onchange=fit;
+    reset.onclick=()=>{select.selectedIndex=0;fit()};
+    minus.onclick=()=>camera(cx,cy,scale/1.7);
+    plus.onclick=()=>camera(cx,cy,scale*1.7);
+    expand.onclick=()=>{
+      const on=box.classList.toggle("grand");
+      expand.textContent=on?"×":"⛶";expand.setAttribute("aria-label",on?"Réduire la carte":"Agrandir la carte");
+    };
+    fit();
+    atlasObserver=new ResizeObserver(()=>{
+      const ratio=svg.clientWidth/svg.clientHeight;
+      if(!ratio||!Number.isFinite(ratio))return;
+      if(scale<=1.01||!fw)return fit();
+      const oldW=w;
+      fw=Math.max(362,192*ratio);fh=fw/ratio;
+      camera(cx,cy,fw/oldW);
+    });
+    atlasObserver.observe(svg);
+    function move(p,q,factor){
+      const r=svg.getBoundingClientRect(),ns=clamp(scale*factor,1,256);
+      const dx=a=>(a.x-r.left)/r.width-.5,dy=a=>(a.y-r.top)/r.height-.5;
+      camera(cx+dx(p)*w-dx(q)*fw/ns,cy+dy(p)*h-dy(q)*fh/ns,ns);
+    }
+    svg.addEventListener("wheel",e=>{
+      e.preventDefault();move(e,e,Math.exp(-clamp(e.deltaY*(e.deltaMode?18:1),-200,200)*.0035));
+    },{passive:false});
+    const fingers=new Map();
+    let dragged=false,start;
+    const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+    const center=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+    svg.onpointerdown=e=>{
+      if(e.button!==0)return;
+      e.preventDefault();
+      if(!fingers.size){start=e;dragged=false}else dragged=true;
+      svg.setPointerCapture(e.pointerId);
+      fingers.set(e.pointerId,e);
+    };
+    svg.onpointermove=e=>{
+      if(!fingers.has(e.pointerId))return;
+      if(!dragged&&dist(e,start)<6)return;
+      dragged=true;
+      const prev=fingers.get(e.pointerId),other=[...fingers.values()].find(p=>p.pointerId!==e.pointerId);
+      if(other)move(center(prev,other),center(e,other),dist(e,other)/Math.max(1,dist(prev,other)));
+      else move(prev,e,1);
+      fingers.set(e.pointerId,e);
+    };
+    svg.onpointercancel=svg.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))dragged=true};
+    svg.onpointerup=e=>{
+      if(!fingers.delete(e.pointerId)||dragged||fingers.size||dist(start,e)>7||!send||figee||!monTour)return;
+      const p=document.elementFromPoint(e.clientX,e.clientY)?.closest("path[data-iso]");
+      if(!p||!svg.contains(p))return;
+      pending?.classList.remove("clic");pending=p;p.classList.add("clic");
+      send.disabled=false;send.textContent="Valider ma réponse";
+      hint.textContent="Zone en bleu · Touche une autre zone pour changer";
+    };
+    if(!cl && monTour && !figee){
+      const answer=document.createElement("button");
+      answer.className="atlas-return";answer.textContent="Écrire ma réponse";
+      answer.onclick=()=>{expand.click();$("#saisie").focus()};
+      box.append(answer);
+    }
+    if(send)send.onclick=()=>{
+      if(!pending||$("#gelvoile")||figee||!monTour||c!==carteCourante||Date.now()>=finManche)return;
+      figee=true;dernierClic=pending.dataset.iso;
+      send.disabled=true;send.textContent="Réponse envoyée";
+      hint.textContent="Pince pour zoomer · Glisse pour explorer";
+      svg.classList.remove("cliquable");
+      if(box.classList.contains("grand"))expand.click();
+      envoyer({type:"reponse",texte:dernierClic});
+    };
+  });
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")document.querySelector(".atlas-live.grand .atlas-tools button:last-child")?.click();
+});
+
+
+
+
+// --- Recap de fin : revoir toutes les questions posees ---
+function questionRecap(q){
+  const i = q.question.indexOf(" : ");
+  if (q.categorie === "emojis" && i > 0)
+    return `${echap(q.question.slice(0, i))} — <span class="em">${echap(q.question.slice(i + 3))}</span>`;
+  return echap(q.question);
+}
+function ligneRecap(q, multi){
+  const moi = (q.joueurs || {})[monPseudo];
+  const tous = Object.values(q.joueurs || {});
+  const ok = moi ? moi.trouve : tous.some(x => x.trouve);
+  let ta = "";
+  if (q.qtype === "citez"){
+    const n = (q.trouvees || []).length;
+    ta = n ? `Trouvées : ${(q.trouvees).map(t => echap(t[0])).join(", ")}` : "Aucune trouvée";
+  } else if (moi && moi.passe){
+    ta = "Passée";
+  } else if (moi && moi.trouve){
+    ta = `Trouvé${moi.temps != null ? " en " + moi.temps + " s" : ""}`;
+  } else if (moi){
+    ta = moi.saisie ? `Ta réponse : <s>${echap(moi.saisie)}</s>` : "Pas de réponse";
+  }
+  if (multi && tous.length > 1){
+    const n = tous.filter(x => x.trouve).length;
+    ta += (ta ? " · " : "") + `${n}/${tous.length} joueur${tous.length>1?"s":""} ont trouvé`;
+  }
+  const cherche = encodeURIComponent(String(q.reponse).split(/[,/(]/)[0].trim());
+  const img = q.image ? `<img src="${echap(q.image)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+  return `<div class="rq ${ok ? "ok" : "ko"}">${img}
+    <div class="corps"><div class="num">Question ${q.n} · ${echap(CATS[q.categorie]||q.categorie)}</div>
+      <div class="qq">${questionRecap(q)}</div>
+      <div class="bonne">${echap(q.reponse)}</div>
+      ${ta ? `<div class="ta">${ta}</div>` : ""}
+      <a class="plus" target="_blank" rel="noopener"
+         href="https://fr.wikipedia.org/w/index.php?search=${cherche}">En savoir plus ↗</a></div>
+    <span class="marque">${ok ? "✔" : "✗"}</span></div>`;
+}
+function afficherRecap(recap, ouvert){
+  const z = $("#v-recap");
+  if (!recap || !recap.length){ z.innerHTML = ""; return; }
+  const multi = !soloCourant && !defiCourant;
+  const bons = recap.filter(q => { const m = (q.joueurs||{})[monPseudo]; return m && m.trouve; }).length;
+  const liste = `<div class="recap"><div class="recap-titre">📋 Revoir les questions
+      <small>${bons}/${recap.length} trouvées</small></div>
+      ${recap.map(q => ligneRecap(q, multi)).join("")}</div>`;
+  // Bouton direct vers la revision des questions ratees (aussi sur l'accueil).
+  const nd = revisionCourant ? 0 : erreursDues(lireErreurs()).length;
+  const note = nd ? `<button class="recap-btn rev-btn" id="b-rev-fin">🧠 Réviser mes erreurs (${nd})</button>
+    <p class="recap-note">Tes questions ratées sont gardées ici et sur l'accueil.</p>` : "";
+  const brancher = () => { const b = $("#b-rev-fin"); if (b) b.onclick = () => lancerRevision(); };
+  if (ouvert){ z.innerHTML = liste + note; brancher(); return; }
+  z.innerHTML = `<button class="discret recap-btn" id="b-recap">📋 Revoir les ${recap.length} questions</button>` + note;
+  brancher();
+  $("#b-recap").onclick = () => { z.innerHTML = liste + note; brancher(); };
+}
+function toastFin(t){
+  const p = $("#v-prochain"); if (!p) return;
+  const old = p.textContent; p.textContent = t;
+  setTimeout(() => { p.textContent = old; majProchain(); }, 2500);
+}
+function majProchain(){
+  const p = $("#v-prochain"); if (!p) return;
+  const maintenant = Date.now() + 3600e3;               // heure d'Alger
+  const minuit = Math.ceil(maintenant / 864e5) * 864e5;
+  const s = Math.max(0, Math.floor((minuit - maintenant) / 1000));
+  const h = Math.floor(s/3600), mn = Math.floor((s%3600)/60);
+  p.textContent = `Prochain défi dans ${h} h ${String(mn).padStart(2,"0")}`;
+}
+// --- Reviser mes erreurs : les questions ratees sont gardees sur l'appareil.
+// Une question ratee revient a la prochaine revision ; trouvee une fois, elle
+// revient le lendemain ; trouvee 2 fois de suite, elle sort de la liste.
+const ATTENTE_REVISION = 20 * 3600e3;
+function lireErreurs(){
+  try { return JSON.parse(localStorage.getItem("erreurs") || "{}") || {}; } catch(e){ return {}; }
+}
+function ecrireErreurs(e){ try { localStorage.setItem("erreurs", JSON.stringify(e)); } catch(x){} }
+function erreursDues(e){
+  const now = Date.now();
+  return Object.entries(e).filter(([k, v]) => v.s === 0 || now - v.t >= ATTENTE_REVISION)
+    .sort((a, b) => a[1].t - b[1].t).map(([k]) => +k);
+}
+function noterErreurs(recap){
+  let effacees = 0, passees = 0;
+  if (!recap || !recap.length) return {effacees, passees};
+  const e = lireErreurs(), now = Date.now();
+  recap.forEach(q => {
+    if (!q.id || q.qtype === "citez") return;
+    const moi = (q.joueurs || {})[monPseudo]; if (!moi) return;
+    const k = String(q.id);
+    if (moi.passe){ if (e[k]) passees++; delete e[k]; return; }   // "ca ne m'interesse pas"
+    if (!moi.trouve) e[k] = {s: 0, t: now};
+    else if (e[k]){
+      e[k] = {s: e[k].s + 1, t: now};
+      if (e[k].s >= 2){ delete e[k]; effacees++; }
+    }
+  });
+  const ks = Object.keys(e);
+  if (ks.length > 200) ks.sort((a, b) => e[a].t - e[b].t).slice(0, ks.length - 200).forEach(k => delete e[k]);
+  ecrireErreurs(e);
+  return {effacees, passees};
+}
+function lancerRevision(){
+  const d = erreursDues(lireErreurs());
+  if (!d.length) return erreur(Object.keys(lireErreurs()).length
+    ? "Rien à réviser pour l'instant : reviens demain !"
+    : "Joue une partie : les questions que tu rates arriveront ici.");
+  connecter("creer", {revision: d.slice(0, 10)});
+}
+function majCarteRevision(){
+  const e = lireErreurs(), n = Object.keys(e).length, d = erreursDues(e).length;
+  const c = $("#b-revision");
+  c.style.display = "flex";
+  c.classList.toggle("fait", !d);
+  $("#v-rev-ti").textContent = d ? `Réviser mes erreurs (${d})` : "Réviser mes erreurs";
+  $("#v-rev-de").textContent = d
+    ? "Les questions que tu as ratées. Trouve-les 2 fois pour les effacer."
+    : (n ? `${n} question${n>1?"s":""} en attente : reviens demain pour les revoir.`
+         : "Vide pour l'instant : les questions que tu rates en partie arriveront ici.");
+}
+function majCarteDefi(){
+  majCarteRevision();
+  const r = lireDefi(), c = $("#b-defi");
+  c.classList.toggle("fait", !!r);
+  $("#v-defi-ti").textContent = r ? `Défi #${r.numero} ✔` : `Défi du jour #${numeroDefi()}`;
+  $("#v-defi-de").textContent = r
+    ? `${r.trouves}/${r.total} · ${r.score} pts — touche pour revoir et partager`
+    : "10 questions, les mêmes pour tout le monde. Partage ton score !";
+}
+// --- Appli installable (PWA) ---
+let invitationInstall = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); invitationInstall = e;
+  $("#b-installer").style.display = "block";
+});
+$("#b-installer").onclick = async () => {
+  if (!invitationInstall) return;
+  invitationInstall.prompt();
+  try { await invitationInstall.userChoice; } catch(e) {}
+  invitationInstall = null; $("#b-installer").style.display = "none";
+};
+(function(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const installee = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (ios && !installee) $("#v-ios-aide").style.display = "block";
+})();
+// --- Mise a jour automatique de l'appli installee ---
+// Sur telephone, l'appli reste ouverte en arriere-plan avec l'ancienne page.
+// Quand on revient dessus (ou toutes les 5 min), on demande au serveur sa
+// version : si le site a change, on recharge, mais seulement sur l'accueil
+// pour ne jamais couper une partie.
+const VERSION_PAGE = "__VERSION__";
+$("#v-version").textContent = "version " + (VERSION_PAGE.startsWith("__") ? "locale" : VERSION_PAGE.slice(0, 6));
+async function verifierMaj(){
+  if (VERSION_PAGE.startsWith("__")) return;
+  if (!$("#ec-accueil").classList.contains("actif")) return;
+  try {
+    const r = await fetch("/version", {cache: "no-store"});
+    const v = (await r.json()).v;
+    if (v && v !== VERSION_PAGE && $("#ec-accueil").classList.contains("actif")) location.reload();
+  } catch(e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) verifierMaj(); });
+setInterval(verifierMaj, 5 * 60e3);
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
+$("#v-reacts").innerHTML = REACTIONS.map(e => `<button data-e="${e}" aria-label="Réaction ${e}">${e}</button>`).join("");
+dessinerAvatars();
+majCarteDefi();
+dessinerJetons();
+</script>
+</body>
+</html>
+
