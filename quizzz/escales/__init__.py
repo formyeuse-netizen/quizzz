@@ -10,6 +10,8 @@ scores=[]
 limits={'solo':(1,1),'coop':(2,6),'spy':(3,6),'race':(4,10)}
 def install(app):
     from .bank import router as bank_router
+    from .radio import router as radio_router
+    app.include_router(radio_router)
     from .metro import router as metro_router
     app.include_router(metro_router)
     from .abyss import router as abyss_router
