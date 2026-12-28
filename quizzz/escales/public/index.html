@@ -34,11 +34,11 @@ section a.deep b{color:#82f4ff}
 section a.metro b{color:#ffc074}
 @media(min-width:940px){section{grid-template-columns:repeat(6,1fr)}section a{grid-column:span 2}section a.deep{grid-column:span 2}}
 @media(min-width:691px) and (max-width:939px){section a.metro{grid-column:span 1}}
-section a.fm b{color:#ff9ac2}</style>
+section a.fm b{color:#ff9ac2}section a.deep.garden{grid-column:1/-1}section a.garden:before{background-size:100% 100%,200% auto;background-position:center,left 90%}section a.garden b{color:#9bffd1}</style>
 <main><nav><a href="/">← Break the Quiz</a><button id="lang"></button></nav>
 <h1>Escape Game</h1><p id="intro"></p>
-<section><a href="/hotel404/" style="--picture:url(/hotel404/room.png);--pos:17%"><em>01 / 06</em><b id="a"></b><h2 id="room"></h2><span>20 – 30 min · 1 – 10 <small class="nb"></small></span><i id="ha"></i></a>
-<a href="cap.html" style="--picture:url(brig.png);--pos:83%"><em>02 / 06</em><b id="b"></b><h2 id="pirate"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hb"></i></a><a href="bank.html" style="--picture:url(bank.png);--pos:83%"><em>03 / 06</em><b id="c"></b><h2 id="heist"></h2><span>30 – 40 min · 1 – 10 <small class="nb"></small></span><i id="hc"></i></a><a class="deep" href="abyss.html" style="--picture:url(abyss.png);--pos:0%"><em>04 / 06</em><b id="d"></b><h2 id="sub"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hd"></i></a><a class="deep metro" href="metro.html" style="--picture:url(metro.png);--pos:0%"><em>05 / 06</em><b id="e"></b><h2 id="train"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hm"></i></a><a class="deep fm" href="radio.html" style="--picture:url(radio.png);--pos:0%"><em>06 / 06</em><b id="fm"></b><h2 id="station"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hr"></i></a></section></main>
+<section><a href="/hotel404/" style="--picture:url(/hotel404/room.png);--pos:17%"><em>01 / 07</em><b id="a"></b><h2 id="room"></h2><span>20 – 30 min · 1 – 10 <small class="nb"></small></span><i id="ha"></i></a>
+<a href="cap.html" style="--picture:url(brig.png);--pos:83%"><em>02 / 07</em><b id="b"></b><h2 id="pirate"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hb"></i></a><a href="bank.html" style="--picture:url(bank.png);--pos:83%"><em>03 / 07</em><b id="c"></b><h2 id="heist"></h2><span>30 – 40 min · 1 – 10 <small class="nb"></small></span><i id="hc"></i></a><a class="deep" href="abyss.html" style="--picture:url(abyss.png);--pos:0%"><em>04 / 07</em><b id="d"></b><h2 id="sub"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hd"></i></a><a class="deep metro" href="metro.html" style="--picture:url(metro.png);--pos:0%"><em>05 / 07</em><b id="e"></b><h2 id="train"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hm"></i></a><a class="deep fm" href="radio.html" style="--picture:url(radio.png);--pos:0%"><em>06 / 07</em><b id="fm"></b><h2 id="station"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hr"></i></a><a class="deep garden" href="garden.html" style="--picture:url(garden.png);--pos:0%"><em>07 / 07</em><b id="flora"></b><h2 id="bloom"></h2><span>25 – 35 min · 1 – 10 <small class="nb"></small></span><i id="hg"></i></a></section></main>
 <script>
 const en=localStorage.lang404==='en', put=(k,a,b)=>document.getElementById(k).textContent=en?b:a
 document.querySelectorAll('.nb').forEach(el=>el.textContent=en?'players':'joueurs')
@@ -64,6 +64,9 @@ put('hm',sessionStorage.metro?'Reprendre →':'Monter dans la rame →',sessionS
 put('fm','PARANORMAL · ALGER, 1977','PARANORMAL · ALGIERS, 1977')
 put('station','Fréquence 13','Frequency 13')
 put('hr',sessionStorage.radio?'Reprendre →':'Entrer en studio →',sessionStorage.radio?'Resume →':'Enter the studio →')
+put('flora','BOTANIQUE · ALGER, 1931','BOTANY · ALGIERS, 1931')
+put('bloom','La Serre de minuit','The Midnight Greenhouse')
+put('hg',sessionStorage.garden?'Reprendre →':'Ouvrir la serre →',sessionStorage.garden?'Resume →':'Enter the greenhouse →')
 </script></html>
 
 
