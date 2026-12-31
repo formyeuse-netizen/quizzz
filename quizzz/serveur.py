@@ -116,23 +116,75 @@ _rooms=dict(hotel404="Chambre 404",escales="Le Trésor du capitaine",bank="Le Br
 _pages={'/hotel404/':'hotel404','/hotel404/index.html':'hotel404','/escales/cap.html':'escales',**{'/escales/'+k+'.html':k for k in list(_rooms)[2:]}}
 _modules={k:_imp.import_module(k if k in ('hotel404','escales') else 'escales.'+k) for k in _rooms}
 _dbpath=os.getenv('BTQ_STATS_DB','btq_stats.sqlite3')
+_remote=os.getenv('BTQ_DATABASE_URL','').strip()
+if _remote:
+    import psycopg,threading
+    _links=threading.local()
+    class _Remote:
+        def __init__(self):
+            conn=getattr(_links,'db',None)
+            if conn is None or conn.closed or time.monotonic()-getattr(_links,'used',0)>50:
+                if conn is not None:conn.close()
+                conn=psycopg.connect(_remote,connect_timeout=8,sslmode='require',prepare_threshold=None,autocommit=True)
+                _links.db=conn
+            _links.used=time.monotonic()
+            self.conn=conn
+            self.tx=conn.transaction()
+        def __enter__(self):
+            self.tx.__enter__()
+            return self
+        def __exit__(self,*args):
+            try:return self.tx.__exit__(*args)
+            finally:
+                if args[0]:self.conn.close()
+        def close(self):pass
+        def execute(self,sql,params=()):
+            return self.conn.execute(sql.replace('?','%s'),params)
+        def executescript(self,sql):
+            for q in sql.split(';'):
+                if q.strip():self.execute(q)
 def _db():
-    return sqlite3.connect(_dbpath,timeout=.25)
+    return _Remote() if _remote else sqlite3.connect(_dbpath,timeout=2)
 def _setup_stats():
     with _closing(_db()) as c,c:
         c.executescript("""
         CREATE TABLE IF NOT EXISTS epoch(t INTEGER);
-        INSERT INTO epoch SELECT unixepoch() WHERE NOT EXISTS (SELECT 1 FROM epoch);
+        
         CREATE TABLE IF NOT EXISTS hits(day INTEGER,device TEXT,kind TEXT,n INTEGER,last INTEGER,PRIMARY KEY(day,device,kind));
         CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,room TEXT,mode TEXT,started INTEGER,seen INTEGER,players INTEGER,status INTEGER,duration INTEGER,stage TEXT,hints INTEGER,deadline INTEGER);
         CREATE TABLE IF NOT EXISTS people(game TEXT,device TEXT,seen INTEGER,PRIMARY KEY(game,device));
-        """.replace('unixepoch()', "CAST(strftime('%s','now') AS INTEGER)"))
-try:_setup_stats()
-except sqlite3.Error:print("Statistiques indisponibles")
+        """)
+        c.execute("INSERT INTO epoch SELECT ? WHERE NOT EXISTS (SELECT 1 FROM epoch)",(int(time.time()),))
+from concurrent.futures import ThreadPoolExecutor as _Executor
+from threading import BoundedSemaphore as _Bound
+_writes=_Executor(max_workers=1,thread_name_prefix='btq-stats')
+_slots=_Bound(2000)
+_ready=False
+def _ensure():
+    global _ready
+    if not _ready:
+        _setup_stats()
+        _ready=True
+def _save(fn,args):
+    try:
+        for delay in (0,1,3):
+            try:
+                if delay:time.sleep(delay)
+                _ensure()
+                fn(*args)
+                return
+            except Exception:pass
+        print('Statistiques : écriture indisponible')
+    finally:_slots.release()
+def _queue(fn,*args):
+    if not _remote:return fn(*args)
+    if _slots.acquire(False):_writes.submit(_save,fn,args)
+if not _remote:_ensure()
+else:_queue(lambda:None)
 def _day(t):return (t+3600)//86400
 def _hit(d,k,t):
     with _closing(_db()) as c,c:
-        c.execute('INSERT INTO hits VALUES(?,?,?,1,?) ON CONFLICT(day,device,kind) DO UPDATE SET n=n+1,last=excluded.last',(_day(t),d,k,t))
+        c.execute('INSERT INTO hits VALUES(?,?,?,1,?) ON CONFLICT(day,device,kind) DO UPDATE SET n=hits.n+1,last=excluded.last',(_day(t),d,k,t))
         if _sec.randbelow(200)==0:
             c.execute('DELETE FROM hits WHERE day<?',(_day(t)-89,))
             c.execute('DELETE FROM people WHERE seen<?',(t-90*86400,))
@@ -153,13 +205,16 @@ def _game(k,data,d,t):
     recent=r.setdefault('_btq_devices',{})
     if recent.get(d,0)>t-20 and r.get('_btq_state')==state:return
     if r.get('_btq_done'):return
-    with _closing(_db()) as c,c:
-        c.execute('INSERT OR REPLACE INTO games VALUES(?,?,?,?,?,?,?,?,?,?,?)',(gid,k,r['mode'],start,t,len(r['players']),status,int(r.get('end',t))-start,stage,hints,start+r['duration']))
-        c.execute('INSERT OR REPLACE INTO people VALUES(?,?,?)',(gid,d,t))
+    _queue(_savegame,(gid,k,r['mode'],start,t,len(r['players']),status,int(r.get('end',t))-start,stage,hints,start+r['duration']),(gid,d,t))
     if len(recent)>64:recent.clear()
     recent[d]=t
     r['_btq_state']=state
     if status:r['_btq_done']=True
+
+def _savegame(row,person):
+    with _closing(_db()) as c,c:
+        c.execute('INSERT INTO games VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET seen=excluded.seen,status=excluded.status,duration=excluded.duration,stage=excluded.stage,hints=excluded.hints WHERE games.status=0 AND games.seen<=excluded.seen',row)
+        c.execute('INSERT INTO people VALUES(?,?,?) ON CONFLICT(game,device) DO UPDATE SET seen=excluded.seen',person)
 
 class _Measure:
     def __init__(self,app):self.app=app
@@ -181,7 +236,7 @@ class _Measure:
                     ok=200<=m['status']<400
                     if ok and raw!=old:
                         m.setdefault('headers',[]).append((b'set-cookie',('btq_a='+raw+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000').encode()))
-                    if ok and kind:_hit(d,kind,int(time.time()))
+                    if ok and kind:_queue(_hit,d,kind,int(time.time()))
                 elif ok and api and m['type']=='http.response.body' and m.get('body'):
                     _game(api,json.loads(m['body']),d,int(time.time()))
             except Exception:
@@ -208,13 +263,14 @@ def _report(request:_Request,days:int=7):
     days=max(1,min(90,days))
     day=_day(now)-days+1
     since=day*86400-3600
+    _ensure()
     with _closing(_db()) as c,c:
-        epoch=c.execute('SELECT t FROM epoch').fetchone()[0]
+        epoch=c.execute('SELECT min(t) FROM epoch').fetchone()[0]
         hits=dict(c.execute('SELECT kind,sum(n) FROM hits WHERE day>=? GROUP BY kind',(day,)))
         visitors,live=c.execute('SELECT count(distinct device),count(distinct CASE WHEN last>=? THEN device END) FROM hits WHERE day>=?',(now-300,day)).fetchone()
         unique,playing=c.execute('SELECT count(distinct device),count(distinct CASE WHEN people.seen>=? AND status=0 AND deadline>? THEN device END) FROM people JOIN games ON games.id=people.game WHERE started>=?',(now-45,now,since)).fetchone()
         rows=c.execute('SELECT room,mode,started,players,status,duration,stage,hints,deadline,seen FROM games WHERE started>=? ORDER BY started DESC',(since,)).fetchall()
-    return JSONResponse(dict(epoch=epoch,now=now,day=day,days=days,rooms=_rooms,hits=hits,visitors=visitors,live=live,unique=unique,playing=playing,games=rows),headers=_private)
+    return JSONResponse(dict(storage="PostgreSQL" if _remote else "SQLite",epoch=epoch,now=now,day=day,days=days,rooms=_rooms,hits=hits,visitors=visitors,live=live,unique=unique,playing=playing,games=rows),headers=_private)
 _panel_html=r"""
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape Game · Administration</title>
 <style>
@@ -223,7 +279,7 @@ _panel_html=r"""
 <main><header><strong>BREAK THE QUIZ　 /　 ESCAPE GAME</strong><span id="status"></span></header>
 <form id="login"><small>ACCÈS PRIVÉ</small><h1>Administration</h1><label>Clé d’accès<input id="secret" type="password" autocomplete="current-password" required></label><button class="go">Ouvrir le tableau de bord</button></form><p role="alert" id="err"></p>
 <div hidden id="panel"><header><h1>Activité des salles</h1><div class="row"><select id="days" aria-label="Période"><option value="1">Aujourd’hui</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option></select><button id="csv">Exporter CSV</button><button id="exit">Déconnexion</button></div></header><div id="report"></div>
-<footer>Heure d’Alger · Conservation prévue de 90 jours sur le serveur local. Un redéploiement peut effacer ces données. Pense à exporter le CSV.<details><summary>Comment lire ces chiffres ?</summary>
+<footer>Heure d’Alger · Historique sur 90 jours. Exporte les périodes à conserver plus longtemps.<details><summary>Comment lire ces chiffres ?</summary>
 <p>Les visiteurs correspondent aux navigateurs ayant ouvert l’accueil ou une page Escape Game. Le cookie anonyme expire après 30 jours. Plusieurs appareils, les robots ou les cookies bloqués peuvent fausser les comptes. Les clics mesurent le passage par le bouton de l’accueil. Une ouverture de salle inclut les rechargements.</p>
 <p>Une participation correspond à une place occupée au démarrage. Un même joueur peut participer plusieurs fois. Les joueurs en ligne sont les navigateurs ayant contacté une partie active dans les 45 dernières secondes. Les visiteurs récents ont ouvert une page dans les 5 dernières minutes.</p>
 <p>Les parties sont rattachées au jour de départ. Le taux de réussite et la durée moyenne hors pénalités portent sur les parties terminées, gagnées ou perdues. Un abandon est estimé si le délai est dépassé sans résultat. La dernière étape indique la première énigme non résolue de l’équipe la plus avancée. Pour les Archives, elle indique le nombre d’objets résolus.</p></details></footer></div></main>
@@ -234,7 +290,7 @@ function table(cols,items){return '<table><thead><tr>'+cols.map(c=>'<th>'+c+'</t
 function render(d){
 const g=d.games,h=d.hits,ended=a=>a.filter(x=>x[4]),won=a=>a.filter(x=>x[4]>0).length,drop=x=>!x[4]&&d.now>=x[8],done=ended(g),lost=g.filter(drop),avg=a=>a.length?clock(Math.round(sum(a,5)/a.length)):'—'
 const cards=[['Visiteurs',d.visitors],['Clics Escape Game',h.click||0],['Vues du catalogue',h.menu||0],['Navigateurs joueurs',d.unique],['Participations',sum(g,3)],['Parties lancées',g.length],['Terminées',done.length],['Gagnées',won(g)],['Réussite',pct(won(g),done.length)],['Durée moyenne',avg(done)],['Abandons estimés',lost.length],['Indices utilisés',sum(g,7)]]
-let html='<p>Collecte depuis le '+date(d.epoch)+' · Actualisé le '+date(d.now)+'</p><div class="grid">'+cards.map(([a,b])=>'<article><label>'+a+'</label><b>'+b+'</b></article>').join('')+'</div>'
+let html='<p>Stockage · '+d.storage+' · Collecte depuis le '+date(d.epoch)+' · Actualisé le '+date(d.now)+'</p><div class="grid">'+cards.map(([a,b])=>'<article><label>'+a+'</label><b>'+b+'</b></article>').join('')+'</div>'
 let counts=Array(d.days).fill(0);for(let x of g)counts[Math.floor((x[2]+3600)/86400)-d.day]++
 let max=Math.max(1,...counts),day=i=>date((d.day+i)*86400).split(' ')[0]
 html+='<section><h2>Parties lancées par jour</h2><div class="bars">'+counts.map((n,i)=>'<div title="'+day(i)+' · '+n+'" style="height:'+Math.max(1,100*n/max)+'%"></div>').join('')+'</div><div class="row"><label>'+day(0)+'</label><label>Pic · '+Math.max(...counts)+'</label><label>Aujourd’hui · '+counts.at(-1)+'</label></div></section>'
