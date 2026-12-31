@@ -33,7 +33,7 @@ function dialog(title,body,zoom=''){
 box.onclose=()=>{pulse++;active='';document.body.append($('toast'))}
 function btn(label,js,cls=''){return '<button class="'+cls+'" onclick="'+js+'">'+label+'</button>'}
 const action=(label,k,v='')=>btn(label,"send('"+k+"','"+v+"')",'primary')
-function full(){document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock?.('landscape')).catch(()=>{})}
+const recovery=gameRecovery('metro'), full=recovery.full
 $('fit').onclick=()=>document.fullscreenElement?document.exitFullscreen():full()
 function landing(){
  document.documentElement.lang=en?'en':'fr'
@@ -45,7 +45,7 @@ function landing(){
  <div class="row"><input id="nick" aria-label="Pseudo" maxlength="16" placeholder="${L('Pseudo','Name')}" value="${esc(localStorage.pseudo||'')}"><select aria-label="Mode" id="mode">${Object.keys(modes).map(k=>'<option value="'+k+'">'+modes[k]+'</option>').join('')}</select></div>
  <div class="row">${btn(L('Créer la partie','Create game'),"enter('create')",'primary')}</div>
  <div class="row"><input id="code" maxlength="5" placeholder="Code · M-00" style="text-transform:uppercase">${btn(L('Rejoindre','Join'),"enter('join')")}</div>
- ${sessionStorage.metro?btn(L('Reprendre','Resume'),"enter('resume')"):''}
+ ${recovery.read()?btn(L('▶ Reprendre ma partie','▶ Resume game'),"enter('resume')",'primary'):''}
  <details><summary>${L('Mon carnet','My journal')} · ${save.wins}/${save.played} · ${save.stars} ★</summary>
  ${Object.keys(save.best).map(m=>modes[m]+' · '+clock(save.best[m])).join('<br>')}
  <p>${save.wins?L('Sur le billet retrouvé dans ta poche, la date de demain. Au dos, ton nom à la place du conducteur.','Your ticket is dated tomorrow. On the back, the driver’s name is yours.'):L('🔒 Billet retour','🔒 Return ticket')}</p></details></article>`
@@ -54,16 +54,23 @@ function landing(){
 let auth={}
 function enter(op){
  sound()
- if(op==='resume')auth=JSON.parse(sessionStorage.metro)
+ if(op==='resume'){
+ const saved=recovery.read()
+ if(!saved)return landing()
+ auth={code:saved.code,token:saved.token}
+ wall=[0,1,2,3].includes(saved.wall)?saved.wall:0
+ }
  else{
  let name=$('nick').value.trim()
  if(!name)return $('nick').focus()
+ if(recovery.read()&&!confirm(L('Remplacer la partie sauvegardée ?','Replace your saved game?')))return
+ wall=0
  localStorage.pseudo=name;auth={name,code:$('code').value.trim().toUpperCase()}
  }
  if(matchMedia('(pointer:coarse)').matches)full()
  send(op,$('mode').value)
 }
-function leave(){if(s&&!s.bag)navigator.sendBeacon('/api/metro',new Blob([JSON.stringify({...auth,op:'leave'})],{type:'application/json'}));sessionStorage.removeItem('metro');location.reload()}
+function leave(){if(s?.bag&&s.winner===undefined){recovery.remember();location.reload();return}if(s&&!s.bag)navigator.sendBeacon('/api/metro',new Blob([JSON.stringify({...auth,op:'leave'})],{type:'application/json'}));recovery.forget();location.reload()}
 function lobby(){
  const a=s.players.map(([n,t])=>'<p>'+(s.mode==='race'?['🟠 ','🔵 '][t]:'• ')+esc(n)+'</p>').join('')
  home.innerHTML=`<article><small>M-00 / ${modes[s.mode]}</small><h1>${s.code}</h1>${a}
@@ -80,15 +87,16 @@ async function send(op,v=''){
  const res=await fetch('/api/metro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,op,v}),signal:AbortSignal.timeout(8000)})
  const d=await res.json()
  if(d.error){
- if(d.error==='missing'){sessionStorage.removeItem('metro');s=null;$('game').hidden=true;home.hidden=false;box.close();landing()}
+ if(d.error==='missing'){recovery.forget();s=null;$('game').hidden=true;home.hidden=false;box.close();landing();return toast(L('Partie expirée ou serveur redémarré.','Game expired or server restarted.'))}
  return toast(L('Vérifie le code, le pseudo et les places disponibles.','Check the code, name and availability.'))
  }
- if(d.token){auth={code:d.code,token:d.token};sessionStorage.metro=JSON.stringify(auth)}
+ if(d.token){auth={code:d.code,token:d.token};}
  const prev=s;s=d
+ if(d.token||(!prev?.bag&&s.bag))recovery.remember()
  if(!s.bag){if(JSON.stringify(prev)!==JSON.stringify(s))lobby();return}
  until=Date.now()+s.left*1000
  if(s.winner!==undefined){if(prev?.winner===undefined)end();else $('board').innerHTML=ranks();return}
- if(!prev?.bag){home.hidden=true;$('game').hidden=false;draw();intro();tone(820,.65);tone(870,.7,.8)}
+ if(!prev?.bag){home.hidden=true;$('game').hidden=false;draw();if(op!=='resume')intro();tone(820,.65);tone(870,.7,.8)}
  if(s.wrong){tone(88,.6);toast(L('Ça bloque. Réessaie.','Still locked. Try again.'))}
  if(s.dark>0||!s.left){box.close();$('veil').hidden=false;$('veil').textContent=s.left?L('Panne générale…','Blackout…'):L('Temps écoulé · Autre équipe en jeu','Time up · Other team playing')}
  else if(!$('veil').className)$('veil').hidden=true
@@ -120,7 +128,7 @@ function end(){
  ${s.traitor?'Saboteur · '+esc(s.traitor):''}
  <p>${win&&!s.spy?L('Les portes s’ouvrent enfin sur Alger. Regarde le billet dans ton carnet.','The doors finally open onto Algiers. Check your ticket in the journal.'):L('La rame disparaît dans le tunnel.','The train disappears into the tunnel.')}</p>
  ${btn(L('Retour','Back'),'leave()','primary')}${win&&!s.spy?`<a style="display:block;color:#ffca87;padding:16px 0" target="_blank" rel="noopener" href="https://breakthecodedz.com/prison.html?utm_medium=referral&utm_source=escape_virtuel&utm_campaign=metro">${clock(s.elapsed)} · ${L('Prochain défi à Draria','Next challenge in Draria')} — La Prison ↗</a>`:''}<h3>Top 5</h3><div id="board">${ranks()}</div></article>`
- sessionStorage.removeItem('metro')
+ recovery.forget()
 }
 landing()
 const has=k=>s.bag.includes(k)
@@ -182,9 +190,9 @@ function draw(){
  $('view').textContent=(wall+1)+'/4 · '+views[wall]
 }
 $('prev').onclick=()=>turn(3);$('next').onclick=()=>turn(1)
-function turn(i){wall=(wall+i)%4;draw();tone(92,.24)}
+function turn(i){wall=(wall+i)%4;recovery.remember();draw();tone(92,.24)}
 $('scan').onclick=()=>{scene.classList.add('lit');setTimeout(()=>scene.classList.remove('lit'),2600)}
-$('quit').onclick=()=>dialog('M-00',btn(L('Quitter la partie','Leave game'),'leave()'))
+$('quit').onclick=()=>dialog('M-00',btn(L('Sauvegarder et quitter · le chrono continue','Save and leave · timer keeps running'),'leave()'))
 $('role').onclick=()=>intro()
 $('mute').onclick=()=>{sound();muted=!muted;gain.gain.value=muted?0:.32;$('mute').textContent=muted?'×♫':'♫';if(muted)window.speechSynthesis?.cancel()}
 $('rotate').textContent=L('↻ Tourne ton téléphone en paysage','↻ Rotate your phone to landscape')
