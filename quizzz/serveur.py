@@ -107,6 +107,153 @@ CATEGORIES_DEFAUT = [c for c in CATEGORIES if c != "sons"]
 DIFFICULTES = ["facile", "moyen", "difficile"]
 
 app = FastAPI()
+import secrets as _sec, hmac as _hm, importlib as _imp
+from starlette.requests import Request as _Request
+from starlette.responses import RedirectResponse as _Redirect
+from contextlib import closing as _closing
+
+_rooms=dict(hotel404="Chambre 404",escales="Le Trésor du capitaine",bank="Le Braquage du siècle",abyss="Abysses",metro="Le Dernier Métro",radio="Fréquence 13",garden="La Serre de minuit",chrono="L’Horloger de la Casbah",museum="Le Vol du masque",archive="Les Archives de minuit")
+_pages={'/hotel404/':'hotel404','/hotel404/index.html':'hotel404','/escales/cap.html':'escales',**{'/escales/'+k+'.html':k for k in list(_rooms)[2:]}}
+_modules={k:_imp.import_module(k if k in ('hotel404','escales') else 'escales.'+k) for k in _rooms}
+_dbpath=os.getenv('BTQ_STATS_DB','btq_stats.sqlite3')
+def _db():
+    return sqlite3.connect(_dbpath,timeout=.25)
+def _setup_stats():
+    with _closing(_db()) as c,c:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS epoch(t INTEGER);
+        INSERT INTO epoch SELECT unixepoch() WHERE NOT EXISTS (SELECT 1 FROM epoch);
+        CREATE TABLE IF NOT EXISTS hits(day INTEGER,device TEXT,kind TEXT,n INTEGER,last INTEGER,PRIMARY KEY(day,device,kind));
+        CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,room TEXT,mode TEXT,started INTEGER,seen INTEGER,players INTEGER,status INTEGER,duration INTEGER,stage TEXT,hints INTEGER,deadline INTEGER);
+        CREATE TABLE IF NOT EXISTS people(game TEXT,device TEXT,seen INTEGER,PRIMARY KEY(game,device));
+        """.replace('unixepoch()', "CAST(strftime('%s','now') AS INTEGER)"))
+try:_setup_stats()
+except sqlite3.Error:print("Statistiques indisponibles")
+def _day(t):return (t+3600)//86400
+def _hit(d,k,t):
+    with _closing(_db()) as c,c:
+        c.execute('INSERT INTO hits VALUES(?,?,?,1,?) ON CONFLICT(day,device,kind) DO UPDATE SET n=n+1,last=excluded.last',(_day(t),d,k,t))
+        if _sec.randbelow(200)==0:
+            c.execute('DELETE FROM hits WHERE day<?',(_day(t)-89,))
+            c.execute('DELETE FROM people WHERE seen<?',(t-90*86400,))
+            c.execute('DELETE FROM games WHERE started<?',(t-90*86400,))
+def _game(k,data,d,t):
+    if 'left' not in data:return
+    mod=_modules[k]
+    r=mod.rooms.get(data['code'])
+    if not r or 'start' not in r:return
+    start=int(r['start'])
+    gid=hashlib.sha256((k+str(r['start'])+data['code']).encode()).hexdigest()[:24]
+    status=0 if 'end' not in r else (1 if r['winner']>=0 else -1)
+    g=max(r['groups'],key=lambda x:len(x['bag']))
+    stage=next((s for s in getattr(mod,'steps',('lamp','cell','uv','drawer','power','pc','key','win')) if s not in g['bag']),'win')
+    if k=='archive':stage=str(len(g['bag']))+'/9'
+    hints=sum(len(a['hints']) for a in r['groups'])
+    state=(status,stage,hints)
+    recent=r.setdefault('_btq_devices',{})
+    if recent.get(d,0)>t-20 and r.get('_btq_state')==state:return
+    if r.get('_btq_done'):return
+    with _closing(_db()) as c,c:
+        c.execute('INSERT OR REPLACE INTO games VALUES(?,?,?,?,?,?,?,?,?,?,?)',(gid,k,r['mode'],start,t,len(r['players']),status,int(r.get('end',t))-start,stage,hints,start+r['duration']))
+        c.execute('INSERT OR REPLACE INTO people VALUES(?,?,?)',(gid,d,t))
+    if len(recent)>64:recent.clear()
+    recent[d]=t
+    r['_btq_state']=state
+    if status:r['_btq_done']=True
+
+class _Measure:
+    def __init__(self,app):self.app=app
+    async def __call__(self,scope,receive,send):
+        path=scope.get('path','')
+        api=path.removeprefix('/api/') if path.startswith('/api/') else ''
+        kind={'/':'home','/ouvrir-escape':'click','/escales/':'menu','/escales/index.html':'menu'}.get(path,_pages.get(path))
+        if scope['type']!='http' or not ((kind and scope['method']=='GET') or (api in _rooms and scope['method']=='POST')):
+            return await self.app(scope,receive,send)
+        req=_Request(scope)
+        old=req.cookies.get('btq_a','')
+        raw=old if re.fullmatch('[a-f0-9]{32}',old) else _sec.token_hex(16)
+        d=hashlib.sha256(raw.encode()).hexdigest()[:24]
+        ok=False
+        async def track(m):
+            nonlocal ok
+            try:
+                if m['type']=='http.response.start':
+                    ok=200<=m['status']<400
+                    if ok and raw!=old:
+                        m.setdefault('headers',[]).append((b'set-cookie',('btq_a='+raw+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000').encode()))
+                    if ok and kind:_hit(d,kind,int(time.time()))
+                elif ok and api and m['type']=='http.response.body' and m.get('body'):
+                    _game(api,json.loads(m['body']),d,int(time.time()))
+            except Exception:
+                print('Statistiques : événement ignoré')
+            await send(m)
+        await self.app(scope,receive,track)
+app.add_middleware(_Measure)
+
+@app.get('/ouvrir-escape',include_in_schema=False)
+async def _open_escape():
+    return _Redirect('/escales/',status_code=302,headers={'Cache-Control':'no-store'})
+
+_private={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}
+@app.get('/admin',include_in_schema=False)
+async def _panel():
+    return HTMLResponse(_panel_html,headers=_private)
+
+@app.post('/admin/data',include_in_schema=False)
+def _report(request:_Request,days:int=7):
+    digest=hashlib.sha256(request.headers.get('authorization','').encode()).hexdigest()
+    if not _hm.compare_digest(digest,os.getenv("BTQ_AUTH_HASH","0cc062bd8394e7da5a7eb594775041b54dd7b932d1b887b35a2f69589a29d3ac")):
+        return Response(status_code=401,headers=_private)
+    now=int(time.time())
+    days=max(1,min(90,days))
+    day=_day(now)-days+1
+    since=day*86400-3600
+    with _closing(_db()) as c,c:
+        epoch=c.execute('SELECT t FROM epoch').fetchone()[0]
+        hits=dict(c.execute('SELECT kind,sum(n) FROM hits WHERE day>=? GROUP BY kind',(day,)))
+        visitors,live=c.execute('SELECT count(distinct device),count(distinct CASE WHEN last>=? THEN device END) FROM hits WHERE day>=?',(now-300,day)).fetchone()
+        unique,playing=c.execute('SELECT count(distinct device),count(distinct CASE WHEN people.seen>=? AND status=0 AND deadline>? THEN device END) FROM people JOIN games ON games.id=people.game WHERE started>=?',(now-45,now,since)).fetchone()
+        rows=c.execute('SELECT room,mode,started,players,status,duration,stage,hints,deadline,seen FROM games WHERE started>=? ORDER BY started DESC',(since,)).fetchall()
+    return JSONResponse(dict(epoch=epoch,now=now,day=day,days=days,rooms=_rooms,hits=hits,visitors=visitors,live=live,unique=unique,playing=playing,games=rows),headers=_private)
+_panel_html=r"""
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape Game · Administration</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b121b;color:#eef4fb;font:15px/1.5 system-ui}main{max-width:1180px;margin:auto;padding:4vw 4%}header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}strong,small{color:#65e6c0;letter-spacing:.1em;font-weight:700}h1{font-size:clamp(28px,4vw,44px);margin:10px 0;letter-spacing:-.045em}h2{margin:0 0 14px;font-size:19px}p,th,label,footer{color:#aebdce}section,form,article{background:#131f2d;border:1px solid #283748;border-radius:16px;padding:20px;margin:15px 0;overflow:auto}form{max-width:440px;margin:14vh auto;padding:30px}input,select,button{background:#1d3043;color:white;border:1px solid #364c60;border-radius:9px;padding:11px;font:inherit}input{width:100%;margin:8px 0 15px}button{cursor:pointer}button:hover{border-color:#65e6c0}.go{background:#71edc8;color:#081c1c;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}article{margin:0;padding:16px}b{font-size:29px;display:block}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:11px 9px;border-bottom:1px solid #293747;text-align:right;font-variant-numeric:tabular-nums}th{font-size:13px;font-weight:500}td:first-child,th:first-child{text-align:left}i{display:block;margin-top:5px;background:#65e6c0;height:4px;border-radius:3px}.bars{height:155px;display:flex;align-items:end;gap:3px;border-bottom:1px solid #405467}.bars div{flex:1;max-width:90px;background:#65e6c0;border-radius:4px 4px 0 0;min-width:1px}.bars div:hover{background:#fff}footer,p{font-size:13px}#err{color:#ffb194}#status{color:#7be6cc}details{margin-top:18px}summary{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #65e6c0}
+</style>
+<main><header><strong>BREAK THE QUIZ　 /　 ESCAPE GAME</strong><span id="status"></span></header>
+<form id="login"><small>ACCÈS PRIVÉ</small><h1>Administration</h1><label>Clé d’accès<input id="secret" type="password" autocomplete="current-password" required></label><button class="go">Ouvrir le tableau de bord</button></form><p role="alert" id="err"></p>
+<div hidden id="panel"><header><h1>Activité des salles</h1><div class="row"><select id="days" aria-label="Période"><option value="1">Aujourd’hui</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option></select><button id="csv">Exporter CSV</button><button id="exit">Déconnexion</button></div></header><div id="report"></div>
+<footer>Heure d’Alger · Conservation prévue de 90 jours sur le serveur local. Un redéploiement peut effacer ces données. Pense à exporter le CSV.<details><summary>Comment lire ces chiffres ?</summary>
+<p>Les visiteurs correspondent aux navigateurs ayant ouvert l’accueil ou une page Escape Game. Le cookie anonyme expire après 30 jours. Plusieurs appareils, les robots ou les cookies bloqués peuvent fausser les comptes. Les clics mesurent le passage par le bouton de l’accueil. Une ouverture de salle inclut les rechargements.</p>
+<p>Une participation correspond à une place occupée au démarrage. Un même joueur peut participer plusieurs fois. Les joueurs en ligne sont les navigateurs ayant contacté une partie active dans les 45 dernières secondes. Les visiteurs récents ont ouvert une page dans les 5 dernières minutes.</p>
+<p>Les parties sont rattachées au jour de départ. Le taux de réussite et la durée moyenne hors pénalités portent sur les parties terminées, gagnées ou perdues. Un abandon est estimé si le délai est dépassé sans résultat. La dernière étape indique la première énigme non résolue de l’équipe la plus avancée. Pour les Archives, elle indique le nombre d’objets résolus.</p></details></footer></div></main>
+<script>
+const $=id=>document.getElementById(id),date=t=>new Date(t*1000).toLocaleString('fr-FR',{timeZone:'Africa/Algiers',dateStyle:'short',timeStyle:'short'}),sum=(a,i)=>a.reduce((n,x)=>n+x[i],0),pct=(n,d)=>d?Math.round(100*n/d)+' %':'—',clock=n=>Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
+let key='',timer,rows=[],seq=0
+function table(cols,items){return '<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+items.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function render(d){
+const g=d.games,h=d.hits,ended=a=>a.filter(x=>x[4]),won=a=>a.filter(x=>x[4]>0).length,drop=x=>!x[4]&&d.now>=x[8],done=ended(g),lost=g.filter(drop),avg=a=>a.length?clock(Math.round(sum(a,5)/a.length)):'—'
+const cards=[['Visiteurs',d.visitors],['Clics Escape Game',h.click||0],['Vues du catalogue',h.menu||0],['Navigateurs joueurs',d.unique],['Participations',sum(g,3)],['Parties lancées',g.length],['Terminées',done.length],['Gagnées',won(g)],['Réussite',pct(won(g),done.length)],['Durée moyenne',avg(done)],['Abandons estimés',lost.length],['Indices utilisés',sum(g,7)]]
+let html='<p>Collecte depuis le '+date(d.epoch)+' · Actualisé le '+date(d.now)+'</p><div class="grid">'+cards.map(([a,b])=>'<article><label>'+a+'</label><b>'+b+'</b></article>').join('')+'</div>'
+let counts=Array(d.days).fill(0);for(let x of g)counts[Math.floor((x[2]+3600)/86400)-d.day]++
+let max=Math.max(1,...counts),day=i=>date((d.day+i)*86400).split(' ')[0]
+html+='<section><h2>Parties lancées par jour</h2><div class="bars">'+counts.map((n,i)=>'<div title="'+day(i)+' · '+n+'" style="height:'+Math.max(1,100*n/max)+'%"></div>').join('')+'</div><div class="row"><label>'+day(0)+'</label><label>Pic · '+Math.max(...counts)+'</label><label>Aujourd’hui · '+counts.at(-1)+'</label></div></section>'
+let group=(labels,i)=>Object.entries(labels).map(([k,name])=>{let a=g.filter(x=>x[i]===k),e=ended(a);return [name,...(i?[]:[h[k]||0]),sum(a,3),a.length,e.length,won(a),pct(won(a),e.length),avg(e),a.filter(drop).length,sum(a,7)]}).sort((a,b)=>b[i?2:3]-a[i?2:3])
+let cols=['Participations','Départs','Fins','Victoires','Réussite','Durée moy.','Abandons ≈','Indices'],rooms=group(d.rooms,0),modes=group({solo:'Solo',coop:'Coopération',spy:'Saboteur',race:'Course'},1)
+let stops={};for(let [k,,,,,,stage] of lost){let label=d.rooms[k]+' · '+stage;stops[label]=(stops[label]||0)+1}
+let top=Object.entries(stops).sort((a,b)=>b[1]-a[1])
+rows=[['Mesure','Valeur'],...cards,[],['Salle','Ouvertures',...cols],...rooms,[],['Mode',...cols],...modes,[],['Étape','Abandons estimés'],...top,[],['Jour','Départs'],...counts.map((n,i)=>[day(i),n])]
+html+='<section><h2>Popularité des salles</h2>'+table(['Salle','Ouvertures',...cols],rooms.map(([name,...r])=>[name+'<i style="width:'+100*r[2]/Math.max(1,rooms[0][3])+'%"></i>',...r]))+'</section><section><h2>Modes de jeu</h2>'+table(['Mode',...cols],modes)+'</section><section><h2>Dernière étape avant abandon estimé</h2>'+(top.length?table(['Salle · étape','Parties'],top):'<p>Aucun abandon estimé sur cette période.</p>')+'</section>'
+$('report').innerHTML=html;$('status').textContent=d.live+' visiteurs récents · '+d.playing+' en jeu'
+}
+async function load(){clearTimeout(timer);const id=++seq;try{const res=await fetch('/admin/data?days='+$('days').value,{method:'POST',headers:{Authorization:'Bearer '+key},cache:'no-store'});if(id!==seq)return;if(res.status===401){key='';throw Error('Clé incorrecte.')}if(!res.ok)throw Error('Statistiques indisponibles.');let d=await res.json();if(id!==seq)return;render(d);$('login').hidden=true;$('secret').value='';$('panel').hidden=false;$('err').textContent=''}catch(e){$('err').textContent=e.message}if(key&&id===seq&&!$('panel').hidden)timer=setTimeout(load,30000)}
+$('login').onsubmit=e=>{e.preventDefault();key=$('secret').value.trim();load()};$('days').onchange=load
+$('exit').onclick=()=>{key='';rows=[];seq++;clearTimeout(timer);location.replace('/admin')}
+$('csv').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Escape-'+$('days').value+'j.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+addEventListener('pagehide',()=>{key='';rows=[];seq++;clearTimeout(timer);$('report').replaceChildren();$('panel').hidden=true;$('login').hidden=false;$('status').textContent=''})
+</script></html>
+"""
+
 app.add_middleware(GZipMiddleware, minimum_size=2000)   # carte du monde, page
 salons = {}
 
@@ -3316,7 +3463,7 @@ def page_accueil():
 
 @app.get("/")
 async def accueil():
-    return HTMLResponse(page_accueil()["html"], headers=PAS_DE_CACHE)
+    return HTMLResponse(page_accueil()["html"].replace("location.href='/escales/'","location.href='/ouvrir-escape'"), headers=PAS_DE_CACHE)
 
 
 @app.get("/version")
