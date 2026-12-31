@@ -109,7 +109,7 @@ DIFFICULTES = ["facile", "moyen", "difficile"]
 app = FastAPI()
 import secrets as _sec, hmac as _hm, importlib as _imp
 from starlette.requests import Request as _Request
-from starlette.responses import RedirectResponse as _Redirect
+from pathlib import Path as _StatsPath
 from contextlib import closing as _closing
 
 _rooms=dict(hotel404="Chambre 404",escales="Le Trésor du capitaine",bank="Le Braquage du siècle",abyss="Abysses",metro="Le Dernier Métro",radio="Fréquence 13",garden="La Serre de minuit",chrono="L’Horloger de la Casbah",museum="Le Vol du masque",archive="Les Archives de minuit",cinema="La Dernière Séance")
@@ -236,7 +236,13 @@ class _Measure:
                     ok=200<=m['status']<400
                     if ok and raw!=old:
                         m.setdefault('headers',[]).append((b'set-cookie',('btq_a='+raw+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000').encode()))
-                    if ok and kind:_queue(_hit,d,kind,int(time.time()))
+                    if ok and kind:
+                        now=int(time.time())
+                        _queue(_hit,d,kind,now)
+                        if kind=='menu' and req.query_params.get('via')=='accueil':
+                            _queue(_hit,d,'click',now)
+                        elif kind=='click':
+                            _queue(_hit,d,'menu',now)
                 elif ok and api and m['type']=='http.response.body' and m.get('body'):
                     _game(api,json.loads(m['body']),d,int(time.time()))
             except Exception:
@@ -247,7 +253,9 @@ app.add_middleware(_Measure)
 
 @app.get('/ouvrir-escape',include_in_schema=False)
 async def _open_escape():
-    return _Redirect('/escales/',status_code=302,headers={'Cache-Control':'no-store'})
+    # Old installed clients may still navigate here. Avoid redirected SW responses.
+    html=(_StatsPath(__file__).parent/'escales'/'public'/'index.html').read_text(encoding='utf-8')
+    return HTMLResponse(html.replace('<meta','<base href="/escales/"><meta',1),headers={'Cache-Control':'no-store'})
 
 _private={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}
 @app.get('/admin',include_in_schema=False)
@@ -3519,7 +3527,7 @@ def page_accueil():
 
 @app.get("/")
 async def accueil():
-    return HTMLResponse(page_accueil()["html"].replace("location.href='/escales/'","location.href='/ouvrir-escape'"), headers=PAS_DE_CACHE)
+    return HTMLResponse(page_accueil()["html"].replace("location.href='/escales/'","location.href='/escales/?via=accueil'"), headers=PAS_DE_CACHE)
 
 
 @app.get("/version")
