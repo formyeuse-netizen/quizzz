@@ -112,9 +112,9 @@ from starlette.requests import Request as _Request
 from starlette.responses import RedirectResponse as _Redirect
 from contextlib import closing as _closing
 
-_rooms=dict(hotel404="Chambre 404",escales="Le Trésor du capitaine",bank="Le Braquage du siècle",abyss="Abysses",metro="Le Dernier Métro",radio="Fréquence 13",garden="La Serre de minuit",chrono="L’Horloger de la Casbah",museum="Le Vol du masque",archive="Les Archives de minuit")
+_rooms=dict(hotel404="Chambre 404",escales="Le Trésor du capitaine",bank="Le Braquage du siècle",abyss="Abysses",metro="Le Dernier Métro",radio="Fréquence 13",garden="La Serre de minuit",chrono="L’Horloger de la Casbah",museum="Le Vol du masque",archive="Les Archives de minuit",cinema="La Dernière Séance")
 _pages={'/hotel404/':'hotel404','/hotel404/index.html':'hotel404','/escales/cap.html':'escales',**{'/escales/'+k+'.html':k for k in list(_rooms)[2:]}}
-_modules={k:_imp.import_module(k if k in ('hotel404','escales') else 'escales.'+k) for k in _rooms}
+_modules={k:_imp.import_module(k if k in ('hotel404','escales','cinema') else 'escales.'+k) for k in _rooms}
 _dbpath=os.getenv('BTQ_STATS_DB','btq_stats.sqlite3')
 _remote=os.getenv('BTQ_DATABASE_URL','').strip()
 if _remote:
@@ -3852,6 +3852,7 @@ from hotel404 import install as installer_hotel
 installer_hotel(app)
 from escales import install as installer_escales
 installer_escales(app)
+app.include_router(_modules["cinema"].router)
 
 if __name__ == "__main__":
     import socket
