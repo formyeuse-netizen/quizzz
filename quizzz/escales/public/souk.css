@@ -1,0 +1,26 @@
+body{--gold:#f9ca77;background:#100d0d}
+#home{background:linear-gradient(90deg,#100b0afc,#150908cf 35%,#14050928 85%),url(souk.png) 70% center/cover fixed}
+#home article{border-left:2px solid #dcac61}#home h1{font-style:italic;text-shadow:0 4px 18px #000}#home small{text-transform:uppercase;letter-spacing:.12em}
+header,footer,button,input,select{background:#271624}button.primary{background:linear-gradient(110deg,#ffe4a8,#de9f51)}
+#stage{background:linear-gradient(#03171c47,#03171c9c),url(souk.png) 75% 35%/cover;display:grid;place-items:center}
+#scene{background:none;display:flex;align-items:center;justify-content:center;gap:2vw;width:100%;height:100%;aspect-ratio:auto;position:relative;inset:auto;transform:none}
+.shop{background:#10172bea;border:1px solid #c9934e;border-radius:14px;padding:clamp(8px,1.8vw,24px);width:min(44vw,430px);text-align:center;display:grid;gap:clamp(6px,1.6dvh,16px);box-shadow:0 8px 20px #0008}
+.shop small{color:#edbd7e;letter-spacing:.14em}.shop strong{font:italic bold clamp(18px,2.4vw,28px) Georgia}
+#scale{position:relative;height:clamp(75px,20dvh,160px);margin:0 4%}
+.pole{position:absolute;left:49%;width:2%;height:100%;background:linear-gradient(90deg,#a45e25,#ffe394,#986122);border-radius:8px}
+.pole:after{content:'';position:absolute;bottom:0;left:-300%;width:700%;height:9%;background:#d49e4c;border-radius:50%}
+#scaleArm{position:absolute;width:100%;top:20%;height:5px;background:#ebbb6f;transition:transform .4s}
+#scaleArm span{position:absolute;top:0;width:39%;border-bottom:5px solid #f5c479;border-radius:0 0 40% 40%;height:clamp(38px,10dvh,84px);display:grid;align-items:end;padding-bottom:2px;font:bold 16px monospace}
+#scaleArm span:before,#scaleArm span:after{content:'';position:absolute;height:100%;width:1px;background:#b98146;left:8%;transform:skew(-18deg)}
+#scaleArm span:after{left:92%;transform:skew(18deg)}
+#panA{left:0;color:#76ece9}#panB{right:0;color:#ffbd88}
+#result{color:#ffdb97;font:bold 15px system-ui}
+#tabs,#buttons{display:flex;gap:4px}#tabs button,#buttons button{flex:1}
+.shop button{min-height:35px;padding:6px;font-size:14px}
+#chests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#chests button{height:clamp(40px,12dvh,78px);border:2px solid #ad794a;border-radius:14px 14px 5px 5px;background:linear-gradient(#713f2c 38%,#c89455 40%,#371b18 47%,#713f2c);font:bold 21px Georgia;text-shadow:0 2px 4px black}
+#chests .west{background:#126268;border-color:#8bffed}#chests .east{background:#96491b;border-color:#ffb66a}#chests .picked{background:#726021;border-color:gold}
+.shop button:disabled{opacity:.45}
+#rotate{display:none!important}
+@media(orientation:portrait){#scene{flex-direction:column}.shop{width:min(94vw,430px);padding:9px;gap:6px}#scale{height:11dvh}#scaleArm span{height:6dvh}#chests button{height:7dvh}}
+@media(max-height:410px){.shop{gap:5px;padding:7px}.shop small{display:none}#scale{height:70px}#scaleArm span{height:37px}.shop button{min-height:32px;padding:4px}#chests button{height:10dvh}}
