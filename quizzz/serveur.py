@@ -112,9 +112,9 @@ from starlette.requests import Request as _Request
 from pathlib import Path as _StatsPath
 from contextlib import closing as _closing
 
-_rooms=dict(hotel404="Chambre 404",escales="Le Trésor du capitaine",bank="Le Braquage du siècle",abyss="Abysses",metro="Le Dernier Métro",radio="Fréquence 13",garden="La Serre de minuit",chrono="L’Horloger de la Casbah",museum="Le Vol du masque",archive="Les Archives de minuit",cinema="La Dernière Séance",amnesie="Protocole Amnésie",barrage="Le Barrage",regards="Le Musée des Regards",rail="Le Dernier Aiguillage",echo="La Chambre des Échos",phare="Le Phare des Brumes",cite="La Cité renversée",souk="Le Souk des Ombres")
+_rooms=dict(hotel404="Chambre 404",escales="Le Trésor du capitaine",bank="Le Braquage du siècle",abyss="Abysses",metro="Le Dernier Métro",radio="Fréquence 13",garden="La Serre de minuit",chrono="L’Horloger de la Casbah",museum="Le Vol du masque",archive="Les Archives de minuit",cinema="La Dernière Séance",amnesie="Protocole Amnésie",barrage="Le Barrage",regards="Le Musée des Regards",rail="Le Dernier Aiguillage",echo="La Chambre des Échos",phare="Le Phare des Brumes",cite="La Cité renversée",souk="Le Souk des Ombres",zero="La Bobine zéro")
 _pages={'/hotel404/':'hotel404','/hotel404/index.html':'hotel404','/escales/cap.html':'escales',**{'/escales/'+k+'.html':k for k in list(_rooms)[2:]}}
-_modules={k:_imp.import_module(k if k in ('hotel404','escales','cinema','amnesie','barrage','regards','rail','echo','phare','cite','souk') else 'escales.'+k) for k in _rooms}
+_modules={k:_imp.import_module(k if k in ('hotel404','escales','cinema','amnesie','barrage','regards','rail','echo','phare','cite','souk','zero') else 'escales.'+k) for k in _rooms}
 _dbpath=os.getenv('BTQ_STATS_DB','btq_stats.sqlite3')
 _remote=os.getenv('BTQ_DATABASE_URL','').strip()
 if _remote:
@@ -3869,6 +3869,7 @@ app.include_router(_modules["echo"].router)
 app.include_router(_modules["phare"].router)
 app.include_router(_modules["cite"].router)
 app.include_router(_modules["souk"].router)
+app.include_router(_modules["zero"].router)
 
 if __name__ == "__main__":
     import socket
