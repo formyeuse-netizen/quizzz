@@ -1,0 +1,36 @@
+body{--gold:#f9ca77;background:#100d0d}
+#home{background:linear-gradient(90deg,#100b0afc,#150908cf 35%,#14050928 85%),url(phare.png) 70% center/cover fixed}
+#home article{border-left:2px solid #dcac61}#home h1{font-style:italic;text-shadow:0 4px 18px #000}#home small{text-transform:uppercase;letter-spacing:.12em}
+header,footer,button,input,select{background:#102234}button.primary{background:linear-gradient(110deg,#ffe4a8,#de9f51)}
+#stage{background:linear-gradient(#03171c47,#03171c9c),url(phare.png) 75% 35%/cover;display:grid;place-items:center}
+#scene{background:none;display:flex;align-items:center;justify-content:center;gap:2vw;width:100%;height:100%;aspect-ratio:auto;position:relative;inset:auto;transform:none}
+#tracks,#desk{background:#06202def;border:2px solid #c7a96d;border-radius:12px;box-shadow:0 8px 32px #0009,inset 0 0 25px #0006}
+#tracks{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);width:min(51vw,calc((100dvh - 118px)*1.2),670px);aspect-ratio:6/5;padding:1%;container-type:inline-size;background-image:radial-gradient(#5a898b55 1px,transparent 1px);background-size:12px 12px}
+.node{position:relative;display:grid;place-items:center}
+.east:after,.south:before{content:'';position:absolute;box-sizing:border-box;border:solid #9dbeb8}
+.east:after{left:50%;width:100%;height:15%;border-width:2px 0}
+.south:before{top:50%;height:100%;width:15%;border-width:0 2px}
+.node b,.node i{display:grid;place-items:center;font:bold 5cqw system-ui;z-index:1;background:#15383b;border:1px solid #abc9be;border-radius:50%;width:62%;aspect-ratio:1}
+.node i{position:absolute;right:0;top:0;width:42%;font-size:4.6cqw;line-height:1;background:#0063ab;color:white;z-index:2}
+.node .green{background:#097346}.node .red{background:#b72c28}.node .engine{background:#ffcb66;color:#18282a;box-shadow:0 0 18px orange;border-radius:25%}.node .nextStop{border:2px solid #ffd580;color:#ffd580}
+#desk{width:min(43vw,430px);padding:clamp(7px,1.4vw,20px);display:grid;gap:clamp(4px,1.4dvh,14px);font-size:clamp(12px,1.7vw,17px)}
+#desk small,#msg{color:#ffd580}#desk strong{font:italic bold 1.45em Georgia}
+#tape{background:#041417;padding:6px;min-height:3em;border-radius:5px;font:bold 1.1em monospace;overflow-wrap:anywhere}
+#tape span{padding:1px}#tape .used{color:#55d9b8}
+#keys,#run{display:flex;gap:4px}#desk button{flex:1;padding:4px;background:#153943;min-height:36px;font-size:1.18em}#desk button.primary{background:#ffcd78;flex:3;font-size:1em}
+#rotate{display:none!important}
+@media(orientation:portrait){#scene{flex-direction:column}#tracks{width:min(92vw,50dvh)}#desk{width:92vw;gap:7px;font-size:14px}#desk button{min-height:42px}}
+@media(max-height:380px){#desk small{display:none}#desk{gap:3px;padding:5px}#desk strong{font-size:1.1em}#tape{min-height:2em}}
+#tracks{gap:1.5%;border-color:#a79acb;background-color:#0e0c24df}
+#tracks{position:relative;padding:0;gap:0;background:#071c2cf5;border-color:#dfb671}
+#tracks svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;stroke:#fff3a3;stroke-width:5;filter:drop-shadow(0 0 5px #ffad13) drop-shadow(0 0 8px #ff8c00);stroke-linecap:round}
+.cell,.lens{display:grid;place-items:center;position:relative;font:bold 7cqw system-ui;border:1px solid #9bccde15;color:#829aab}
+#tracks .lens{background:radial-gradient(#276a87,#133449);border:1px solid #80deff;margin:4%;min-height:0;padding:0;box-shadow:inset 0 0 8px #71ceff55;border-radius:20%}
+#tracks .prism{background:radial-gradient(#895fbd,#432a68);border-color:#ecd3ff}
+.lens i{position:absolute;width:92%;height:9%;background:white;box-shadow:0 0 6px #0ff;border-radius:4px}
+.lens small{position:absolute;top:0;left:6%;font:600 3cqw system-ui;color:white}
+.cell.lamp,.cell.lit{color:#ffcf60;text-shadow:0 0 9px orange}
+.cell.goal{color:#8dede9}.cell.lit{background:radial-gradient(#ed9a2077,transparent 70%)}
+#meter{color:#ffcd78;font:italic bold 1.3em Georgia;padding:8px;background:#081826;border-radius:6px}
+#desk{border-color:#dca868}#desk button:disabled{opacity:.48}#desk button.primary{flex:4}
+@media(max-height:410px){#desk{gap:5px;padding:8px}}
